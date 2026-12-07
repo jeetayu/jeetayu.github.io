@@ -1,0 +1,24 @@
+/* Shared look for the standalone lab apps. Loaded last in each app.
+   Interface only: colours that carry meaning in plots and tables are set by the apps themselves. */
+body { font-family: "Source Sans 3", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f6f8f9; color: #16222b; }
+button, input, select, textarea { font-family: inherit; }
+
+.topbar { background: #fff; border-bottom: 1px solid #d9e0e4; height: 62px; gap: 16px; }
+.topbar-logo { font-family: "Source Serif 4", Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+.topbar-logo em { font-style: normal; color: #0b5c6b; }
+.topbar-sub { font-size: 13.5px; color: #56676f; }
+.topbar-back { font-size: 14.5px; font-weight: 600; color: #0b5c6b; border: none; padding: 6px 14px 6px 0; border-right: 1px solid #d9e0e4; border-radius: 0; white-space: nowrap; }
+.topbar-back:hover { background: none; text-decoration: underline; }
+
+/* serif for section titles, flat panels with a hairline border */
+.vcard-title, .card-title, .panel-title, .section-title, .drop-zone-title, .empty-title, .welcome-title { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: 0; }
+.vcard-title, .card-title { font-size: 17px; }
+.vcard, .card, .panel { box-shadow: none; border-radius: 8px; }
+
+:focus-visible { outline: 2px solid #0b5c6b; outline-offset: 2px; }
+a { color: #0b5c6b; }
+
+@media (max-width: 767px) {
+  .topbar-back { font-size: 13px; padding-right: 8px; }
+  .topbar-logo { line-height: 1.15; }
+}

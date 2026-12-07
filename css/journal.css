@@ -182,6 +182,17 @@ footer a { color: var(--accent2); }
 .contact-card > div { flex: 1; min-width: 0; }
 .contact-photo { width: 220px; height: auto; flex: 0 0 auto; border-radius: 4px; }
 
+/* ── Calculators ──────────────────────────────────────── */
+.calc-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.calc-box { border-color: var(--border); border-radius: 8px; padding: 1.3rem 1.5rem 1.5rem; }
+.calc-box h3 { font-family: var(--serif); font-weight: 600; font-size: 1.2rem; margin: 0 0 .8rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+.calc-box label { font-size: .95rem; color: var(--muted); }
+.calc-box input, .calc-box select { font: inherit; font-size: 1rem; color: var(--text); background: #fff; border: 1px solid #c6d0d6; border-radius: 5px; padding: .45rem .6rem; }
+.calc-box input:focus, .calc-box select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.calc-box button { font: inherit; font-size: 1rem; font-weight: 600; border-radius: 5px; padding: .5rem 1.3rem; }
+.calc-result { background: #eef5f6; font-size: 1rem; }
+.calc-result table td { font-size: .95rem; }
+
 @media (max-width: 900px) {
   .themes { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
   .bench-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

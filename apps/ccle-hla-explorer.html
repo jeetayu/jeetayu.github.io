@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CCLE HLA &times; Expression Explorer &mdash; Biswas Lab</title>
+<title>CCLE HLA &times; Expression Explorer &mdash; Jeet Biswas</title>
 <meta name="description" content="Filter CCLE cell lines by HLA allele and tissue and compare gene expression.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,18 +12,18 @@
 <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;color:#1C1917}
+html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
 .shell{display:flex;flex-direction:column;height:100vh}
 
 /* ── Topbar ─────────────────────────────────────────────────────────────────── */
-.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #E2DDD8;padding:0 24px;height:52px;flex-shrink:0}
-.topbar-back{font-size:12px;color:#78716C;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #E2DDD8;border-radius:5px}
-.topbar-back:hover{background:#F5F4F1}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-back:hover{background:#f2f5f6}
 .topbar-logo{font-size:15px;font-weight:700;letter-spacing:-.3px}
-.topbar-logo em{color:#C2185B;font-style:normal}
-.topbar-sub{font-size:11px;color:#78716C}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
 .topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.status-pill{font-size:11px;border-radius:20px;padding:3px 10px;border:1px solid;white-space:nowrap}
+.status-pill{font-size:12.5px;border-radius:20px;padding:3px 10px;border:1px solid;white-space:nowrap}
 .status-pill.loading{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
 .status-pill.ok{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
 .status-pill.error{background:#FFF1F2;color:#9F1239;border-color:#FECDD3}
@@ -34,108 +34,110 @@ html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;back
 .body{display:flex;flex:1;overflow:hidden}
 
 /* ── Sidebar ────────────────────────────────────────────────────────────────── */
-.sidebar{width:268px;flex-shrink:0;min-height:0;background:#fff;border-right:1px solid #E2DDD8;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sidebar{width:268px;flex-shrink:0;min-height:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 
-.step-card{border:1px solid #E2DDD8;border-radius:7px;overflow:hidden}
-.step-hdr{padding:7px 11px;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#fff}
+.step-card{border:1px solid #d9e0e4;border-radius:7px;overflow:hidden}
+.step-hdr{padding:7px 11px;font-size:11.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#fff}
 .step-hdr-1{background:#1565C0}
 .step-hdr-2{background:#00695C}
 .step-hdr-3{background:#2E7D32}
 .step-body{padding:11px 12px;display:flex;flex-direction:column;gap:9px}
 
-.ctrl-lbl{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#78716C;margin-bottom:2px}
+.ctrl-lbl{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#56676f;margin-bottom:2px}
 
 /* Locus tabs */
 .locus-tabs{display:flex;gap:3px}
-.locus-tab{flex:1;padding:5px 0;font-size:12px;font-weight:600;border:1px solid #D6D3D1;border-radius:5px;background:#fff;cursor:pointer;text-align:center;color:#57534E;font-family:"IBM Plex Sans",sans-serif;transition:all .15s}
+.locus-tab{flex:1;padding:5px 0;font-size:13.5px;font-weight:600;border:1px solid #c6d0d6;border-radius:5px;background:#fff;cursor:pointer;text-align:center;color:#44555f;font-family:"Source Sans 3",sans-serif;transition:all .15s}
 .locus-tab.active{background:#1565C0;border-color:#1565C0;color:#fff}
-.locus-tab:hover:not(.active){background:#F5F4F1}
+.locus-tab:hover:not(.active){background:#f2f5f6}
 
 /* Allele select */
-.allele-sel{width:100%;padding:6px 8px;border:1px solid #D6D3D1;border-radius:5px;font-size:12px;font-family:"IBM Plex Sans",sans-serif;background:#fff;color:#1C1917;outline:none}
+.allele-sel{width:100%;padding:6px 8px;border:1px solid #c6d0d6;border-radius:5px;font-size:13.5px;font-family:"Source Sans 3",sans-serif;background:#fff;color:#16222b;outline:none}
 .allele-sel:focus{border-color:#1565C0}
 
 /* Het checkbox */
-.het-row{display:flex;align-items:center;gap:7px;font-size:12px;color:#57534E;cursor:pointer}
+.het-row{display:flex;align-items:center;gap:7px;font-size:13.5px;color:#44555f;cursor:pointer}
 .het-row input{width:13px;height:13px;cursor:pointer;accent-color:#1565C0;flex-shrink:0}
 
 /* Tissue list */
 .tissue-btns{display:flex;gap:5px}
-.tissue-btns button{flex:1;padding:4px 0;font-size:11px;border:1px solid #D6D3D1;border-radius:4px;background:#fff;cursor:pointer;color:#57534E;font-family:"IBM Plex Sans",sans-serif}
-.tissue-btns button:hover{background:#F5F4F1}
+.tissue-btns button{flex:1;padding:4px 0;font-size:12.5px;border:1px solid #c6d0d6;border-radius:4px;background:#fff;cursor:pointer;color:#44555f;font-family:"Source Sans 3",sans-serif}
+.tissue-btns button:hover{background:#f2f5f6}
 .tissue-list{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow-y:auto}
-.tissue-row{display:flex;align-items:center;gap:6px;font-size:12px;color:#44403C;cursor:pointer;padding:2px 3px;border-radius:3px}
-.tissue-row:hover{background:#F5F4F1}
+.tissue-row{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#34444f;cursor:pointer;padding:2px 3px;border-radius:3px}
+.tissue-row:hover{background:#f2f5f6}
 .tissue-row input{width:13px;height:13px;cursor:pointer;accent-color:#00695C;flex-shrink:0}
 .tissue-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.tissue-n{margin-left:auto;font-size:10px;color:#A8A29E}
+.tissue-n{margin-left:auto;font-size:11.5px;color:#8c9ba4}
 
 /* Gene input */
 .gene-wrap{position:relative}
-.gene-inp{width:100%;padding:6px 8px;border:1px solid #D6D3D1;border-radius:5px;font-size:12px;font-family:"IBM Plex Mono",monospace;background:#fff;color:#1C1917;outline:none}
+.gene-inp{width:100%;padding:6px 8px;border:1px solid #c6d0d6;border-radius:5px;font-size:13.5px;font-family:"IBM Plex Mono",monospace;background:#fff;color:#16222b;outline:none}
 .gene-inp:focus{border-color:#2E7D32}
-.gene-inp:disabled{background:#F5F4F1;color:#A8A29E;cursor:not-allowed}
-.gene-sugs{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D6D3D1;border-top:none;border-radius:0 0 6px 6px;box-shadow:0 6px 16px rgba(0,0,0,.1);z-index:200;max-height:210px;overflow-y:auto;display:none}
-.gene-sug-item{padding:5px 10px;font-size:12px;font-family:"IBM Plex Mono",monospace;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gene-inp:disabled{background:#f2f5f6;color:#8c9ba4;cursor:not-allowed}
+.gene-sugs{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #c6d0d6;border-top:none;border-radius:0 0 6px 6px;box-shadow:0 6px 16px rgba(0,0,0,.1);z-index:200;max-height:210px;overflow-y:auto;display:none}
+.gene-sug-item{padding:5px 10px;font-size:13.5px;font-family:"IBM Plex Mono",monospace;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .gene-sug-item:hover,.gene-sug-item.sug-active{background:#F0FDF4;color:#166534}
-.sug-max{font-size:10px;color:#A8A29E;white-space:nowrap}
-.gene-hint{font-size:10px;color:#A8A29E;margin-top:3px;min-height:14px}
+.sug-max{font-size:11.5px;color:#8c9ba4;white-space:nowrap}
+.gene-hint{font-size:11.5px;color:#8c9ba4;margin-top:3px;min-height:14px}
 .gene-hint.err{color:#B91C1C}
-.query-btn{width:100%;padding:8px;font-size:12px;font-weight:600;border:none;border-radius:5px;background:#2E7D32;color:#fff;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;transition:background .15s}
+.query-btn{width:100%;padding:8px;font-size:13.5px;font-weight:600;border:none;border-radius:5px;background:#2E7D32;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;transition:background .15s}
 .query-btn:hover{background:#1B5E20}
-.query-btn:disabled{background:#D6D3D1;color:#A8A29E;cursor:not-allowed}
+.query-btn:disabled{background:#c6d0d6;color:#8c9ba4;cursor:not-allowed}
 
 /* Sidebar footer */
-.sb-footer{margin-top:auto;padding-top:10px;border-top:1px solid #E2DDD8;font-size:10px;color:#A8A29E;line-height:1.7}
+.sb-footer{margin-top:auto;padding-top:10px;border-top:1px solid #d9e0e4;font-size:11.5px;color:#8c9ba4;line-height:1.7}
 
 /* ── Main panel ─────────────────────────────────────────────────────────────── */
 .main{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
 
 /* Banner */
-.banner{padding:9px 14px;border-radius:6px;font-size:12px;line-height:1.5;display:flex;align-items:center;gap:8px}
+.banner{padding:9px 14px;border-radius:6px;font-size:13.5px;line-height:1.5;display:flex;align-items:center;gap:8px}
 .banner-info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8}
 .banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .banner-err{background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239}
 
 /* Cards */
-.vcard{background:#fff;border:1px solid #E2DDD8;border-radius:8px}
-.vcard-hdr{display:flex;align-items:baseline;justify-content:space-between;padding:9px 16px;background:#FAFAF9;border-bottom:1px solid #E2DDD8;border-radius:8px 8px 0 0}
-.vcard-title{font-size:13px;font-weight:700;color:#1C1917}
-.vcard-meta{font-size:11px;color:#78716C}
+.vcard{background:#fff;border:1px solid #d9e0e4;border-radius:8px}
+.vcard-hdr{display:flex;align-items:baseline;justify-content:space-between;padding:9px 16px;background:#f9fafb;border-bottom:1px solid #d9e0e4;border-radius:8px 8px 0 0}
+.vcard-title{font-size:14.5px;font-weight:700;color:#16222b}
+.vcard-meta{font-size:12.5px;color:#56676f}
 .vcard-body{padding:14px 16px}
 
 /* Table */
-.hla-scroll{max-height:300px;overflow-y:auto;border:1px solid #E2DDD8;border-radius:5px}
-table.hla-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-table.hla-tbl th{padding:5px 8px;background:#F5F4F1;border-bottom:1px solid #E2DDD8;font-weight:700;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:1}
-table.hla-tbl td{padding:4px 8px;border-bottom:1px solid #F0EDE9;font-family:"IBM Plex Mono",monospace;font-size:11px}
-table.hla-tbl td.td-name{font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:12px}
-table.hla-tbl td.td-tissue{font-family:"IBM Plex Sans",sans-serif;font-size:11px}
+.hla-scroll{max-height:300px;overflow-y:auto;border:1px solid #d9e0e4;border-radius:5px}
+table.hla-tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.hla-tbl th{padding:5px 8px;background:#f2f5f6;border-bottom:1px solid #d9e0e4;font-weight:700;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:1}
+table.hla-tbl td{padding:4px 8px;border-bottom:1px solid #e9eef0;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+table.hla-tbl td.td-name{font-family:"Source Sans 3",sans-serif;font-weight:600;font-size:13.5px}
+table.hla-tbl td.td-tissue{font-family:"Source Sans 3",sans-serif;font-size:12.5px}
 table.hla-tbl tr:last-child td{border-bottom:none}
-table.hla-tbl tr:hover td{background:#FAFAF9}
+table.hla-tbl tr:hover td{background:#f9fafb}
 
 /* Layout helpers */
 .grid-7-3{display:grid;grid-template-columns:60% 40%;gap:14px}
 .grid-3-7{display:grid;grid-template-columns:30% 70%;gap:14px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#78716C;margin-bottom:7px}
+.sec-lbl{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#56676f;margin-bottom:7px}
 
 /* Tissue summary */
-.tiss-sum-line{display:flex;align-items:center;gap:7px;font-size:12px;color:#44403C;margin-bottom:3px}
+.tiss-sum-line{display:flex;align-items:center;gap:7px;font-size:13.5px;color:#34444f;margin-bottom:3px}
 .tiss-sum-line strong{font-weight:600;margin-left:auto;font-family:"IBM Plex Mono",monospace}
 
 /* Expression placeholder */
-.expr-placeholder{padding:36px 20px;text-align:center;color:#A8A29E;font-size:13px}
-.expr-placeholder kbd{display:inline-block;background:#F5F4F1;border:1px solid #D6D3D1;border-radius:4px;padding:1px 7px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#57534E}
+.expr-placeholder{padding:36px 20px;text-align:center;color:#8c9ba4;font-size:14.5px}
+.expr-placeholder kbd{display:inline-block;background:#f2f5f6;border:1px solid #c6d0d6;border-radius:4px;padding:1px 7px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#44555f}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
 <div class="shell">
 
 <!-- ── Topbar ─────────────────────────────────────────────────────────────── -->
 <div class="topbar">
-  <a class="topbar-back" href="/apps.html">&#8592; Apps</a>
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
   <span class="topbar-logo">CCLE <em>HLA &times;</em> Expression Explorer</span>
   <span class="topbar-sub" id="topbar-sub">CCLE 2018</span>
   <div class="topbar-right">
@@ -161,7 +163,7 @@ table.hla-tbl tr:hover td{background:#FAFAF9}
       <div>
         <div class="ctrl-lbl">Allele (2-field)</div>
         <select class="allele-sel" id="allele-sel"></select>
-        <div style="font-size:10px;color:#A8A29E;margin-top:3px">Select <em>(all)</em> to show all typed lines.</div>
+        <div style="font-size:11.5px;color:#8c9ba4;margin-top:3px">Select <em>(all)</em> to show all typed lines.</div>
       </div>
       <label class="het-row">
         <input type="checkbox" id="het-chk"> Heterozygous lines only
@@ -253,7 +255,7 @@ table.hla-tbl tr:hover td{background:#FAFAF9}
     <div class="vcard-body" id="expr-body">
       <div class="expr-placeholder" id="expr-ph">
         Enter a gene symbol above and click <kbd>Show Expression</kbd>.<br>
-        <span style="font-size:11px;color:#C2DDD8">Waiting for expression data to load&hellip;</span>
+        <span style="font-size:12.5px;color:#C2DDD8">Waiting for expression data to load&hellip;</span>
       </div>
       <div id="expr-plots" style="display:none">
         <div class="grid-2">
@@ -760,6 +762,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script src="/js/app-responsive.js"></script>
-<div style="padding:10px 16px;font-size:11px;color:#78716C;text-align:center">Data: Cancer Cell Line Encyclopedia (CCLE), Broad Institute, via the <a href="https://depmap.org/portal/" target="_blank" rel="noopener">DepMap portal</a>. Cite <a href="https://pubmed.ncbi.nlm.nih.gov/31068700/" target="_blank" rel="noopener">Ghandi et al., Nature 2019</a>.</div>
+<div style="padding:10px 16px;font-size:12.5px;color:#56676f;text-align:center">Data: Cancer Cell Line Encyclopedia (CCLE), Broad Institute, via the <a href="https://depmap.org/portal/" target="_blank" rel="noopener">DepMap portal</a>. Cite <a href="https://pubmed.ncbi.nlm.nih.gov/31068700/" target="_blank" rel="noopener">Ghandi et al., Nature 2019</a>.</div>
 </body>
 </html>

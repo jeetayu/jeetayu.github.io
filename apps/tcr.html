@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TCR Repertoire Analysis — Biswas Lab</title>
+<title>TCR Repertoire Analysis — Jeet Biswas</title>
 <meta name="description" content="T-cell receptor repertoire analysis in the browser.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,32 +12,32 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;color:#1C1917}
+html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
 .shell{display:flex;flex-direction:column;height:100vh}
 
 /* Topbar */
-.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #E2DDD8;padding:0 24px;height:52px;flex-shrink:0}
-.topbar-back{font-size:12px;color:#78716C;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #E2DDD8;border-radius:5px}
-.topbar-back:hover{background:#F5F4F1}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-back:hover{background:#f2f5f6}
 .topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px}
-.topbar-logo em{color:#C2185B;font-style:normal}
-.topbar-sub{font-size:11px;color:#78716C}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
 .topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
 
 /* Body */
 .body{display:flex;flex:1;overflow:hidden}
 
 /* Sidebar */
-.sidebar{width:260px;flex-shrink:0;background:#fff;border-right:1px solid #E2DDD8;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
-.sb-section{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#A8A29E;margin-bottom:6px}
+.sidebar{width:260px;flex-shrink:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.sb-section{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8c9ba4;margin-bottom:6px}
 .sb-nav{display:flex;flex-direction:column;gap:2px}
-.sb-btn{background:none;border:none;border-radius:5px;color:#44403C;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:500;padding:7px 10px;text-align:left;transition:all .15s;display:flex;align-items:center;gap:8px}
-.sb-btn:hover{background:#F5F4F1}
-.sb-btn.active{background:#FFF0F5;color:#C2185B;font-weight:700}
+.sb-btn{background:none;border:none;border-radius:5px;color:#34444f;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:13.5px;font-weight:500;padding:7px 10px;text-align:left;transition:all .15s;display:flex;align-items:center;gap:8px}
+.sb-btn:hover{background:#f2f5f6}
+.sb-btn.active{background:#e8f2f4;color:#0b5c6b;font-weight:700}
 .sb-btn .sb-icon{font-size:14px;width:18px;text-align:center}
 
 /* Sample list */
-.sample-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;background:#FAFAF9;border:1px solid #E2DDD8;font-size:11px;margin-bottom:4px}
+.sample-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;background:#f9fafb;border:1px solid #d9e0e4;font-size:12.5px;margin-bottom:4px}
 .sample-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
 /* Main panel */
@@ -45,46 +45,46 @@ html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;back
 .pane{display:none}.pane.active{display:flex;flex-direction:column;gap:16px}
 
 /* Cards */
-.vcard{background:#fff;border:1px solid #E2DDD8;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.vcard{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .vcard-title{font-size:15px;font-weight:700;margin-bottom:2px}
-.vcard-sub{font-size:11px;color:#78716C;margin-bottom:14px}
+.vcard-sub{font-size:12.5px;color:#56676f;margin-bottom:14px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
 
 /* Upload zone */
-.drop-zone{border:2px dashed #E2DDD8;border-radius:8px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#FAFAF9}
-.drop-zone:hover,.drop-zone.drag-over{border-color:#C2185B;background:#FFF0F5}
+.drop-zone{border:2px dashed #d9e0e4;border-radius:8px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#f9fafb}
+.drop-zone:hover,.drop-zone.drag-over{border-color:#0b5c6b;background:#e8f2f4}
 .drop-zone .dz-icon{font-size:36px;margin-bottom:10px}
 .drop-zone .dz-title{font-size:15px;font-weight:600;margin-bottom:4px}
-.drop-zone .dz-sub{font-size:12px;color:#78716C}
+.drop-zone .dz-sub{font-size:13.5px;color:#56676f}
 
 /* Metadata table */
-.meta-table{width:100%;border-collapse:collapse;font-size:12px}
-.meta-table th{background:#F5F4F1;color:#78716C;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:2px solid #E2DDD8}
-.meta-table td{padding:6px 8px;border-top:1px solid #F0EDE9}
-.meta-table tr:hover td{background:#FAFAF9}
-.meta-table input,.meta-table select{width:100%;background:#fff;border:1px solid #E2DDD8;border-radius:4px;padding:4px 7px;font-family:"IBM Plex Sans",sans-serif;font-size:12px;outline:none}
-.meta-table input:focus,.meta-table select:focus{border-color:#C2185B}
+.meta-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.meta-table th{background:#f2f5f6;color:#56676f;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:2px solid #d9e0e4}
+.meta-table td{padding:6px 8px;border-top:1px solid #e9eef0}
+.meta-table tr:hover td{background:#f9fafb}
+.meta-table input,.meta-table select{width:100%;background:#fff;border:1px solid #d9e0e4;border-radius:4px;padding:4px 7px;font-family:"Source Sans 3",sans-serif;font-size:13.5px;outline:none}
+.meta-table input:focus,.meta-table select:focus{border-color:#0b5c6b}
 
 /* Banners */
-.banner{border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:10px;line-height:1.5}
 .banner-info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
 .banner-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
 .banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .banner-err{background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239}
 
 /* Buttons */
-.btn-primary{background:#C2185B;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:600;padding:9px 20px;transition:background .15s}
-.btn-primary:hover{background:#A3144E}
+.btn-primary{background:#0b5c6b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:14.5px;font-weight:600;padding:9px 20px;transition:background .15s}
+.btn-primary:hover{background:#08444f}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed}
-.btn-sec{background:#fff;border:1px solid #E2DDD8;border-radius:6px;color:#44403C;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:600;padding:7px 14px;transition:all .15s}
-.btn-sec:hover{background:#F5F4F1}
+.btn-sec{background:#fff;border:1px solid #d9e0e4;border-radius:6px;color:#34444f;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:13.5px;font-weight:600;padding:7px 14px;transition:all .15s}
+.btn-sec:hover{background:#f2f5f6}
 
 /* Stat cards */
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:4px}
-.stat-card{background:#F5F4F1;border-radius:7px;padding:12px 14px}
-.stat-val{font-size:22px;font-weight:700;color:#C2185B;font-family:"IBM Plex Mono",monospace}
-.stat-lbl{font-size:10px;color:#78716C;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:2px}
+.stat-card{background:#f2f5f6;border-radius:7px;padding:12px 14px}
+.stat-val{font-size:22px;font-weight:700;color:#0b5c6b;font-family:"IBM Plex Mono",monospace}
+.stat-lbl{font-size:11.5px;color:#56676f;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:2px}
 
 /* Plot containers */
 .plot-wrap{width:100%;min-height:420px}
@@ -92,33 +92,35 @@ html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;back
 .plot-wrap-sm{width:100%;min-height:320px}
 
 /* Spinner */
-.spinner{display:inline-block;width:16px;height:16px;border:2px solid #E2DDD8;border-top-color:#C2185B;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #d9e0e4;border-top-color:#0b5c6b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Table */
 .tbl-wrap{overflow-x:auto;max-height:420px;overflow-y:auto}
-.data-tbl{width:100%;border-collapse:collapse;font-size:11px}
-.data-tbl th{background:#F5F4F1;color:#78716C;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:2px solid #E2DDD8;position:sticky;top:0}
-.data-tbl td{padding:6px 10px;border-top:1px solid #EDE9E5;font-family:"IBM Plex Mono",monospace}
-.data-tbl tr:hover td{background:#FAFAF9}
+.data-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-tbl th{background:#f2f5f6;color:#56676f;font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:2px solid #d9e0e4;position:sticky;top:0}
+.data-tbl td{padding:6px 10px;border-top:1px solid #e6ebee;font-family:"IBM Plex Mono",monospace}
+.data-tbl tr:hover td{background:#f9fafb}
 
 /* Patient selector */
 .pt-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
-.pt-tab{background:#F5F4F1;border:1px solid #E2DDD8;border-radius:5px;color:#44403C;cursor:pointer;font-size:11px;font-weight:600;padding:5px 12px;transition:all .15s}
-.pt-tab.active{background:#C2185B;color:#fff;border-color:#C2185B}
+.pt-tab{background:#f2f5f6;border:1px solid #d9e0e4;border-radius:5px;color:#34444f;cursor:pointer;font-size:12.5px;font-weight:600;padding:5px 12px;transition:all .15s}
+.pt-tab.active{background:#0b5c6b;color:#fff;border-color:#0b5c6b}
 
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#E2DDD8;border-radius:2px}
+::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
 <div class="shell">
 
 <!-- Topbar -->
 <div class="topbar">
-  <a href="/apps.html" class="topbar-back">← Apps</a>
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
   <div class="topbar-logo"><em>TCR</em> Repertoire Analysis</div>
   <div class="topbar-sub">Adaptive ImmunoSEQ · TCRB</div>
   <div class="topbar-right">
@@ -182,7 +184,7 @@ html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;back
       <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
         <button class="btn-primary" onclick="runAnalysis()">▶ Run Analysis</button>
         <button class="btn-sec" onclick="document.getElementById('file-input').click()">+ Add More Files</button>
-        <span id="analyze-msg" style="font-size:12px;color:#78716C"></span>
+        <span id="analyze-msg" style="font-size:13.5px;color:#56676f"></span>
       </div>
     </div>
   </div>
@@ -284,7 +286,7 @@ html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;font-size:13px;back
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div class="pt-tabs" id="track-pt-tabs" style="margin:0"></div>
         <div style="display:flex;gap:4px;align-items:center">
-          <span style="font-size:11px;color:#78716C;margin-right:4px">View:</span>
+          <span style="font-size:12.5px;color:#56676f;margin-right:4px">View:</span>
           <button class="pt-tab active" id="view-line" onclick="setTrackView('line')">Line</button>
           <button class="pt-tab" id="view-alluvial" onclick="setTrackView('alluvial')">Alluvial</button>
         </div>

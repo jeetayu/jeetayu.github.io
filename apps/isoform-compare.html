@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Isoform Comparison &amp; CRISPR Design — Biswas Lab</title>
+<title>Isoform Comparison &amp; CRISPR Design — Jeet Biswas</title>
 <meta name="description" content="Compare protein isoforms and design CRISPR guides.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,19 +12,19 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;color:#1C1917}
+body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
 .shell{display:flex;flex-direction:column;min-height:100vh}
-.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #E2DDD8;padding:0 24px;height:52px;flex-shrink:0}
-.topbar-back{font-size:12px;color:#78716C;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #E2DDD8;border-radius:5px;transition:background .15s}
-.topbar-back:hover{background:#F5F4F1}
-.topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px;color:#1C1917}
-.topbar-logo em{color:#C2185B;font-style:normal}
-.topbar-sub{font-size:11px;color:#78716C}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px;transition:background .15s}
+.topbar-back:hover{background:#f2f5f6}
+.topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
 .main{flex:1;padding:20px;max-width:1060px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
-.vcard{background:#fff;border:1px solid #E2DDD8;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.vcard{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .vcard-title{font-size:15px;font-weight:700;margin-bottom:4px}
-.vcard-sub{font-size:11px;color:#78716C;margin-bottom:14px}
-.banner{border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.vcard-sub{font-size:12.5px;color:#56676f;margin-bottom:14px}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:10px;line-height:1.5}
 .banner-info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
 .banner-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
 .banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
@@ -32,91 +32,93 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
 .input-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:640px){.input-grid{grid-template-columns:1fr}}
 .field{display:flex;flex-direction:column;gap:5px}
-.field label{font-size:11px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.8px}
-.field input,.field select,.field textarea{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;color:#1C1917;padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:12px;outline:none;transition:border-color .15s;width:100%}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#C2185B}
+.field label{font-size:12.5px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.8px}
+.field input,.field select,.field textarea{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;outline:none;transition:border-color .15s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#0b5c6b}
 .field textarea{resize:vertical;min-height:90px;line-height:1.4}
-.field .hint{font-size:10px;color:#A8A29E}
-.action-btn{background:#C2185B;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:700;padding:9px 22px;transition:background .15s}
-.action-btn:hover{background:#A3144E}
-.action-btn:disabled{background:#E2DDD8;color:#A8A29E;cursor:default}
-.sec-btn{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:6px;color:#44403C;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:600;padding:7px 14px;transition:background .15s}
-.sec-btn:hover:not(:disabled){background:#F0EDE9}
+.field .hint{font-size:11.5px;color:#8c9ba4}
+.action-btn{background:#0b5c6b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:14.5px;font-weight:700;padding:9px 22px;transition:background .15s}
+.action-btn:hover{background:#08444f}
+.action-btn:disabled{background:#d9e0e4;color:#8c9ba4;cursor:default}
+.sec-btn{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;color:#34444f;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:13.5px;font-weight:600;padding:7px 14px;transition:background .15s}
+.sec-btn:hover:not(:disabled){background:#e9eef0}
 .sec-btn:disabled{opacity:.4;cursor:default}
-.spinner{display:inline-block;width:14px;height:14px;border:2px solid #E2DDD8;border-top-color:#C2185B;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #d9e0e4;border-top-color:#0b5c6b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.pill{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:6px;padding:10px 16px;text-align:center;min-width:90px}
-.pill-num{font-size:22px;font-weight:700;display:block;line-height:1.1;color:#C2185B}
-.pill-lbl{font-size:9px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.8px}
-.data-table{width:100%;border-collapse:collapse;font-size:12px}
-.data-table th{background:#F5F4F1;color:#78716C;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:7px 8px;text-align:left;border-bottom:2px solid #E2DDD8;white-space:nowrap}
-.data-table td{padding:6px 8px;border-top:1px solid #EDE9E5;font-family:"IBM Plex Mono",monospace;font-size:11px;vertical-align:middle}
-.data-table tr:nth-child(even) td{background:#FAFAF9}
-.table-wrap{overflow-x:auto;border:1px solid #E2DDD8;border-radius:6px}
+.pill{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;padding:10px 16px;text-align:center;min-width:90px}
+.pill-num{font-size:22px;font-weight:700;display:block;line-height:1.1;color:#0b5c6b}
+.pill-lbl{font-size:11px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.8px}
+.data-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.data-table th{background:#f2f5f6;color:#56676f;font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:7px 8px;text-align:left;border-bottom:2px solid #d9e0e4;white-space:nowrap}
+.data-table td{padding:6px 8px;border-top:1px solid #e6ebee;font-family:"IBM Plex Mono",monospace;font-size:12.5px;vertical-align:middle}
+.data-table tr:nth-child(even) td{background:#f9fafb}
+.table-wrap{overflow-x:auto;border:1px solid #d9e0e4;border-radius:6px}
 .svg-wrap{overflow-x:auto;margin-bottom:12px}
-.gene-results{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto;border:1px solid #E2DDD8;border-radius:5px;background:#FAFAF9;padding:4px}
-.gene-item{padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:"IBM Plex Mono",monospace;transition:background .1s}
-.gene-item:hover{background:#FFF1F5;color:#C2185B}
+.gene-results{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto;border:1px solid #d9e0e4;border-radius:5px;background:#f9fafb;padding:4px}
+.gene-item{padding:6px 10px;border-radius:4px;cursor:pointer;font-size:13.5px;font-family:"IBM Plex Mono",monospace;transition:background .1s}
+.gene-item:hover{background:#e8f2f4;color:#0b5c6b}
 .gene-item.canonical{font-weight:700}
-.tag{display:inline-block;background:#F5F4F1;border:1px solid #E2DDD8;border-radius:3px;color:#78716C;font-size:10px;font-weight:600;padding:2px 6px;margin-left:4px}
+.tag{display:inline-block;background:#f2f5f6;border:1px solid #d9e0e4;border-radius:3px;color:#56676f;font-size:11.5px;font-weight:600;padding:2px 6px;margin-left:4px}
 .export-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 /* Mode tabs */
-.mode-tabs{display:flex;gap:0;margin-bottom:16px;border:1px solid #E2DDD8;border-radius:7px;overflow:hidden;background:#FAFAF9}
-.mode-tab{flex:1;padding:8px 12px;font-size:12px;font-weight:600;text-align:center;cursor:pointer;border:none;background:none;color:#78716C;transition:background .15s,color .15s;border-right:1px solid #E2DDD8}
+.mode-tabs{display:flex;gap:0;margin-bottom:16px;border:1px solid #d9e0e4;border-radius:7px;overflow:hidden;background:#f9fafb}
+.mode-tab{flex:1;padding:8px 12px;font-size:13.5px;font-weight:600;text-align:center;cursor:pointer;border:none;background:none;color:#56676f;transition:background .15s,color .15s;border-right:1px solid #d9e0e4}
 .mode-tab:last-child{border-right:none}
-.mode-tab.active{background:#C2185B;color:#fff}
+.mode-tab.active{background:#0b5c6b;color:#fff}
 /* Cas9 verdicts */
 .cas9-yes{color:#065F46;font-weight:700}
 .cas9-partial{color:#92400E}
-.cas9-no{color:#78716C}
-.cas9-unk{color:#A8A29E}
+.cas9-no{color:#56676f}
+.cas9-unk{color:#8c9ba4}
 /* Gene browser */
-.gene-browser{border:1px solid #E2DDD8;border-radius:6px;overflow:hidden;margin-bottom:14px}
-.gene-browser-header{background:#F5F4F1;padding:8px 12px;font-size:11px;color:#78716C;font-weight:700;letter-spacing:.6px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
-.tx-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #F0EDE9;transition:background .1s;cursor:default}
-.tx-row:hover{background:#FFF8F9}
+.gene-browser{border:1px solid #d9e0e4;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.gene-browser-header{background:#f2f5f6;padding:8px 12px;font-size:12.5px;color:#56676f;font-weight:700;letter-spacing:.6px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.tx-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #e9eef0;transition:background .1s;cursor:default}
+.tx-row:hover{background:#f1f7f8}
 .tx-info{display:flex;flex-direction:column;gap:2px}
-.tx-id{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:#1C1917}
-.tx-meta{font-size:10px;color:#78716C;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.badge{display:inline-block;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:700}
+.tx-id{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:600;color:#16222b}
+.tx-meta{font-size:11.5px;color:#56676f;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;border-radius:3px;padding:1px 5px;font-size:11.5px;font-weight:700}
 .badge-canon{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .badge-protein{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
-.badge-bio{background:#F5F4F1;border:1px solid #E2DDD8;color:#78716C}
+.badge-bio{background:#f2f5f6;border:1px solid #d9e0e4;color:#56676f}
 .badge-nc{background:#FFF7ED;border:1px solid #FED7AA;color:#92400E}
-.slot-btn{font-size:11px;font-weight:700;padding:4px 10px;border:none;border-radius:4px;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.slot-btn{font-size:12.5px;font-weight:700;padding:4px 10px;border:none;border-radius:4px;cursor:pointer;white-space:nowrap;transition:opacity .15s}
 .slot-btn:hover{opacity:.8}
 .slot1-btn{background:#FFF1F5;color:#C2185B;border:1px solid #FECDD3}
 .slot2-btn{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
 .iso-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.iso-slot{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:6px;padding:10px 12px;min-height:54px}
-.iso-slot-label{font-size:10px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
-.iso-slot-val{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;color:#1C1917;min-height:18px}
-.iso-slot-sub{font-size:10px;color:#78716C;margin-top:2px}
+.iso-slot{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;padding:10px 12px;min-height:54px}
+.iso-slot-label{font-size:11.5px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.iso-slot-val{font-family:"IBM Plex Mono",monospace;font-size:14.5px;font-weight:700;color:#16222b;min-height:18px}
+.iso-slot-sub{font-size:11.5px;color:#56676f;margin-top:2px}
 .iso-slot.filled-1{border-color:#FECDD3;background:#FFF8F9}
 .iso-slot.filled-2{border-color:#BFDBFE;background:#F0F7FF}
 .dot-1{width:9px;height:9px;border-radius:50%;background:#E84855;flex-shrink:0}
 .dot-2{width:9px;height:9px;border-radius:50%;background:#3A86FF;flex-shrink:0}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#E2DDD8;border-radius:2px}
-.exon-tip{display:none;position:fixed;background:#1C1917;color:#fff;border-radius:7px;padding:8px 12px;font-size:11px;pointer-events:none;z-index:300;line-height:1.6;font-family:"IBM Plex Mono",monospace;max-width:260px;word-break:break-word;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-.exon-tip .tip-title{font-weight:700;font-size:12px;margin-bottom:3px}
-.exon-tip .tip-uniq{color:#F59E0B;font-size:10px;margin-top:4px}
-.exon-export-panel{background:#fff;border:2px solid #C2185B;border-radius:8px;padding:16px;margin-top:12px;display:none}
-.exon-export-panel h4{margin:0 0 8px;font-size:13px;color:#1C1917}
-.exon-export-panel .exon-coords{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#78716C;margin-bottom:12px}
+::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
+.exon-tip{display:none;position:fixed;background:#16222b;color:#fff;border-radius:7px;padding:8px 12px;font-size:12.5px;pointer-events:none;z-index:300;line-height:1.6;font-family:"IBM Plex Mono",monospace;max-width:260px;word-break:break-word;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.exon-tip .tip-title{font-weight:700;font-size:13.5px;margin-bottom:3px}
+.exon-tip .tip-uniq{color:#F59E0B;font-size:11.5px;margin-top:4px}
+.exon-export-panel{background:#fff;border:2px solid #0b5c6b;border-radius:8px;padding:16px;margin-top:12px;display:none}
+.exon-export-panel h4{margin:0 0 8px;font-size:14.5px;color:#16222b}
+.exon-export-panel .exon-coords{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#56676f;margin-bottom:12px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
 <div class="shell">
 
   <div class="topbar">
-    <a class="topbar-back" href="/apps.html">&#8592; Apps</a>
+    <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
     <div>
       <div class="topbar-logo"><em>Isoform</em> Comparison &amp; CRISPR Design</div>
-      <div class="topbar-sub">Biswas Lab &middot; MSKCC &middot; Exon structure &middot; Unique regions &middot; CRISPR / TIGER export</div>
+      <div class="topbar-sub">Exon structure &middot; Unique regions &middot; CRISPR / TIGER export</div>
     </div>
   </div>
 
@@ -128,8 +130,8 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
       <div class="vcard-sub">Search any gene to browse all Ensembl transcripts. The canonical isoform is marked with &#9733;. Click <strong>&rarr; Iso 1</strong> / <strong>&rarr; Iso 2</strong> to select two transcripts to compare.</div>
 
       <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input type="text" id="gene-search" placeholder="Gene symbol — e.g. SF1, U2AF1, PCBP2, CSNK1A1" style="flex:1;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;color:#1C1917;padding:8px 12px;font-family:IBM Plex Mono,monospace;font-size:13px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#C2185B'" onblur="this.style.borderColor='#E2DDD8'">
-        <select id="species-select" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:8px 10px;font-size:12px;color:#1C1917;outline:none">
+        <input type="text" id="gene-search" placeholder="Gene symbol — e.g. SF1, U2AF1, PCBP2, CSNK1A1" style="flex:1;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:8px 12px;font-family:IBM Plex Mono,monospace;font-size:14.5px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#C2185B'" onblur="this.style.borderColor='#E2DDD8'">
+        <select id="species-select" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:8px 10px;font-size:13.5px;color:#16222b;outline:none">
           <option value="homo_sapiens">Human (hg38)</option>
           <option value="mus_musculus">Mouse (mm10)</option>
           <option value="rattus_norvegicus">Rat</option>
@@ -144,7 +146,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
         <div class="gene-browser">
           <div class="gene-browser-header">
             <span id="browser-title">Transcripts</span>
-            <span id="browser-locus" style="font-size:10px;font-weight:400;color:#A8A29E"></span>
+            <span id="browser-locus" style="font-size:11.5px;font-weight:400;color:#8c9ba4"></span>
           </div>
           <div id="browser-rows" style="max-height:320px;overflow-y:auto"></div>
         </div>
@@ -154,12 +156,12 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
       <div class="iso-slots">
         <div class="iso-slot" id="slot-1">
           <div class="iso-slot-label"><span class="dot-1"></span>Isoform 1</div>
-          <div class="iso-slot-val" id="slot1-val" style="color:#A8A29E;font-weight:400;font-size:11px">Not selected</div>
+          <div class="iso-slot-val" id="slot1-val" style="color:#8c9ba4;font-weight:400;font-size:12.5px">Not selected</div>
           <div class="iso-slot-sub" id="slot1-sub"></div>
         </div>
         <div class="iso-slot" id="slot-2">
           <div class="iso-slot-label"><span class="dot-2"></span>Isoform 2</div>
-          <div class="iso-slot-val" id="slot2-val" style="color:#A8A29E;font-weight:400;font-size:11px">Not selected</div>
+          <div class="iso-slot-val" id="slot2-val" style="color:#8c9ba4;font-weight:400;font-size:12.5px">Not selected</div>
           <div class="iso-slot-sub" id="slot2-sub"></div>
         </div>
       </div>
@@ -225,8 +227,8 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
         <div class="field" style="margin-bottom:14px">
           <label>Reference transcript — Isoform 2 (ENST ID)</label>
           <div style="display:flex;gap:8px">
-            <input type="text" id="ref-enst" placeholder="ENST00000261798 (auto-filled from browser)" style="flex:1;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;color:#1C1917;padding:7px 10px;font-family:IBM Plex Mono,monospace;font-size:12px;outline:none" oninput="clearResults()">
-            <select id="species-select-2" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:7px 10px;font-size:12px;color:#1C1917;outline:none">
+            <input type="text" id="ref-enst" placeholder="ENST00000261798 (auto-filled from browser)" style="flex:1;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:7px 10px;font-family:IBM Plex Mono,monospace;font-size:13.5px;outline:none" oninput="clearResults()">
+            <select id="species-select-2" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:7px 10px;font-size:13.5px;color:#16222b;outline:none">
               <option value="homo_sapiens">Human</option>
               <option value="mus_musculus">Mouse</option>
             </select>
@@ -249,7 +251,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
       <div class="vcard">
         <div class="vcard-title">Exon Structure Comparison</div>
         <div class="vcard-sub" id="diagram-sub">Full-height = CDS &bull; Half-height = UTR &bull; <span style="color:#FF9F1C;font-weight:700">&#9733; amber</span> = unique &bull; <span style="color:#9B5DE5;font-weight:700">&#215; purple</span> = absent from custom isoform</div>
-        <div class="vcard-sub" style="font-size:11px;color:#78716C;margin-top:4px">&#9432; Hover over any exon for details &bull; Click a <span style="color:#FF9F1C;font-weight:700">&#9733; unique</span> exon to export its sequence</div>
+        <div class="vcard-sub" style="font-size:12.5px;color:#56676f;margin-top:4px">&#9432; Hover over any exon for details &bull; Click a <span style="color:#FF9F1C;font-weight:700">&#9733; unique</span> exon to export its sequence</div>
         <div class="svg-wrap" id="diagram-wrap"></div>
         <div id="exon-export-panel" class="exon-export-panel">
           <h4 id="exon-export-title">Unique Exon Export</h4>
@@ -259,7 +261,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
             <button class="sec-btn" id="exon-btn-tiger" onclick="exportSingleExonTIGER()">&#128229; FASTA for TIGER (spliced cDNA)</button>
             <button class="sec-btn" onclick="document.getElementById('exon-export-panel').style.display='none'">&#10005; Close</button>
           </div>
-          <div id="exon-export-status" style="margin-top:8px;font-size:11px"></div>
+          <div id="exon-export-status" style="margin-top:8px;font-size:12.5px"></div>
         </div>
         <div class="export-row">
           <button class="sec-btn" onclick="exportSVG()">&#128229; Export SVG</button>

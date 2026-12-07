@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>rMATS / Maser Splicing Analysis — Biswas Lab</title>
+<title>rMATS / Maser Splicing Analysis — Jeet Biswas</title>
 <meta name="description" content="Explore rMATS alternative splicing results in the browser.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,54 +12,54 @@
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;color:#1C1917}
+body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
 .shell{display:flex;flex-direction:column;min-height:100vh}
-.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #E2DDD8;padding:0 24px;height:52px;flex-shrink:0}
-.topbar-back{font-size:12px;color:#78716C;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #E2DDD8;border-radius:5px;transition:background .15s}
-.topbar-back:hover{background:#F5F4F1}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px;transition:background .15s}
+.topbar-back:hover{background:#f2f5f6}
 .topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px}
-.topbar-logo em{color:#C2185B;font-style:normal}
-.topbar-sub{font-size:11px;color:#78716C}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
 .main{flex:1;padding:20px;max-width:1100px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
-.vcard{background:#fff;border:1px solid #E2DDD8;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.vcard{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .vcard-title{font-size:15px;font-weight:700;margin-bottom:4px}
-.vcard-sub{font-size:11px;color:#78716C;margin-bottom:14px}
-.banner{border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.vcard-sub{font-size:12.5px;color:#56676f;margin-bottom:14px}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:10px;line-height:1.5}
 .banner-info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
 .banner-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
 .banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .banner-err{background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239}
-.drop-zone{border:2px dashed #E2DDD8;border-radius:8px;padding:28px;text-align:center;background:#FAFAF9;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:8px}
-.drop-zone:hover,.drop-zone.dragover{border-color:#C2185B;background:#FFF8F9}
+.drop-zone{border:2px dashed #d9e0e4;border-radius:8px;padding:28px;text-align:center;background:#f9fafb;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:8px}
+.drop-zone:hover,.drop-zone.dragover{border-color:#0b5c6b;background:#f1f7f8}
 .drop-zone-title{font-size:14px;font-weight:700;margin-bottom:4px}
-.drop-zone-sub{font-size:11px;color:#78716C}
+.drop-zone-sub{font-size:12.5px;color:#56676f}
 .file-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:4px;padding:3px 8px;font-size:11px;font-family:"IBM Plex Mono",monospace;color:#065F46;display:flex;align-items:center;gap:6px}
+.chip{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:4px;padding:3px 8px;font-size:12.5px;font-family:"IBM Plex Mono",monospace;color:#065F46;display:flex;align-items:center;gap:6px}
 .chip.missing{background:#FFF1F2;border-color:#FECDD3;color:#9F1239}
-.chip-rm{background:none;border:none;cursor:pointer;color:#9F1239;font-size:13px;padding:0 2px}
+.chip-rm{background:none;border:none;cursor:pointer;color:#9F1239;font-size:14.5px;padding:0 2px}
 .ctrl-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.ctrl-lbl{font-size:11px;font-weight:700;color:#78716C;white-space:nowrap;min-width:90px}
-.ctrl-val{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#C2185B;font-weight:700;min-width:40px}
+.ctrl-lbl{font-size:12.5px;font-weight:700;color:#56676f;white-space:nowrap;min-width:90px}
+.ctrl-val{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:#0b5c6b;font-weight:700;min-width:40px}
 .pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.pill{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:6px;padding:10px 16px;text-align:center;min-width:90px}
+.pill{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;padding:10px 16px;text-align:center;min-width:90px}
 .pill-num{font-size:22px;font-weight:700;display:block;line-height:1.1}
-.pill-lbl{font-size:9px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.8px}
-.tab-bar{display:flex;gap:2px;margin-bottom:14px;border-bottom:2px solid #E2DDD8}
-.tab-btn{background:none;border:none;padding:8px 14px;font-size:12px;font-weight:600;color:#78716C;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s}
-.tab-btn.active{color:#C2185B;border-bottom-color:#C2185B}
-.action-btn{background:#C2185B;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:700;padding:9px 22px;transition:background .15s}
-.action-btn:hover{background:#A3144E}
-.sec-btn{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:6px;color:#44403C;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:600;padding:7px 14px;transition:background .15s}
-.sec-btn:hover{background:#F0EDE9}
-.data-table{width:100%;border-collapse:collapse;font-size:11px}
-.data-table th{background:#F5F4F1;color:#78716C;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:6px 8px;text-align:left;border-bottom:2px solid #E2DDD8;white-space:nowrap}
-.data-table td{padding:5px 8px;border-top:1px solid #EDE9E5;font-family:"IBM Plex Mono",monospace;font-size:11px;vertical-align:middle;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.data-table tr:nth-child(even) td{background:#FAFAF9}
-.data-table tr:hover td{background:#FFF8F9}
-.table-wrap{overflow-x:auto;border:1px solid #E2DDD8;border-radius:6px;max-height:440px;overflow-y:auto}
-.spinner{display:inline-block;width:14px;height:14px;border:2px solid #E2DDD8;border-top-color:#C2185B;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+.pill-lbl{font-size:11px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.8px}
+.tab-bar{display:flex;gap:2px;margin-bottom:14px;border-bottom:2px solid #d9e0e4}
+.tab-btn{background:none;border:none;padding:8px 14px;font-size:13.5px;font-weight:600;color:#56676f;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s}
+.tab-btn.active{color:#0b5c6b;border-bottom-color:#0b5c6b}
+.action-btn{background:#0b5c6b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:14.5px;font-weight:700;padding:9px 22px;transition:background .15s}
+.action-btn:hover{background:#08444f}
+.sec-btn{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;color:#34444f;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:13.5px;font-weight:600;padding:7px 14px;transition:background .15s}
+.sec-btn:hover{background:#e9eef0}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{background:#f2f5f6;color:#56676f;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:6px 8px;text-align:left;border-bottom:2px solid #d9e0e4;white-space:nowrap}
+.data-table td{padding:5px 8px;border-top:1px solid #e6ebee;font-family:"IBM Plex Mono",monospace;font-size:12.5px;vertical-align:middle;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.data-table tr:nth-child(even) td{background:#f9fafb}
+.data-table tr:hover td{background:#f1f7f8}
+.table-wrap{overflow-x:auto;border:1px solid #d9e0e4;border-radius:6px;max-height:440px;overflow-y:auto}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #d9e0e4;border-top-color:#0b5c6b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tag{display:inline-block;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:700;text-transform:uppercase}
+.tag{display:inline-block;padding:1px 5px;border-radius:3px;font-size:11.5px;font-weight:700;text-transform:uppercase}
 .tag-SE{background:#EEF2FF;color:#3730A3}
 .tag-MXE{background:#FEF3C7;color:#92400E}
 .tag-A3SS{background:#ECFDF5;color:#065F46}
@@ -67,51 +67,53 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
 .tag-RI{background:#FFF1F2;color:#9F1239}
 .up-arrow{color:#C2185B;font-weight:700}
 .dn-arrow{color:#1D4ED8;font-weight:700}
-.search-box{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:7px 10px;font-size:12px;outline:none;width:220px}
-.search-box:focus{border-color:#C2185B}
-input[type=range]{accent-color:#C2185B}
+.search-box{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:7px 10px;font-size:13.5px;outline:none;width:220px}
+.search-box:focus{border-color:#0b5c6b}
+input[type=range]{accent-color:#0b5c6b}
 ::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-thumb{background:#E2DDD8;border-radius:2px}
+::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
 
 /* GO interactive chart */
 .go-chart{display:flex;flex-direction:column;gap:1px}
 .go-row{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:5px;cursor:pointer;border:1.5px solid transparent;transition:background .1s,border-color .1s}
-.go-row:hover{background:#F5F4F1}
+.go-row:hover{background:#f2f5f6}
 .go-row.go-row-active{background:#EEF2FF;border-color:#A5B4FC}
-.go-row-label{font-family:"IBM Plex Mono",monospace;font-size:10px;color:#1C1917;text-align:right;width:260px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-row-label{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:#16222b;text-align:right;width:260px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go-row-bar-wrap{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
 .go-row-bar{height:18px;background:#3730A3;opacity:0.8;border-radius:3px;transition:opacity .12s,width .2s;min-width:2px}
 .go-row:hover .go-row-bar,.go-row.go-row-active .go-row-bar{opacity:1}
 .go-row.go-row-active .go-row-bar{background:#4F46E5}
-.go-row-val{font-size:9.5px;color:#78716C;white-space:nowrap;min-width:30px}
+.go-row-val{font-size:11px;color:#56676f;white-space:nowrap;min-width:30px}
 
 /* GO detail panel */
-.go-detail-panel{background:#fff;border:1px solid #E2DDD8;border-radius:8px;padding:18px;margin-top:16px}
-.go-detail-title{font-size:13px;font-weight:700;color:#3730A3;margin-bottom:3px}
-.go-detail-meta{font-size:11px;color:#78716C;margin-bottom:12px}
-.go-gene-pill{display:inline-flex;align-items:center;gap:3px;background:#F5F4F1;border:1px solid #E2DDD8;border-radius:4px;padding:2px 7px;margin:2px;font-size:10px;font-family:"IBM Plex Mono",monospace}
+.go-detail-panel{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:18px;margin-top:16px}
+.go-detail-title{font-size:14.5px;font-weight:700;color:#3730A3;margin-bottom:3px}
+.go-detail-meta{font-size:12.5px;color:#56676f;margin-bottom:12px}
+.go-gene-pill{display:inline-flex;align-items:center;gap:3px;background:#f2f5f6;border:1px solid #d9e0e4;border-radius:4px;padding:2px 7px;margin:2px;font-size:11.5px;font-family:"IBM Plex Mono",monospace}
 
 /* GO/GSEA mode toggle */
-.go-mode-bar{display:flex;border:1px solid #E2DDD8;border-radius:6px;overflow:hidden;width:fit-content;margin-bottom:14px}
-.go-mode-btn{background:none;border:none;padding:7px 18px;font-size:12px;font-weight:600;color:#78716C;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;transition:background .12s,color .12s}
-.go-mode-btn+.go-mode-btn{border-left:1px solid #E2DDD8}
+.go-mode-bar{display:flex;border:1px solid #d9e0e4;border-radius:6px;overflow:hidden;width:fit-content;margin-bottom:14px}
+.go-mode-btn{background:none;border:none;padding:7px 18px;font-size:13.5px;font-weight:600;color:#56676f;cursor:pointer;font-family:"Source Sans 3",sans-serif;transition:background .12s,color .12s}
+.go-mode-btn+.go-mode-btn{border-left:1px solid #d9e0e4}
 .go-mode-btn.active{background:#3730A3;color:#fff}
-.go-mode-btn:hover:not(.active){background:#F5F4F1;color:#1C1917}
+.go-mode-btn:hover:not(.active){background:#f2f5f6;color:#16222b}
 
 /* GSEA table row hover */
 #gsea-results .data-table tbody tr:hover td{background:#EEF2FF;cursor:pointer}
 #gsea-results .data-table tbody tr.gsea-selected td{background:#EEF2FF}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
 <div class="shell">
 
 <div class="topbar">
-  <a class="topbar-back" href="/apps.html">&#8592; Apps</a>
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
   <div>
     <div class="topbar-logo"><em>rMATS</em> Splicing Analysis</div>
-    <div class="topbar-sub">Biswas Lab &middot; MSKCC &middot; Upload rMATS JC output &middot; Filter, visualize, export</div>
+    <div class="topbar-sub">Upload rMATS JC output &middot; Filter, visualize, export</div>
   </div>
 </div>
 
@@ -140,11 +142,11 @@ input[type=range]{accent-color:#C2185B}
     <div style="margin-top:14px">
       <div class="ctrl-row">
         <span class="ctrl-lbl">Condition 1</span>
-        <input type="text" id="cond1" value="Control" placeholder="e.g. WT" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;width:160px">
+        <input type="text" id="cond1" value="Control" placeholder="e.g. WT" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;outline:none;width:160px">
         <span class="ctrl-lbl" style="margin-left:16px">Condition 2</span>
-        <input type="text" id="cond2" value="Treatment" placeholder="e.g. KD" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;width:160px">
+        <input type="text" id="cond2" value="Treatment" placeholder="e.g. KD" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;outline:none;width:160px">
         <span class="ctrl-lbl" style="margin-left:16px">Genome</span>
-        <select id="ref-genome" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:6px 8px;font-size:12px;color:#1C1917;font-family:IBM Plex Sans,sans-serif">
+        <select id="ref-genome" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
           <option value="hg38">hg38 (GRCh38)</option>
           <option value="hg19">hg19 (GRCh37)</option>
           <option value="mm10">mm10 (GRCm38)</option>
@@ -161,7 +163,7 @@ input[type=range]{accent-color:#C2185B}
         <input type="range" id="sl-dpsi" min="0" max="1" step="0.01" value="0.1" oninput="syncSlider('dpsi',this.value)" style="width:140px">
         <span class="ctrl-val" id="sv-dpsi">0.10</span>
         <span class="ctrl-lbl" style="margin-left:16px">Y cap</span>
-        <input type="number" id="volcano-ycap" value="10" min="5" max="500" step="5" oninput="renderVolcano()" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:4px 6px;font-size:12px;width:60px;font-family:'IBM Plex Mono',monospace">
+        <input type="number" id="volcano-ycap" value="10" min="5" max="500" step="5" oninput="renderVolcano()" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:4px 6px;font-size:13.5px;width:60px;font-family:'IBM Plex Mono',monospace">
       </div>
       <button class="action-btn" onclick="analyze()" id="btn-analyze" disabled>Analyze</button>
     </div>
@@ -195,14 +197,14 @@ input[type=range]{accent-color:#C2185B}
       <div id="plot-dpsi-dist" style="display:none"></div>
       <div id="plot-scatter" style="display:none"></div>
       <div id="plot-splice" style="display:none">
-        <div style="margin-bottom:12px;font-size:12px;color:#78716C">
+        <div style="margin-bottom:12px;font-size:13.5px;color:#56676f">
           Fetches splice site sequences from Ensembl REST API and builds nucleotide frequency logos.
           Fetches splice site sequences from Ensembl and builds nucleotide frequency logos.
           Supports all 5 rMATS event types. Select event type below, then click Fetch.
         </div>
         <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label style="font-size:12px;font-weight:600;color:#1C1917">Event type:</label>
-          <select id="splice-type-select" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 9px;font-size:12px;color:#1C1917;font-family:IBM Plex Sans,sans-serif">
+          <label style="font-size:13.5px;font-weight:600;color:#16222b">Event type:</label>
+          <select id="splice-type-select" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 9px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
             <option value="SE">SE — Skipped Exon</option>
             <option value="MXE">MXE — Mutually Exclusive</option>
             <option value="A3SS">A3SS — Alt 3′ Splice Site</option>
@@ -210,7 +212,7 @@ input[type=range]{accent-color:#C2185B}
             <option value="RI">RI — Retained Intron</option>
           </select>
           <button class="action-btn" id="btn-splice" onclick="analyzeSpliceSites()">Fetch Sequences &amp; Build Logos</button>
-          <span style="font-size:11px;color:#78716C">Top 500 excluded + 500 included · ~30–60 sec</span>
+          <span style="font-size:12.5px;color:#56676f">Top 500 excluded + 500 included · ~30–60 sec</span>
         </div>
         <div id="splice-progress"></div>
         <div id="splice-results"></div>
@@ -226,7 +228,7 @@ input[type=range]{accent-color:#C2185B}
         <!-- ORA panel -->
         <div id="ora-panel">
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-            <select id="go-db" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:6px 10px;font-size:12px;color:#1C1917;font-family:IBM Plex Sans,sans-serif">
+            <select id="go-db" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
               <option value="GO_Biological_Process_2023">GO Biological Process 2023</option>
               <option value="GO_Molecular_Function_2023">GO Molecular Function 2023</option>
               <option value="GO_Cellular_Component_2023">GO Cellular Component 2023</option>
@@ -235,11 +237,11 @@ input[type=range]{accent-color:#C2185B}
               <option value="Reactome_2022">Reactome 2022</option>
             </select>
             <input type="number" id="go-pcut" value="0.05" step="0.01" min="0.001" max="1"
-              style="width:80px;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:6px 8px;font-size:12px;font-family:'IBM Plex Mono',monospace"
+              style="width:80px;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13.5px;font-family:'IBM Plex Mono',monospace"
               placeholder="p-cutoff">
             <button class="action-btn" onclick="runMaserGO()">Run Enrichment</button>
           </div>
-          <div style="font-size:11px;color:#78716C;margin-bottom:8px">
+          <div style="font-size:12.5px;color:#56676f;margin-bottom:8px">
             Uses <a href="https://maayanlab.cloud/Enrichr/" target="_blank" style="color:#3730A3">Enrichr</a> (over-representation analysis) on genes with significant splicing changes. Click any term to see PSI scatter for that gene set.
           </div>
           <div id="go-progress"></div>
@@ -250,8 +252,8 @@ input[type=range]{accent-color:#C2185B}
         <div id="gsea-panel" style="display:none">
           <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px">
             <div>
-              <div style="font-size:11px;font-weight:600;color:#78716C;margin-bottom:5px">MSigDB Collection</div>
-              <select id="gsea-category" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 8px;font-size:12px;color:#1C1917;font-family:IBM Plex Sans,sans-serif;min-width:280px" onchange="onGseaCategoryChange()">
+              <div style="font-size:12.5px;font-weight:600;color:#56676f;margin-bottom:5px">MSigDB Collection</div>
+              <select id="gsea-category" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif;min-width:280px" onchange="onGseaCategoryChange()">
                 <option value="">Select a gene set collection…</option>
                 <option value="h">Hallmark Gene Sets (H) — 50 sets</option>
                 <option value="c2">Curated Gene Sets – KEGG, Reactome, BioCarta (C2)</option>
@@ -265,9 +267,9 @@ input[type=range]{accent-color:#C2185B}
               </select>
               <div style="margin-top:5px;display:flex;align-items:center;gap:8px">
                 <span class="sec-btn" onclick="loadGMTFromServer()">&#8635; Load Collection</span>
-                <span id="gsea-gmt-status" style="font-size:11px;color:#78716C">No collection loaded</span>
+                <span id="gsea-gmt-status" style="font-size:12.5px;color:#56676f">No collection loaded</span>
               </div>
-              <div style="margin-top:5px;font-size:10px;color:#A8A29E">Or upload a custom GMT file:
+              <div style="margin-top:5px;font-size:11.5px;color:#8c9ba4">Or upload a custom GMT file:
                 <label style="cursor:pointer;color:#3730A3;text-decoration:underline">
                   <input type="file" accept=".gmt,.txt" id="gsea-gmt-input" onchange="loadGMTFile(this.files[0])" style="display:none">
                   browse
@@ -276,21 +278,21 @@ input[type=range]{accent-color:#C2185B}
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <div>
-                <div style="font-size:11px;font-weight:600;color:#78716C;margin-bottom:5px">Permutations</div>
-                <select id="gsea-nperms" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 8px;font-size:12px;color:#1C1917;font-family:IBM Plex Sans,sans-serif">
+                <div style="font-size:12.5px;font-weight:600;color:#56676f;margin-bottom:5px">Permutations</div>
+                <select id="gsea-nperms" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
                   <option value="100">100 (fast)</option>
                   <option value="500" selected>500</option>
                   <option value="1000">1000 (slow)</option>
                 </select>
               </div>
               <div>
-                <div style="font-size:11px;font-weight:600;color:#78716C;margin-bottom:5px">Gene set size</div>
+                <div style="font-size:12.5px;font-weight:600;color:#56676f;margin-bottom:5px">Gene set size</div>
                 <div style="display:flex;align-items:center;gap:5px">
                   <input type="number" id="gsea-minsize" value="10" min="5" max="200"
-                    style="width:52px;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 6px;font-size:12px;font-family:'IBM Plex Mono',monospace">
-                  <span style="font-size:11px;color:#78716C">–</span>
+                    style="width:52px;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 6px;font-size:13.5px;font-family:'IBM Plex Mono',monospace">
+                  <span style="font-size:12.5px;color:#56676f">–</span>
                   <input type="number" id="gsea-maxsize" value="500" min="50" max="2000"
-                    style="width:62px;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 6px;font-size:12px;font-family:'IBM Plex Mono',monospace">
+                    style="width:62px;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 6px;font-size:13.5px;font-family:'IBM Plex Mono',monospace">
                 </div>
               </div>
               <div style="padding-top:18px">
@@ -298,7 +300,7 @@ input[type=range]{accent-color:#C2185B}
               </div>
             </div>
           </div>
-          <div style="font-size:11px;color:#78716C;margin-bottom:12px;line-height:1.6">
+          <div style="font-size:12.5px;color:#56676f;margin-bottom:12px;line-height:1.6">
             Ranks all genes by <strong>sign(ΔPSI) &times; &minus;log₁₀(FDR)</strong>, summed across all events per gene, then runs preranked GSEA with permutation testing.
             Gene sets from <strong>MSigDB v2026.1</strong> (local server). Collections range from 50 (Hallmarks) to thousands of gene sets.
           </div>
@@ -314,7 +316,7 @@ input[type=range]{accent-color:#C2185B}
       <div class="vcard-title">Significant Splicing Events</div>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
         <input type="text" class="search-box" id="table-search" placeholder="Search gene…" oninput="filterTable()">
-        <div style="font-size:11px;color:#78716C" id="table-count"></div>
+        <div style="font-size:12.5px;color:#56676f" id="table-count"></div>
         <div style="margin-left:auto;display:flex;gap:6px">
           <button class="sec-btn" id="sort-dpsi" onclick="sortTable('dpsi')">Sort |&#916;PSI|</button>
           <button class="sec-btn" id="sort-fdr" onclick="sortTable('fdr')">Sort FDR</button>

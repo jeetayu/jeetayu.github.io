@@ -15,42 +15,42 @@
 @media(max-width:760px){.ag-shell{flex-direction:column}.ag-sidebar{width:100%;position:static}}
 
 /* ── sidebar filter panel ───────────────────────────────────────────────── */
-.filter-panel{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;box-shadow:var(--card-shadow);font-size:12px}
-.filter-panel h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#78716C;margin:12px 0 6px}
+.filter-panel{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;box-shadow:var(--card-shadow);font-size:13.5px}
+.filter-panel h4{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#56676f;margin:12px 0 6px}
 .filter-panel h4:first-child{margin-top:0}
 .chip-group{display:flex;flex-wrap:wrap;gap:4px}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;border:1px solid #E2DDD8;background:#FAFAF9;cursor:pointer;font-size:11px;color:#44403C;transition:all .15s;user-select:none;white-space:nowrap}
-.chip:hover{border-color:#C2185B;color:#C2185B}
-.chip.active{background:#C2185B;border-color:#C2185B;color:#fff}
-.chip .chip-count{font-size:9px;opacity:.7;font-weight:700}
-.filter-reset{width:100%;margin-top:10px;padding:5px;background:#FFF1F5;border:1px solid #FECDD3;border-radius:5px;color:#9F1239;font-size:11px;font-weight:600;cursor:pointer;display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;border:1px solid #d9e0e4;background:#f9fafb;cursor:pointer;font-size:12.5px;color:#34444f;transition:all .15s;user-select:none;white-space:nowrap}
+.chip:hover{border-color:#0b5c6b;color:#0b5c6b}
+.chip.active{background:#0b5c6b;border-color:#0b5c6b;color:#fff}
+.chip .chip-count{font-size:11px;opacity:.7;font-weight:700}
+.filter-reset{width:100%;margin-top:10px;padding:5px;background:#e8f2f4;border:1px solid #bcd9de;border-radius:5px;color:#08444f;font-size:12.5px;font-weight:600;cursor:pointer;display:none}
 .filter-reset.visible{display:block}
 
 /* ── search + toolbar ───────────────────────────────────────────────────── */
 .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.search-box{flex:1;min-width:180px;padding:7px 10px;border:1px solid #E2DDD8;border-radius:6px;font-size:13px;font-family:inherit;outline:none;background:#fff;transition:border-color .15s}
-.search-box:focus{border-color:#C2185B}
-.enrich-btn{background:#1C1917;border:none;border-radius:6px;color:#fff;cursor:pointer;font-size:12px;font-weight:600;padding:7px 14px;transition:background .15s;white-space:nowrap}
-.enrich-btn:hover{background:#44403C}
-.enrich-btn:disabled{background:#E2DDD8;color:#A8A29E;cursor:default}
-.result-count{font-size:11px;color:#78716C;white-space:nowrap}
+.search-box{flex:1;min-width:180px;padding:7px 10px;border:1px solid #d9e0e4;border-radius:6px;font-size:14.5px;font-family:inherit;outline:none;background:#fff;transition:border-color .15s}
+.search-box:focus{border-color:#0b5c6b}
+.enrich-btn{background:#16222b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-size:13.5px;font-weight:600;padding:7px 14px;transition:background .15s;white-space:nowrap}
+.enrich-btn:hover{background:#34444f}
+.enrich-btn:disabled{background:#d9e0e4;color:#8c9ba4;cursor:default}
+.result-count{font-size:12.5px;color:#56676f;white-space:nowrap}
 
 /* ── plasmid table ───────────────────────────────────────────────────────── */
-.plasmid-table{width:100%;border-collapse:collapse;font-size:12px}
-.plasmid-table th{background:#F5F4F1;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#78716C;font-weight:700;padding:7px 10px;text-align:left;border-bottom:2px solid #E2DDD8;cursor:pointer;white-space:nowrap;user-select:none}
-.plasmid-table th:hover{color:#C2185B}
-.plasmid-table th .sort-arrow{opacity:.4;font-size:9px;margin-left:3px}
-.plasmid-table th.sorted .sort-arrow{opacity:1;color:#C2185B}
-.plasmid-table td{padding:7px 10px;border-bottom:1px solid #F0EDE9;vertical-align:top}
-.plasmid-table tr:hover td{background:#FAFAF9}
+.plasmid-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.plasmid-table th{background:#f2f5f6;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#56676f;font-weight:700;padding:7px 10px;text-align:left;border-bottom:2px solid #d9e0e4;cursor:pointer;white-space:nowrap;user-select:none}
+.plasmid-table th:hover{color:#0b5c6b}
+.plasmid-table th .sort-arrow{opacity:.4;font-size:11px;margin-left:3px}
+.plasmid-table th.sorted .sort-arrow{opacity:1;color:#0b5c6b}
+.plasmid-table td{padding:7px 10px;border-bottom:1px solid #e9eef0;vertical-align:top}
+.plasmid-table tr:hover td{background:#f9fafb}
 .plasmid-table tr.hidden{display:none}
-.plasmid-name{font-weight:600;color:#1C1917;word-break:break-word;line-height:1.4}
-.addgene-link{color:#C2185B;font-weight:700;text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap}
+.plasmid-name{font-weight:600;color:#16222b;word-break:break-word;line-height:1.4}
+.addgene-link{color:#0b5c6b;font-weight:700;text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:12.5px;white-space:nowrap}
 .addgene-link:hover{text-decoration:underline}
 
 /* ── feature tags ────────────────────────────────────────────────────────── */
 .tag-row{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
-.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11.5px;font-weight:600;white-space:nowrap}
 .tag-vector    {background:#EEF2FF;color:#3730A3}
 .tag-promoter  {background:#FEF3C7;color:#92400E}
 .tag-sel       {background:#ECFDF5;color:#065F46}
@@ -60,11 +60,11 @@
 .tag-bac       {background:#F8FAFC;color:#475569;border:1px solid #E2E8F0}
 
 /* ── enrichment status ───────────────────────────────────────────────────── */
-.enrich-status{font-size:11px;color:#78716C;margin-bottom:8px;display:none}
+.enrich-status{font-size:12.5px;color:#56676f;margin-bottom:8px;display:none}
 .enrich-status.visible{display:block}
-.enrich-progress{height:4px;background:#E2DDD8;border-radius:2px;margin-bottom:8px;display:none}
+.enrich-progress{height:4px;background:#d9e0e4;border-radius:2px;margin-bottom:8px;display:none}
 .enrich-progress.visible{display:block}
-.enrich-progress-fill{height:100%;background:#C2185B;border-radius:2px;transition:width .3s}
+.enrich-progress-fill{height:100%;background:#0b5c6b;border-radius:2px;transition:width .3s}
 mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">

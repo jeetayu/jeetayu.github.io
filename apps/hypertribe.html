@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperTRIBE Pipeline — Biswas Lab</title>
+<title>HyperTRIBE Pipeline — Jeet Biswas</title>
 <meta name="description" content="HyperTRIBE RNA-editing pipeline job form.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,94 +11,96 @@
 <link rel="stylesheet" href="/css/style.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;color:#1C1917}
+body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
 .shell{display:flex;flex-direction:column;min-height:100vh}
-.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #E2DDD8;padding:0 24px;height:52px;flex-shrink:0}
-.topbar-back{font-size:12px;color:#78716C;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #E2DDD8;border-radius:5px;transition:background .15s}
-.topbar-back:hover{background:#F5F4F1}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px;transition:background .15s}
+.topbar-back:hover{background:#f2f5f6}
 .topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px}
-.topbar-logo em{color:#C2185B;font-style:normal}
-.topbar-sub{font-size:11px;color:#78716C}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
 .main{flex:1;padding:20px;max-width:1020px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
-.vcard{background:#fff;border:1px solid #E2DDD8;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.vcard{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .vcard-title{font-size:15px;font-weight:700;margin-bottom:4px}
-.vcard-sub{font-size:11px;color:#78716C;margin-bottom:14px}
-.banner{border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.vcard-sub{font-size:12.5px;color:#56676f;margin-bottom:14px}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:10px;line-height:1.5}
 .banner-info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
 .banner-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
 .banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .banner-err{background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
-.field label{font-size:10px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.8px}
-.field input,.field select{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;color:#1C1917;padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:12px;outline:none;transition:border-color .15s;width:100%}
-.field input:focus,.field select:focus{border-color:#C2185B}
-.field .hint{font-size:10px;color:#A8A29E;margin-top:2px}
+.field label{font-size:11.5px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.8px}
+.field input,.field select{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;outline:none;transition:border-color .15s;width:100%}
+.field input:focus,.field select:focus{border-color:#0b5c6b}
+.field .hint{font-size:11.5px;color:#8c9ba4;margin-top:2px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 @media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr}}
-.action-btn{background:#C2185B;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:700;padding:9px 22px;transition:background .15s}
-.action-btn:hover{background:#A3144E}
-.action-btn:disabled{background:#E2DDD8;color:#A8A29E;cursor:default}
-.sec-btn{background:#FAFAF9;border:1px solid #E2DDD8;border-radius:6px;color:#44403C;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:600;padding:7px 14px;transition:background .15s}
-.sec-btn:hover:not(:disabled){background:#F0EDE9}
-.danger-btn{background:#FFF1F2;border:1px solid #FECDD3;border-radius:6px;color:#9F1239;cursor:pointer;font-family:"IBM Plex Sans",sans-serif;font-size:11px;font-weight:600;padding:4px 10px}
+.action-btn{background:#0b5c6b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:14.5px;font-weight:700;padding:9px 22px;transition:background .15s}
+.action-btn:hover{background:#08444f}
+.action-btn:disabled{background:#d9e0e4;color:#8c9ba4;cursor:default}
+.sec-btn{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;color:#34444f;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:13.5px;font-weight:600;padding:7px 14px;transition:background .15s}
+.sec-btn:hover:not(:disabled){background:#e9eef0}
+.danger-btn{background:#FFF1F2;border:1px solid #FECDD3;border-radius:6px;color:#9F1239;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:12.5px;font-weight:600;padding:4px 10px}
 /* Wizard steps */
 .wizard-steps{display:flex;gap:0;margin-bottom:20px;overflow:hidden}
-.wizard-step{flex:1;padding:10px 6px;font-size:11px;font-weight:600;text-align:center;background:#F5F4F1;border:1px solid #E2DDD8;border-right:none;color:#78716C;cursor:pointer;transition:background .15s;position:relative}
+.wizard-step{flex:1;padding:10px 6px;font-size:12.5px;font-weight:600;text-align:center;background:#f2f5f6;border:1px solid #d9e0e4;border-right:none;color:#56676f;cursor:pointer;transition:background .15s;position:relative}
 .wizard-step:first-child{border-radius:6px 0 0 6px}
-.wizard-step:last-child{border-right:1px solid #E2DDD8;border-radius:0 6px 6px 0}
-.wizard-step.active{background:#C2185B;color:#fff;border-color:#C2185B;z-index:1}
+.wizard-step:last-child{border-right:1px solid #d9e0e4;border-radius:0 6px 6px 0}
+.wizard-step.active{background:#0b5c6b;color:#fff;border-color:#0b5c6b;z-index:1}
 .wizard-step.done{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
 .wizard-step .step-num{display:block;font-size:16px;font-weight:700;margin-bottom:2px}
 /* Sample rows */
-.sample-row{display:grid;grid-template-columns:160px 1fr 1fr auto;gap:8px;align-items:center;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:8px 10px;margin-bottom:6px}
-.sample-row input{background:#fff;border:1px solid #E2DDD8;border-radius:4px;padding:5px 8px;font-family:"IBM Plex Mono",monospace;font-size:11px;outline:none;width:100%}
-.sample-row input:focus{border-color:#C2185B}
-.sample-row .rm-btn{background:none;border:none;color:#A8A29E;cursor:pointer;font-size:16px;padding:2px 6px;transition:color .15s;flex-shrink:0}
+.sample-row{display:grid;grid-template-columns:160px 1fr 1fr auto;gap:8px;align-items:center;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:8px 10px;margin-bottom:6px}
+.sample-row input{background:#fff;border:1px solid #d9e0e4;border-radius:4px;padding:5px 8px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;outline:none;width:100%}
+.sample-row input:focus{border-color:#0b5c6b}
+.sample-row .rm-btn{background:none;border:none;color:#8c9ba4;cursor:pointer;font-size:16px;padding:2px 6px;transition:color .15s;flex-shrink:0}
 .sample-row .rm-btn:hover{color:#9F1239}
-.sample-type-label{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase}
+.sample-type-label{font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase}
 .ctrl-label{background:#E0F2FE;color:#0369A1}
 .treat-label{background:#FEE2E2;color:#9F1239}
 /* Progress steps */
 .progress-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.prog-step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;background:#F5F4F1;border:1px solid #E2DDD8;font-size:12px}
+.prog-step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;background:#f2f5f6;border:1px solid #d9e0e4;font-size:13.5px}
 .prog-step.done{background:#ECFDF5;border-color:#A7F3D0}
 .prog-step.running{background:#FFF8F0;border-color:#FDE68A;animation:pulse 1.5s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
-.prog-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.prog-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0}
 .prog-icon.done{background:#065F46;color:#fff}
 .prog-icon.running{background:#F59E0B;color:#fff}
-.prog-icon.queued{background:#E2DDD8;color:#78716C}
-.spinner{display:inline-block;width:14px;height:14px;border:2px solid #E2DDD8;border-top-color:#C2185B;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+.prog-icon.queued{background:#d9e0e4;color:#56676f}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #d9e0e4;border-top-color:#0b5c6b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* Log viewer */
-.log-viewer{background:#0D1117;color:#E6EDF3;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:12px;border-radius:6px;max-height:300px;overflow-y:auto;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.log-viewer{background:#0D1117;color:#E6EDF3;font-family:"IBM Plex Mono",monospace;font-size:12.5px;padding:12px;border-radius:6px;max-height:300px;overflow-y:auto;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 /* Result files */
-.result-file{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #E2DDD8;border-radius:5px;margin-bottom:5px;background:#FAFAF9}
-.result-file-name{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#1C1917;font-weight:600}
-.result-file-size{font-size:10px;color:#78716C}
+.result-file{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #d9e0e4;border-radius:5px;margin-bottom:5px;background:#f9fafb}
+.result-file-name{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#16222b;font-weight:600}
+.result-file-size{font-size:11.5px;color:#56676f}
 /* Jobs list */
-.job-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #E2DDD8;border-radius:5px;margin-bottom:5px;background:#FAFAF9;cursor:pointer;transition:background .1s}
-.job-row:hover{background:#FFF1F5}
-.status-badge{padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700;text-transform:uppercase}
+.job-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #d9e0e4;border-radius:5px;margin-bottom:5px;background:#f9fafb;cursor:pointer;transition:background .1s}
+.job-row:hover{background:#e8f2f4}
+.status-badge{padding:2px 7px;border-radius:3px;font-size:11.5px;font-weight:700;text-transform:uppercase}
 .status-running{background:#FEF3C7;color:#92400E}
 .status-completed{background:#ECFDF5;color:#065F46}
 .status-failed{background:#FFF1F2;color:#9F1239}
 .status-queued{background:#EEF2FF;color:#3730A3}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#E2DDD8;border-radius:2px}
+::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
 <div class="shell">
 
 <div class="topbar">
-  <a class="topbar-back" href="/apps.html">&#8592; Apps</a>
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
   <div>
     <div class="topbar-logo"><em>HyperTRIBE</em> Pipeline</div>
-    <div class="topbar-sub">Biswas Lab &middot; MSKCC &middot; End-to-end RBP target identification from FASTQ</div>
+    <div class="topbar-sub">End-to-end RBP target identification from FASTQ</div>
   </div>
 </div>
 
@@ -182,8 +184,8 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
     </div>
 
     <div style="margin-bottom:14px">
-      <div style="font-size:11px;font-weight:700;color:#0369A1;margin-bottom:6px">ADARcd Control Samples</div>
-      <div style="font-size:10px;color:#78716C;display:grid;grid-template-columns:160px 1fr 1fr 28px;gap:8px;padding:0 10px;margin-bottom:4px">
+      <div style="font-size:12.5px;font-weight:700;color:#0369A1;margin-bottom:6px">ADARcd Control Samples</div>
+      <div style="font-size:11.5px;color:#56676f;display:grid;grid-template-columns:160px 1fr 1fr 28px;gap:8px;padding:0 10px;margin-bottom:4px">
         <span>Name</span><span>R1 path (.fastq.gz)</span><span>R2 path (.fastq.gz)</span><span></span>
       </div>
       <div id="ctrl-rows"></div>
@@ -191,8 +193,8 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
     </div>
 
     <div>
-      <div style="font-size:11px;font-weight:700;color:#9F1239;margin-bottom:6px">HyperTRIBE Treatment Samples</div>
-      <div style="font-size:10px;color:#78716C;display:grid;grid-template-columns:160px 1fr 1fr 28px;gap:8px;padding:0 10px;margin-bottom:4px">
+      <div style="font-size:12.5px;font-weight:700;color:#9F1239;margin-bottom:6px">HyperTRIBE Treatment Samples</div>
+      <div style="font-size:11.5px;color:#56676f;display:grid;grid-template-columns:160px 1fr 1fr 28px;gap:8px;padding:0 10px;margin-bottom:4px">
         <span>Name</span><span>R1 path (.fastq.gz)</span><span>R2 path (.fastq.gz)</span><span></span>
       </div>
       <div id="treat-rows"></div>
@@ -210,7 +212,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
     <div class="vcard-title">Analysis Parameters</div>
     <div class="vcard-sub">Editing site calling thresholds. Defaults match the published HyperTRIBE v2.0 pipeline.</div>
 
-    <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:#78716C;text-transform:uppercase;letter-spacing:.6px">Editing Site Thresholds</div>
+    <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;color:#56676f;text-transform:uppercase;letter-spacing:.6px">Editing Site Thresholds</div>
     <div class="grid-3">
       <div class="field">
         <label>Min Coverage (reads)</label>
@@ -241,7 +243,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
       </div>
     </div>
 
-    <div style="font-size:12px;font-weight:700;margin:14px 0 10px;color:#78716C;text-transform:uppercase;letter-spacing:.6px">Compute Resources</div>
+    <div style="font-size:13.5px;font-weight:700;margin:14px 0 10px;color:#56676f;text-transform:uppercase;letter-spacing:.6px">Compute Resources</div>
     <div class="grid-3">
       <div class="field">
         <label>STAR Alignment Threads</label>
@@ -273,19 +275,19 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
         <div>
           <span id="job-status-badge" class="status-badge status-running">running</span>
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#78716C;margin-left:8px" id="job-id-display"></span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:#56676f;margin-left:8px" id="job-id-display"></span>
         </div>
         <button class="sec-btn" onclick="stopPolling()">Stop monitoring</button>
       </div>
 
       <div class="progress-steps" id="progress-steps"></div>
 
-      <div style="font-size:11px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Pipeline Log</div>
+      <div style="font-size:12.5px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Pipeline Log</div>
       <div class="log-viewer" id="log-viewer">Waiting for pipeline output…</div>
 
       <div id="results-area" style="display:none;margin-top:16px">
         <div class="banner banner-ok">&#10003; Pipeline completed successfully!</div>
-        <div style="font-size:12px;font-weight:700;margin-bottom:8px">Result Files</div>
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:8px">Result Files</div>
         <div id="result-files"></div>
       </div>
     </div>
@@ -294,7 +296,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
   <!-- Previous Jobs -->
   <div class="vcard">
     <div class="vcard-title">Previous Jobs</div>
-    <div id="jobs-list"><div style="font-size:12px;color:#78716C">Loading…</div></div>
+    <div id="jobs-list"><div style="font-size:13.5px;color:#56676f">Loading…</div></div>
     <button class="sec-btn" style="margin-top:8px" onclick="loadJobs()">&#8635; Refresh</button>
   </div>
 
