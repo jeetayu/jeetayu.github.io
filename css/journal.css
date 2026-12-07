@@ -150,7 +150,7 @@ footer a { color: var(--accent2); }
 .hero-photo { flex: 1 1 220px; max-width: 260px; height: auto; border-radius: 4px; }
 .home-section { border-top: 1px solid var(--border); padding: 2.6rem 0; }
 .home-section h2 { font-family: var(--serif); font-weight: 600; font-size: 1.7rem; margin-bottom: 1.4rem; }
-.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; }
+.themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 3rem; }
 .themes h3 { font-size: 1.2rem; margin-bottom: .4rem; }
 .themes p { color: #3d4f5b; }
 .paper { display: flex; gap: 2rem; padding: .9rem 0; }
