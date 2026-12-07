@@ -6,125 +6,65 @@
 <title>Jeet Biswas – RNA Biology &amp; Transcriptomics</title>
 <meta name="description" content="Jeet Biswas: RNA-binding proteins, splicing and HyperTRIBE in myeloid malignancies, with lab protocols, reagents and web tools.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/css/journal.css">
 </head>
 <body>
-<header>
-  <h1>Jeet Biswas</h1>
-  <p class="subtitle">RNA Biology &bull; Transcriptomics &bull; Chemo-Proteomics</p>
+<header class="site-header">
+  <a class="site-name" href="/index.html">Jeet Biswas</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/index.html#research">Research</a>
+    <a href="/publications.html">Publications</a>
+    <a href="/bench.html">Lab bench</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
 </header>
-<nav>
-  <div class="nav-item"><a class="nav-link" href="/index.html">Home</a></div>
-  <div class="nav-item">
-    <a class="nav-link " href="/protocols/">Protocols &#9662;</a>
-    <div class="dropdown">
-      <a href="/protocols/cell-biology.html">Cell Biology</a>
-      <a href="/protocols/bioinformatics.html">Bioinformatics</a>
-      <a href="/protocols/molecular-biology.html">Molecular Biology</a>
-      <a href="/protocols.html">&#128209; Full Protocol Book</a>
+<main class="container">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>How RNA splicing and <span style="white-space:nowrap">RNA-binding</span> proteins go wrong in blood cancers</h1>
+      <p class="who">Jeetayu (Jeet) Biswas, M.D., Ph.D.</p>
+      <p class="role">Physician-scientist and Hematology-Oncology Fellow, Memorial Sloan Kettering Cancer Center. Visiting Scientist, Rockefeller University.</p>
     </div>
-  </div>
-  <div class="nav-item">
-    <a class="nav-link " href="/publications.html">Publications</a>
-  </div>
-  <div class="nav-item"><a class="nav-link" href="/reagents/">Reagents &#9662;</a>
-    <div class="dropdown">
-      <a href="/reagents/antibodies.html">Antibodies &amp; Probes</a>
-      <a href="/reagents/homemade-plasmids.html">Homemade Plasmids</a>
-      <a href="/reagents/addgene-plasmids.html">Addgene Plasmids</a>
-      <a href="/reagents/cell-lines.html">Cell Lines</a>
-      <a href="/reagents/liquid-nitrogen.html">Liquid Nitrogen</a>
+    <!-- Portrait: save it as /img/portrait.jpg, then remove these comment marks.
+    <img class="hero-photo" src="/img/portrait.jpg" alt="Jeet Biswas" width="260" height="300">
+    -->
+  </section>
+
+  <section class="home-section" id="research">
+    <h2>Research</h2>
+    <div class="themes">
+      <div><h3>Splicing factor mutations</h3><p>How mutations such as <em>SF3B1</em> drive aberrant splicing programs in myelodysplastic syndromes and acute myeloid leukemia.</p></div>
+      <div><h3>RNA&ndash;protein contacts</h3><p>HyperTRIBE and MS2-TRIBE map where RNA-binding proteins act, using RNA editing as the record.</p></div>
+      <div><h3>Chemical proteomics</h3><p>Covalent probes and activity-based protein profiling.</p></div>
     </div>
-  </div>  <div class="nav-item"><a class="nav-link" href="/apps.html">Lab Apps</a></div>
-  <div class="nav-item"><a class="nav-link" href="/calculators.html">Calculators</a></div>
-</nav>
-<div class="page-title">
-  <h2>Welcome</h2>
-  <p>RNA Biology &bull; Transcriptomics &bull; Chemo-Proteomics</p>
-</div>
-<div class="container">
+  </section>
 
-  <div class="card">
-    <h2>Research Focus</h2>
-    <p>
-      Our work investigates the molecular mechanisms of <strong>RNA-binding protein (RBP) function</strong>,
-      <strong>alternative pre-mRNA splicing</strong>, and <strong>mRNA regulation</strong> in cancer.
-      We develop single-molecule and genomic tools — including <strong>HyperTRIBE</strong> and
-      <strong>MS2-TRIBE</strong> — to map RBP–RNA interactions at transcriptome scale in living cells.
-      A major focus is understanding how splicing factor mutations (e.g., <em>SF3B1</em>) drive
-      aberrant splicing programs in myeloid malignancies (MDS/AML).
-    </p>
-    <div style="margin-top:.85rem;">
-      <span class="tag">RNA-Binding Proteins</span>
-      <span class="tag">Alternative Splicing</span>
-      <span class="tag">mRNA Localization</span>
-      <span class="tag">HyperTRIBE / TRIBE</span>
-      <span class="tag">MDS / AML</span>
-      <span class="tag">SF3B1</span>
-      <span class="tag">Single-Molecule Imaging</span>
-      <span class="tag">Cancer Genomics</span>
-    </div>
-  </div>
+  <section class="home-section">
+    <h2>Recent publications</h2>
+    <div class="paper"><span class="year">2026</span><div><a class="title" href="https://doi.org/10.64898/2026.11.30.770045" target="_blank" rel="noopener">Genotype-informed spatial profiling reveals immune escape in myelofibrosis</a><span class="venue">bioRxiv preprint</span></div></div>
+    <div class="paper"><span class="year">2026</span><div><a class="title" href="https://pubmed.ncbi.nlm.nih.gov/42441288/" target="_blank" rel="noopener">HyperTRIBE identifies hepatic IGF2BP2/IMP2 targets in vivo and links IMP2 to autophagy</a><span class="venue">NAR Molecular Medicine</span></div></div>
+    <div class="paper"><span class="year">2024</span><div><a class="title" href="https://pubmed.ncbi.nlm.nih.gov/38688280/" target="_blank" rel="noopener">GPATCH8 modulates mutant SF3B1 mis-splicing and pathogenicity in hematologic malignancies</a><span class="venue">Molecular Cell</span></div></div>
+    <p style="margin-top:1rem"><a href="/publications.html">All publications</a></p>
+  </section>
 
-  <div class="home-grid">
-    <a class="home-tile" href="/publications.html">
-      <div class="tile-icon">&#128196;</div>
-      <h3>Publications</h3>
-      <p>Research articles, reviews, and protocols — Nature Methods, Mol Cell, J Exp Med, Nat Commun, and more.</p>
-    </a>
-    <a class="home-tile" href="/protocols/">
-      <div class="tile-icon">&#129514;</div>
-      <h3>Protocols</h3>
-      <p>Cell biology, molecular biology, and bioinformatics protocols — plus the full protocol book.</p>
-    </a>
-    <a class="home-tile" href="/apps.html">
-      <div class="tile-icon">&#128202;</div>
-      <h3>Lab Apps</h3>
-      <p>Interactive data analysis tools — isoform expression, Venn diagrams, RNA editing, splicing analysis, and more.</p>
-    </a>
-    <a class="home-tile" href="/reagents/antibodies.html">
-      <div class="tile-icon">&#128300;</div>
-      <h3>Lab Antibodies</h3>
-      <p>783 antibodies — flow cytometry, WB, IF, and TotalSeq/CITE-seq panels. Filter by dye, species, or vendor.</p>
-    </a>
-    <a class="home-tile" href="/reagents/addgene-plasmids.html">
-      <div class="tile-icon">&#129522;</div>
-      <h3>Addgene Plasmids</h3>
-      <p>184 lab plasmid orders from Addgene. Search by name or filter by vector type, promoter, and features.</p>
-    </a>
-  </div>
-
-  <div class="divider"></div>
-  <div class="section-heading">Selected Recent Publications</div>
-
-  <div class="pub-card">
-      <div>
-        <div class="pub-title"><a href="https://doi.org/10.64898/2026.11.30.770045" target="_blank">Genotype-informed spatial profiling reveals immune escape in myelofibrosis</a></div>
-        <div class="pub-meta"><strong>Biswas J</strong>, Taylor S, Zhang P, Youn A, &hellip;, Rampal RK, Abdel-Wahab O &middot; <em>bioRxiv</em> &middot; 2026</div>
-      </div>
-      <span class="pub-badge preprint">Preprint</span>
-    </div>
-
-  <div class="pub-card">
-      <div>
-        <div class="pub-title"><a href="https://pubmed.ncbi.nlm.nih.gov/42441288/" target="_blank">HyperTRIBE identifies hepatic IGF2BP2/IMP2 targets in vivo and links IMP2 to autophagy</a></div>
-        <div class="pub-meta">Do HTT, Both S, Kr&ouml;hler T, Pirritano M, &hellip;, <strong>Biswas J</strong>, Helms V, Kessler SM, Kiemer AK &middot; <em>NAR Molecular Medicine</em> &middot; 2026</div>
-      </div>
-      <span class="pub-badge">Research</span>
-    </div>
-
-  <div class="pub-card">
-    <div>
-      <div class="pub-title"><a href="https://pubmed.ncbi.nlm.nih.gov/38688280/" target="_blank">GPATCH8 modulates mutant SF3B1 mis-splicing and pathogenicity in hematologic malignancies</a></div>
-      <div class="pub-meta">Benbarche S, Pineda JMB, Galvis LB, <strong>Biswas J</strong>, et al. &middot; <em>Molecular Cell</em> &middot; 2024</div>
-    </div>
-    <span class="pub-badge">Research</span>
-  </div>
-
-  <p style="margin-top:.75rem;"><a href="/publications.html" style="font-size:.875rem;font-weight:600;">View all publications &#8594;</a></p>
-
-</div>
-<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &bull; <a href="/contact.html">Contact</a></footer>
+  <section class="home-section">
+    <h2>Lab bench</h2>
+    <ul class="link-row">
+      <li><a href="/protocols/">Protocols</a></li>
+      <li><a href="/reagents/antibodies.html">783 antibodies</a></li>
+      <li><a href="/reagents/addgene-plasmids.html">184 Addgene plasmids</a></li>
+      <li><a href="/reagents/cell-lines.html">Cell lines</a></li>
+      <li><a href="/protocols/cell-biology.html#cell-culture-media-reference">Culture media finder</a></li>
+      <li><a href="/apps.html">Web apps</a></li>
+      <li><a href="/calculators.html">Calculators</a></li>
+    </ul>
+  </section>
+</main>
+<footer>Jeetayu (Jeet) Biswas &middot; Memorial Sloan Kettering Cancer Center &middot; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &middot; <a href="https://github.com/jeetayu" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact.html">Contact</a></footer>
 <script src="/js/site.js"></script>
 </body>
 </html>
