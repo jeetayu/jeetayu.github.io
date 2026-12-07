@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>rMATS / Maser Splicing Analysis — Biswas Lab</title>
+<meta name="description" content="Explore rMATS alternative splicing results in the browser.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
@@ -1022,7 +1024,7 @@ async function loadGMTFromServer() {
     prog.innerHTML = `<div class="banner banner-ok">&#10003; Loaded ${n.toLocaleString()} gene sets. Click <strong>Run GSEA</strong> to start analysis.</div>`;
   } catch(e) {
     statusEl.innerHTML = `<span style="color:#9F1239">Error: ${e.message}</span>`;
-    prog.innerHTML = `<div class="banner banner-err">Failed to load gene sets: ${e.message}</div>`;
+    prog.innerHTML = `<div class="banner banner-err">Built-in gene sets are not available on this public site. Load a .gmt file instead (for example from MSigDB).</div>`;
   }
 }
 

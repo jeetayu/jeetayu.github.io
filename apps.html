@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lab Apps – Jeet Biswas</title>
+<meta name="description" content="Web tools for isoform expression, RNA editing, splicing, CCLE expression and smiFISH probe design.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -35,7 +37,7 @@
 </nav>
 <div class="page-title">
   <h2>Lab Apps</h2>
-  <p>Interactive data analysis and visualization tools &bull; pure JavaScript, no server required</p>
+  <p>Interactive data analysis and visualization tools &bull; most run entirely in your browser; labelled tools need a server that this public site does not have</p>
 </div>
 <style>
 .app-grid {
@@ -77,6 +79,10 @@
   line-height: 1.5;
   margin: 0;
 }
+.app-note {
+  display: inline-block; margin-top: .5rem; padding: .1rem .45rem; border-radius: 4px;
+  font-size: .7rem; font-weight: 600; background: #fff4d6; color: #7a5200; border: 1px solid #f0d48a;
+}
 </style>
 
 <div class="container">
@@ -85,7 +91,7 @@
     <a class="app-tile" href="/apps/sf1.html">
       <div class="app-icon">&#129516;</div>
       <h3>Isoform Expression Viewer</h3>
-      <p>Browse transcript-level expression for any gene across 53 GTEx tissues and 33 TCGA cancer types.</p>
+      <p>Browse transcript-level expression for any gene across 53 GTEx tissues; 33 TCGA cancer types for SF1.</p>
     </a>
     <a class="app-tile" href="/apps/venn.html">
       <div class="app-icon">&#128309;</div>
@@ -106,6 +112,7 @@
       <div class="app-icon">&#9889;</div>
       <h3>HyperTRIBE Pipeline</h3>
       <p>Submit and monitor HyperTRIBE RNA editing detection jobs.</p>
+      <span class="app-note">Not available online: needs a server</span>
     </a>
     <a class="app-tile" href="/apps/maser.html">
       <div class="app-icon">&#128300;</div>
@@ -116,6 +123,7 @@
       <div class="app-icon">&#9986;&#xfe0f;</div>
       <h3>Base Editor Design Tool</h3>
       <p>Design sgRNA guides for base editing across 30 editor types.</p>
+      <span class="app-note">Not available online: needs a server</span>
     </a>
     <a class="app-tile" href="/apps/tcr.html">
       <div class="app-icon">&#129428;</div>
@@ -131,6 +139,7 @@
       <div class="app-icon">&#9986;</div>
       <h3>CRISPR Screen Analysis</h3>
       <p>Count sgRNAs from FASTQ locally in the browser, then run MAGeCK RRA/MLE on the server.</p>
+      <span class="app-note">Counting works; MAGeCK needs a server</span>
     </a>
     <a class="app-tile" href="/apps/ccle-hla-explorer.html">
       <div class="app-icon">&#129516;</div>
@@ -149,25 +158,8 @@
     </a>
   </div>
 
-  <div class="divider"></div>
-  <div class="section-heading">Deployment Notes</div>
-
-  <div class="card">
-    <h2>How Apps Are Served</h2>
-    <p>All lab apps are pure JavaScript/HTML — no R, Shiny, or server-side processing required. To add a new app:</p>
-    <ol>
-      <li>Place the <code>.html</code> file in <code>/Users/clawdbot/Sites/lab-website/apps/</code></li>
-      <li>Add a card to this page linking to <code>/apps/&lt;appname&gt;.html</code></li>
-      <li>nginx serves it automatically as a static file</li>
-    </ol>
-    <div class="info-box">
-      Server IP: <strong>192.168.68.37</strong> &bull; Static files served by nginx &bull; No R/Shiny process needed
-    </div>
-    <p style="margin-top:.6rem;">Large data files (e.g. pre-cached gene expression JSON) live in <code>/apps/gene-cache/</code> and are served as static assets.</p>
-  </div>
-
 </div>
-<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank">Google Scholar</a> &bull; Internal use only &bull; <a href="/contact.html">Contact</a></footer>
+<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &bull; <a href="/contact.html">Contact</a></footer>
 <script src="/js/site.js"></script>
 </body>
 </html>

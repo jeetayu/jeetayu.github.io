@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Molecular Biology Protocols – Jeet Biswas</title>
+<meta name="description" content="Molecular biology protocols: cloning, PCR, transformation, RNA extraction and reverse transcription.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/protocol-nav.css">
 </head>
 <body>
 <header>
   <h1>Jeet Biswas</h1>
-  <p class="subtitle">RNA Biology &bull; Proteomics &bull; Computational Genomics</p>
+  <p class="subtitle">RNA Biology &bull; Transcriptomics &bull; Chemo-Proteomics</p>
 </header>
 <nav>
   <div class="nav-item"><a class="nav-link" href="/index.html">Home</a></div>
@@ -36,27 +39,29 @@
 <div class="page-title"><h2>Molecular Biology Protocols</h2></div>
 <div class="container">
   <div class="breadcrumb"><a href="/protocols/">Protocols</a> / Molecular Biology</div>
+  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#cloning-buffers-and-stocks">Cloning Buffers &amp; Stocks</a></li><li><a href="#colony-pcr-platinum-taq-standard">Colony PCR — Platinum Taq (Standard)</a></li><li><a href="#pcr-platinum-taq-high-fidelity-cloning">PCR — Platinum Taq High Fidelity (Cloning)</a></li><li><a href="#agarose-gel-electrophoresis">Agarose Gel Electrophoresis</a></li><li><a href="#restriction-digest">Restriction Digest</a></li><li><a href="#t4-ligation">T4 Ligation</a></li><li><a href="#heat-shock-transformation">Heat Shock Transformation</a></li><li><a href="#reconstitute-plasmid-from-filter-paper">Reconstitute Plasmid from Filter Paper</a></li><li><a href="#in-vitro-transcription-ambion-t7-megashortscript">In Vitro Transcription (Ambion T7 MegaShortScript)</a></li><li><a href="#reverse-transcription">Reverse Transcription</a></li><li><a href="#western-blot-from-10-cm-dish">Western Blot from 10 cm Dish</a></li><li><a href="#protein-purification-rosetta-cell-expression">Protein Purification — Rosetta Cell Expression</a></li><li><a href="#talon-spin-column-purification-his-tag">TALON Spin Column Purification (His-tag)</a></li><li><a href="#amylose-column-purification-mbp-tag-large-scale-gravity">Amylose Column Purification (MBP-tag, Large-Scale Gravity)</a></li></ul></nav>
 
   <!-- ══ Cloning Buffers ══ -->
   <div class="card">
-    <h2>Cloning Buffers &amp; Stocks</h2>
-    <h3>Primer Stocks (100 µM)</h3>
+    <h2 id="cloning-buffers-and-stocks">Cloning Buffers &amp; Stocks <a class="anchor" href="#cloning-buffers-and-stocks" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#molar-concentration-converter">Molar Concentration Converter</a></p>
+    <h3 id="primer-stocks-100-m">Primer Stocks (100 µM) <a class="anchor" href="#primer-stocks-100-m" aria-label="Link to this section">#</a></h3>
     <p>Multiply nmol × 10 µL of ultrapure water. Example: 15 nmol → add 150 µL water.</p>
-    <h3>TES Buffer — 2X (50 mL)</h3>
+    <h3 id="tes-buffer-2x-50-ml">TES Buffer — 2X (50 mL) <a class="anchor" href="#tes-buffer-2x-50-ml" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Component</th><th>Volume</th><th>Stock</th></tr>
       <tr><td>Tris-HCl pH 8.0</td><td>1 mL</td><td>1 M</td></tr>
       <tr><td>EDTA pH 8.0</td><td>200 µL</td><td>0.5 M</td></tr>
       <tr><td>NaCl</td><td>2 mL</td><td>5 M</td></tr>
     </table>
-    <h3>TES Buffer — 1X (50 mL)</h3>
+    <h3 id="tes-buffer-1x-50-ml">TES Buffer — 1X (50 mL) <a class="anchor" href="#tes-buffer-1x-50-ml" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Component</th><th>Volume</th><th>Stock</th></tr>
       <tr><td>Tris-HCl pH 8.0</td><td>500 µL</td><td>1 M</td></tr>
       <tr><td>EDTA pH 8.0</td><td>100 µL</td><td>0.5 M</td></tr>
       <tr><td>NaCl</td><td>1 mL</td><td>5 M</td></tr>
     </table>
-    <h3>Synthetic Duplexes (for guide RNA annealing)</h3>
+    <h3 id="synthetic-duplexes-for-guide-rna-annealing">Synthetic Duplexes (for guide RNA annealing) <a class="anchor" href="#synthetic-duplexes-for-guide-rna-annealing" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Mix 2 µL each oligo (100 µM) + 4 µL 2X TES → final 25 µM each</li>
       <li>Heat 95°C 1 min on PCR machine, then ramp down slowly to 4°C</li>
@@ -66,7 +71,8 @@
 
   <!-- ══ Colony PCR ══ -->
   <div class="card">
-    <h2>Colony PCR — Platinum Taq (Standard)</h2>
+    <h2 id="colony-pcr-platinum-taq-standard">Colony PCR — Platinum Taq (Standard) <a class="anchor" href="#colony-pcr-platinum-taq-standard" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a> &middot; <a href="https://tmcalculator.neb.com/" target="_blank" rel="noopener" class="ext">NEB Tm Calculator</a></p>
     <p>15 µL master mix + 5 µL template = 20 µL total per reaction.</p>
     <table>
       <tr><th>Component</th><th>Per Rxn</th><th>×12 (MM)</th></tr>
@@ -79,7 +85,7 @@
       <tr><td>H₂O</td><td>10.27 µL</td><td>to MM</td></tr>
     </table>
     <p>Template: pick colony onto heating block (95°C, 10 min); use 5 µL suspension.</p>
-    <h3>Thermocycler — "Jeet Program"</h3>
+    <h3 id="thermocycler-jeet-program">Thermocycler — "Jeet Program" <a class="anchor" href="#thermocycler-jeet-program" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>94°C — 2 min</li>
       <li>94°C — 30 s → 55°C — 30 s → 72°C — 2 min (1 min/kb) <em>× 35 cycles</em></li>
@@ -88,7 +94,7 @@
     </ol>
     <div class="info-box">High GC content: use 55°C annealing instead of 50°C.</div>
 
-    <h3>Colony PCR — Premade 2X Master Mix (faster)</h3>
+    <h3 id="colony-pcr-premade-2x-master-mix-faster">Colony PCR — Premade 2X Master Mix (faster) <a class="anchor" href="#colony-pcr-premade-2x-master-mix-faster" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Component</th><th>Per Rxn</th><th>×5.5</th></tr>
       <tr><td>2X Platinum Green Hot Start MM</td><td>10 µL</td><td>55 µL</td></tr>
@@ -102,7 +108,8 @@
 
   <!-- ══ PCR HiFi ══ -->
   <div class="card">
-    <h2>PCR — Platinum Taq High Fidelity (Cloning)</h2>
+    <h2 id="pcr-platinum-taq-high-fidelity-cloning">PCR — Platinum Taq High Fidelity (Cloning) <a class="anchor" href="#pcr-platinum-taq-high-fidelity-cloning" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a> &middot; <a href="https://tmcalculator.neb.com/" target="_blank" rel="noopener" class="ext">NEB Tm Calculator</a> &middot; <a href="https://www.addgene.org/protocols/pcr-cloning/" target="_blank" rel="noopener" class="ext">Addgene: PCR cloning</a></p>
     <table>
       <tr><th>Component</th><th>50 µL Rxn</th></tr>
       <tr><td>10X HiFi PCR Buffer</td><td>5 µL</td></tr>
@@ -114,7 +121,7 @@
       <tr><td>Platinum Taq HiFi</td><td>0.2 µL</td></tr>
       <tr><td>H₂O</td><td>36.8 µL</td></tr>
     </table>
-    <h3>Thermocycler — "Jeet HiFi Program"</h3>
+    <h3 id="thermocycler-jeet-hifi-program">Thermocycler — "Jeet HiFi Program" <a class="anchor" href="#thermocycler-jeet-hifi-program" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>94°C — 2 min</li>
       <li>94°C — 30 s → 55°C — 30 s → 68°C — 30 s (1 min/kb) <em>× 35 cycles</em></li>
@@ -126,7 +133,7 @@
 
   <!-- ══ Agarose Gel ══ -->
   <div class="card">
-    <h2>Agarose Gel Electrophoresis</h2>
+    <h2 id="agarose-gel-electrophoresis">Agarose Gel Electrophoresis <a class="anchor" href="#agarose-gel-electrophoresis" aria-label="Link to this section">#</a></h2>
     <ul>
       <li>% = g/100 mL (1% = 1 g per 100 mL TAE or TBE); each gel ≈ 50 mL</li>
       <li>Add 5 µL ethidium bromide per 50 mL after cooling to ~60°C</li>
@@ -137,7 +144,7 @@
 
   <!-- ══ Restriction Digest ══ -->
   <div class="card">
-    <h2>Restriction Digest</h2>
+    <h2 id="restriction-digest">Restriction Digest <a class="anchor" href="#restriction-digest" aria-label="Link to this section">#</a></h2>
     <ul>
       <li>Use 3 µg DNA per digest for sufficient material downstream</li>
       <li>CutSmart buffer (NEB) is compatible with most enzymes — check NEB website for exceptions</li>
@@ -145,7 +152,7 @@
       <li>Heat inactivate 20 min at 65°C</li>
       <li>Add 2 µL 0.5 M EDTA pH 8.0 before gel extraction to completely inactivate</li>
     </ul>
-    <h3>CIP Dephosphorylation (blunt-end backbones)</h3>
+    <h3 id="cip-dephosphorylation-blunt-end-backbones">CIP Dephosphorylation (blunt-end backbones) <a class="anchor" href="#cip-dephosphorylation-blunt-end-backbones" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>1 µL CIP in CutSmart buffer; total 100 µL</li>
       <li>Maximum 1 hour at 37°C then heat inactivate</li>
@@ -154,8 +161,9 @@
 
   <!-- ══ T4 Ligation ══ -->
   <div class="card">
-    <h2>T4 Ligation</h2>
-    <p>Standard 20 µL reaction. Molar ratio: 1:3 (vector:insert) for cohesive ends; 1:1 for blunt ends. Use the <a href="/calculators.html">Ligation Calculator</a> for exact masses.</p>
+    <h2 id="t4-ligation">T4 Ligation <a class="anchor" href="#t4-ligation" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#t4-ligation-master-mix">T4 Ligation Master Mix</a> &middot; <a href="/calculators.html#gibson-assembly">Gibson Assembly</a> &middot; <a href="https://nebiocalculator.neb.com/" target="_blank" rel="noopener" class="ext">NEBioCalculator</a> &middot; <a href="https://www.addgene.org/protocols/gibson-assembly/" target="_blank" rel="noopener" class="ext">Addgene: Gibson assembly</a></p>
+    <p>Standard 20 µL reaction. Molar ratio: 1:3 (vector:insert) for cohesive ends; 1:1 for blunt ends. Use the <a href="/calculators.html#t4-ligation-master-mix">Ligation Calculator</a> for exact masses.</p>
     <table>
       <tr><th>Component</th><th>Amount</th></tr>
       <tr><td>Vector DNA (5.5 kb backbone)</td><td>110 ng (~0.025 pmol)</td></tr>
@@ -174,7 +182,8 @@
 
   <!-- ══ Heat Shock Transformation ══ -->
   <div class="card">
-    <h2>Heat Shock Transformation</h2>
+    <h2 id="heat-shock-transformation">Heat Shock Transformation <a class="anchor" href="#heat-shock-transformation" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://www.addgene.org/protocols/bacterial-transformation/" target="_blank" rel="noopener" class="ext">Addgene: bacterial transformation</a> &middot; <a href="/reagents/homemade-plasmids.html">Homemade plasmids</a> &middot; <a href="/reagents/addgene-plasmids.html">Addgene plasmids</a></p>
     <ol>
       <li>Thaw competent cells on ice; add 1–5 µL ligation or plasmid DNA</li>
       <li>Ice: 20 min</li>
@@ -189,7 +198,8 @@
 
   <!-- ══ Reconstitute from Filter Paper ══ -->
   <div class="card">
-    <h2>Reconstitute Plasmid from Filter Paper</h2>
+    <h2 id="reconstitute-plasmid-from-filter-paper">Reconstitute Plasmid from Filter Paper <a class="anchor" href="#reconstitute-plasmid-from-filter-paper" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/reagents/addgene-plasmids.html">Addgene plasmids</a> &middot; <a href="https://www.addgene.org/protocols/bacterial-transformation/" target="_blank" rel="noopener" class="ext">Addgene: bacterial transformation</a></p>
     <ol>
       <li>Cut paper with fresh razor blade</li>
       <li>Place in Eppendorf with 50 µL sterile dH₂O</li>
@@ -200,7 +210,7 @@
 
   <!-- ══ In Vitro Transcription ══ -->
   <div class="card">
-    <h2>In Vitro Transcription (Ambion T7 MegaShortScript)</h2>
+    <h2 id="in-vitro-transcription-ambion-t7-megashortscript">In Vitro Transcription (Ambion T7 MegaShortScript) <a class="anchor" href="#in-vitro-transcription-ambion-t7-megashortscript" aria-label="Link to this section">#</a></h2>
     <table>
       <tr><th>Component</th><th>50 µL Rxn</th></tr>
       <tr><td>T7 PCR product template</td><td>20 µL</td></tr>
@@ -217,8 +227,9 @@
 
   <!-- ══ Reverse Transcription ══ -->
   <div class="card">
-    <h2>Reverse Transcription</h2>
-    <h3>SuperScript IV (for 15 reactions)</h3>
+    <h2 id="reverse-transcription">Reverse Transcription <a class="anchor" href="#reverse-transcription" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://www.thermofisher.com/order/catalog/product/18091050" target="_blank" rel="noopener" class="ext">SuperScript IV (Thermo)</a> &middot; <a href="/calculators.html#nanodrop-concentration-and-yield">Nanodrop yield calculator</a></p>
+    <h3 id="superscript-iv-for-15-reactions">SuperScript IV (for 15 reactions) <a class="anchor" href="#superscript-iv-for-15-reactions" aria-label="Link to this section">#</a></h3>
     <p><strong>Step 1 — Primer annealing MM:</strong></p>
     <ul>
       <li>15 µL 50 µM oligo-dT or random hexamer primer</li>
@@ -233,7 +244,7 @@
       <li>55°C 10 min → 80°C 10 min (inactivation)</li>
       <li>Dilute 1:5 by adding 80 µL nuclease-free water; store at -20°C</li>
     </ul>
-    <h3>LunaScript RT MM (simplified)</h3>
+    <h3 id="lunascript-rt-mm-simplified">LunaScript RT MM (simplified) <a class="anchor" href="#lunascript-rt-mm-simplified" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>4 µL master mix + 16 µL RNA sample</li>
       <li>25°C 2 min → 55°C 10 min → 95°C 1 min</li>
@@ -242,8 +253,9 @@
 
   <!-- ══ Western Blot ══ -->
   <div class="card">
-    <h2>Western Blot from 10 cm Dish</h2>
-    <h3>RIPA Lysis Buffer</h3>
+    <h2 id="western-blot-from-10-cm-dish">Western Blot from 10 cm Dish <a class="anchor" href="#western-blot-from-10-cm-dish" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/reagents/antibodies.html">Antibodies &amp; Probes</a> &middot; <a href="/calculators.html#antibody-dilution">Antibody Dilution</a></p>
+    <h3 id="ripa-lysis-buffer">RIPA Lysis Buffer <a class="anchor" href="#ripa-lysis-buffer" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Component</th><th>Final Concentration</th></tr>
       <tr><td>Tris-HCl pH 8.0</td><td>10 mM</td></tr>
@@ -255,21 +267,21 @@
       <tr><td>NaCl</td><td>140 mM</td></tr>
       <tr><td>PMSF (add fresh)</td><td>1 mM</td></tr>
     </table>
-    <h3>Protocol</h3>
+    <h3 id="protocol">Protocol <a class="anchor" href="#protocol" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Prepare 300 µL RIPA + 30 µL 10X protease inhibitor + 3 µL 1 M PMSF</li>
       <li>Wash cells 2× with ice-cold PBS; scrape into RIPA buffer</li>
       <li>Lyse by passing through 20G needle several times</li>
       <li>Spin 14,000 × g, 15 min, 4°C; transfer supernatant</li>
     </ol>
-    <h3>Gel Loading &amp; Transfer</h3>
+    <h3 id="gel-loading-and-transfer">Gel Loading &amp; Transfer <a class="anchor" href="#gel-loading-and-transfer" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>Load 25 µL total per well: 18 µL sample + 6 µL 4X LDS buffer + 1 µL DTT</li>
       <li>Run MOPS gel: 200V, 50 min</li>
       <li>Transfer: iBLOT system</li>
       <li>Block: 4% milk in TBST overnight (cold room)</li>
     </ul>
-    <h3>TBS Recipe (10X, 1L)</h3>
+    <h3 id="tbs-recipe-10x-1l">TBS Recipe (10X, 1L) <a class="anchor" href="#tbs-recipe-10x-1l" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Component</th><th>Amount</th></tr>
       <tr><td>Tris-HCl (FW 157.6)</td><td>24 g</td></tr>
@@ -282,8 +294,8 @@
 
   <!-- ══ Protein Purification ══ -->
   <div class="card">
-    <h2>Protein Purification — Rosetta Cell Expression</h2>
-    <h3>Transformation &amp; Induction</h3>
+    <h2 id="protein-purification-rosetta-cell-expression">Protein Purification — Rosetta Cell Expression <a class="anchor" href="#protein-purification-rosetta-cell-expression" aria-label="Link to this section">#</a></h2>
+    <h3 id="transformation-and-induction">Transformation &amp; Induction <a class="anchor" href="#transformation-and-induction" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Transform 50 µL Rosetta cells; plate on Amp + Chl plates (pRare has Chl resistance)</li>
       <li>Pick single colony → 50 mL LB starter culture overnight</li>
@@ -292,7 +304,7 @@
       <li>At OD 0.6: add IPTG to 1 mM; induce 4h at 37°C (or 16°C overnight)</li>
       <li>Spin 15 min at 6,000 × g; store pellet at -80°C</li>
     </ol>
-    <h3>Bacterial Lysis (xTractor Buffer)</h3>
+    <h3 id="bacterial-lysis-xtractor-buffer">Bacterial Lysis (xTractor Buffer) <a class="anchor" href="#bacterial-lysis-xtractor-buffer" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Add 20 mL xTractor buffer per 1 g pellet; resuspend</li>
       <li>Add 40 µL DNase I (1 U/µL) + 200 µL 100× lysozyme (optional)</li>
@@ -302,7 +314,7 @@
   </div>
 
   <div class="card">
-    <h2>TALON Spin Column Purification (His-tag)</h2>
+    <h2 id="talon-spin-column-purification-his-tag">TALON Spin Column Purification (His-tag) <a class="anchor" href="#talon-spin-column-purification-his-tag" aria-label="Link to this section">#</a></h2>
     <p>All centrifuge steps: 700 × g, 2 min.</p>
     <ol>
       <li>Remove storage buffer from column (snap seal; centrifuge into 2 mL collection tube)</li>
@@ -316,15 +328,15 @@
   </div>
 
   <div class="card">
-    <h2>Amylose Column Purification (MBP-tag, Large-Scale Gravity)</h2>
-    <h3>Buffers</h3>
+    <h2 id="amylose-column-purification-mbp-tag-large-scale-gravity">Amylose Column Purification (MBP-tag, Large-Scale Gravity) <a class="anchor" href="#amylose-column-purification-mbp-tag-large-scale-gravity" aria-label="Link to this section">#</a></h2>
+    <h3 id="buffers">Buffers <a class="anchor" href="#buffers" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Buffer</th><th>Key Components (per 100 mL)</th></tr>
       <tr><td>Lysis Buffer</td><td>25 mM Tris pH 7.2 + 1.5 M NaCl + 1 mM EDTA + 1 mM DTT (if Cys) + 1 protease inhibitor tablet + 1 µL lysozyme at time of lysis</td></tr>
       <tr><td>Wash Buffer (1L)</td><td>25 mM Tris pH 7.2 + 300 mM NaCl + 1 mM EDTA + 1 mM DTT (if Cys)</td></tr>
       <tr><td>Elution Buffer (200 mL)</td><td>25 mM Tris pH 7.2 + 300 mM NaCl + 1 mM EDTA + 1 mM DTT + 10 mM Maltose (0.72 g)</td></tr>
     </table>
-    <h3>Protocol</h3>
+    <h3 id="protocol-2">Protocol <a class="anchor" href="#protocol-2" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Resuspend pellet in 40 mL cold lysis buffer; rock in cold room 20 min</li>
       <li>Equilibrate amylose column (pump 150–200 mL wash buffer at 2 mL/min)</li>
@@ -333,7 +345,7 @@
       <li>Wash 4 hours at 2 mL/min</li>
       <li>Elute: 10 × 12 mL + 1 × 40 mL final elution at 2 mL/min</li>
     </ol>
-    <h3>TEV Cleavage (to remove MBP tag)</h3>
+    <h3 id="tev-cleavage-to-remove-mbp-tag">TEV Cleavage (to remove MBP tag) <a class="anchor" href="#tev-cleavage-to-remove-mbp-tag" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>Add MBP-TEV to elutions in TEV dialysis buffer; incubate overnight</li>
       <li>Confirm cleavage by gel (PRE vs POST-TEV)</li>
@@ -344,7 +356,7 @@
   </div>
 
 </div>
-<footer>Jeet Biswas – Research Site &bull; Hosted on Raspberry Pi &bull; Internal use only &bull; <a href="/contact.html">Contact</a></footer>
+<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &bull; <a href="/contact.html">Contact</a></footer>
 <script src="/js/site.js"></script>
 </body>
 </html>

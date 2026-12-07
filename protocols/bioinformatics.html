@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bioinformatic Protocols – Jeet Biswas</title>
+<meta name="description" content="Bioinformatics protocols: alignment, differential expression, splicing and sequence-data tools.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/protocol-nav.css">
 </head>
 <body>
 <header>
   <h1>Jeet Biswas</h1>
-  <p class="subtitle">RNA Biology &bull; Proteomics &bull; Computational Genomics</p>
+  <p class="subtitle">RNA Biology &bull; Transcriptomics &bull; Chemo-Proteomics</p>
 </header>
 <nav>
   <div class="nav-item"><a class="nav-link" href="/index.html">Home</a></div>
@@ -25,9 +28,6 @@
   <div class="nav-item">
     <a class="nav-link" href="/publications.html">Publications</a>
   </div>
-  <div class="nav-item">
-    <a class="nav-link" href="/people.html">People</a>
-  </div>
   <div class="nav-item"><a class="nav-link" href="/reagents/">Reagents &#9662;</a>
     <div class="dropdown">
       <a href="/reagents/antibodies.html">Antibodies &amp; Probes</a>
@@ -42,25 +42,12 @@
 <div class="page-title"><h2>Bioinformatic Protocols</h2></div>
 <div class="container">
   <div class="breadcrumb"><a href="/protocols/">Protocols</a> / Bioinformatics</div>
+  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#calculating-microscopy-pixel-size">Calculating Microscopy Pixel Size</a></li><li><a href="#star-genome-index-builds">STAR Genome Index Builds</a></li><li><a href="#rna-seq-alignment-and-quantification">RNA-seq Alignment &amp; Quantification</a></li><li><a href="#rmats-alternative-splicing">rMATS — Alternative Splicing</a></li><li><a href="#sra-data-download">SRA Data Download</a></li><li><a href="#bedtools-reference">bedtools Reference</a></li><li><a href="#mass-spectrometry-ip2-pipeline">Mass Spectrometry — IP2 Pipeline</a></li><li><a href="#gsea-gene-set-enrichment-analysis">GSEA — Gene Set Enrichment Analysis</a></li></ul></nav>
 
-  <div class="card">
-    <h2>Data Servers &amp; HPC Access</h2>
-    <table>
-      <tr><th>System</th><th>Address / Path</th><th>Notes</th></tr>
-      <tr><td>Einstein Data Server</td><td><code>Dataserver://data.einstein.yu.edu</code></td><td>—</td></tr>
-      <tr><td>Abdel-Wahab Lab Server</td><td><code>\\reststop\public</code></td><td>SMB share</td></tr>
-      <tr><td>FISH Probe Server</td><td><code>http://jeet.zapto.org</code></td><td>Internal MERFISH probe design</td></tr>
-      <tr><td>IGO Sequencing (MSKCC)</td><td><code>rsync from /igo/delivery/share/</code></td><td>or via MSKCC VPN + IRIS transfer node <code>isxfer01</code></td></tr>
-      <tr><td>IRIS cluster login</td><td><code>islogin01.mskcc.org</code></td><td>SLURM; use sbatch / squeue / scancel</td></tr>
-      <tr><td>Rockefeller HPC</td><td>SLURM; home / store / scratch quotas</td><td>Login at rcode.rockefeller.edu (GitLab)</td></tr>
-      <tr><td>MSKCC VPN</td><td>GlobalProtect</td><td>Required for SAIL data download</td></tr>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>Calculating Microscopy Pixel Size</h2>
+<div class="card">
+    <h2 id="calculating-microscopy-pixel-size">Calculating Microscopy Pixel Size <a class="anchor" href="#calculating-microscopy-pixel-size" aria-label="Link to this section">#</a></h2>
     <p>Determines the actual image pixel size in microns for quantitative microscopy analysis.</p>
-    <h3>Required Parameters</h3>
+    <h3 id="required-parameters">Required Parameters <a class="anchor" href="#required-parameters" aria-label="Link to this section">#</a></h3>
     <ul>
       <li><strong>Objective magnification</strong> (e.g., 60x)</li>
       <li><strong>Lens magnification</strong> — optional relay lens (1.25x, 1.6x, or 2x)</li>
@@ -68,17 +55,18 @@
       <li><strong>Camera pixel size</strong> — actual sensor pixel dimensions in µm</li>
       <li><strong>Binning factor</strong> — 1×1, 2×2, or 4×4 (reduces noise at cost of resolution)</li>
     </ul>
-    <h3>Formula</h3>
+    <h3 id="formula">Formula <a class="anchor" href="#formula" aria-label="Link to this section">#</a></h3>
     <div class="info-box">
       <strong>Image pixel size = camera pixel size × binning ÷ (objective mag × lens mag × C mount)</strong>
     </div>
-    <h3>Example</h3>
+    <h3 id="example">Example <a class="anchor" href="#example" aria-label="Link to this section">#</a></h3>
     <p>Cascade 512 camera with 16 µm/pixel CCD, 60x objective, 1×1 binning, no relay lens:</p>
     <pre><code>16 µm × 1 ÷ (60 × 1 × 1) = 0.267 µm/pixel (266.7 nm/pixel)</code></pre>
   </div>
 
   <div class="card">
-    <h2>STAR Genome Index Builds</h2>
+    <h2 id="star-genome-index-builds">STAR Genome Index Builds <a class="anchor" href="#star-genome-index-builds" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://github.com/alexdobin/STAR" target="_blank" rel="noopener" class="ext">STAR (GitHub)</a> &middot; <a href="https://raw.githubusercontent.com/alexdobin/STAR/master/doc/STARmanual.pdf" target="_blank" rel="noopener" class="ext">STAR manual (PDF)</a> &middot; <a href="/apps/hypertribe.html">HyperTRIBE Pipeline</a></p>
     <table>
       <tr><th>Genome</th><th>genomeSAindexNbases</th><th>Notes</th></tr>
       <tr><td>hg38 / hg19 / mm10 / rn6</td><td>14 (default)</td><td><code>ulimit -n 30000</code> before building</td></tr>
@@ -94,7 +82,8 @@
   </div>
 
   <div class="card">
-    <h2>RNA-seq Alignment &amp; Quantification</h2>
+    <h2 id="rna-seq-alignment-and-quantification">RNA-seq Alignment &amp; Quantification <a class="anchor" href="#rna-seq-alignment-and-quantification" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://raw.githubusercontent.com/alexdobin/STAR/master/doc/STARmanual.pdf" target="_blank" rel="noopener" class="ext">STAR manual (PDF)</a> &middot; <a href="https://degust.erc.monash.edu/" target="_blank" rel="noopener" class="ext">DEGUST</a> &middot; <a href="https://www.htslib.org/doc/samtools.html" target="_blank" rel="noopener" class="ext">samtools docs</a> &middot; <a href="/calculators.html#bigwig-normalization-factor">BigWig Normalization Factor</a> &middot; <a href="/apps/hypertribe.html">HyperTRIBE Pipeline</a> &middot; <a href="/apps/tribe.html">TRIBE Bedgraph Processor</a> &middot; <a href="/apps/isoform-compare.html">Isoform Compare</a></p>
     <pre><code># STAR alignment with strand-specific gene counts
 STAR --runMode alignReads \
   --quantMode GeneCounts \
@@ -106,7 +95,7 @@ STAR --runMode alignReads \
 
 # Verify strand specificity: column 4 (fr-firststrand) should have highest total
 awk -F"\t" 'NR > 4 {sum+=$4} END {print sum}' sample_ReadsPerGene.out.tab</code></pre>
-    <h3>Normalized BigWig from BAM</h3>
+    <h3 id="normalized-bigwig-from-bam">Normalized BigWig from BAM <a class="anchor" href="#normalized-bigwig-from-bam" aria-label="Link to this section">#</a></h3>
     <pre><code>sorted_bam=$1; genome_fai_file=$2; prefix=${1%.bam*}
 count=$(samtools view -c $sorted_bam)
 norm_value=$(awk -v n=$count -v d=10000000 'BEGIN { printf "%.3f", (n/d) }')
@@ -115,17 +104,18 @@ sort -k1,1 -k2,2n $prefix.bed > $prefix.sort.bed
 genomeCoverageBed -bg -i $prefix.sort.bed -scale $norm_value -g $genome_fai_file > $prefix.bedgraph
 bedGraphToBigWig $prefix.bedgraph $genome_fai_file $prefix.bw
 rm $prefix.bed $prefix.sort.bed $prefix.bedgraph</code></pre>
-    <p>Use the <a href="/calculators.html">BigWig Normalization Calculator</a> for the scale factor.</p>
-    <h3>Differential Expression — DEGUST</h3>
+    <p>Use the <a href="/calculators.html#bigwig-normalization-factor">BigWig Normalization Calculator</a> for the scale factor.</p>
+    <h3 id="differential-expression-degust">Differential Expression — DEGUST <a class="anchor" href="#differential-expression-degust" aria-label="Link to this section">#</a></h3>
     <ul>
-      <li>Web tool: <code>degust.erc.monash.edu</code></li>
+      <li>Web tool: <a href="https://degust.erc.monash.edu/" target="_blank" rel="noopener"><code>degust.erc.monash.edu</code></a></li>
       <li>Input: STAR GeneCounts output (column 4 for fr-firststrand)</li>
       <li>Cutoffs: FDR &lt; 0.05, fold-change ≥ 2</li>
     </ul>
   </div>
 
   <div class="card">
-    <h2>rMATS — Alternative Splicing</h2>
+    <h2 id="rmats-alternative-splicing">rMATS — Alternative Splicing <a class="anchor" href="#rmats-alternative-splicing" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://github.com/Xinglab/rmats-turbo" target="_blank" rel="noopener" class="ext">rMATS-turbo (GitHub)</a> &middot; <a href="/apps/maser.html">rMATS Splicing Analysis app</a> &middot; <a href="/apps/splice-protein.html">Splice→Protein Impact app</a> &middot; <a href="/apps/venn.html">Venn Diagram app</a> &middot; <a href="https://github.com/Splicebox/Jutils" target="_blank" rel="noopener" class="ext">Jutils (GitHub)</a></p>
     <pre><code># Standard command (hg19, paired-end, novel splice sites)
 rmats.py \
   --b1 control_bams.txt \
@@ -142,7 +132,7 @@ rmats.py \
   --libType fr-firststrand \
   --tmp output_tmp/</code></pre>
     <p><strong>libType options:</strong> <code>fr-firststrand</code> (TruSeq stranded), <code>fr-unstranded</code> (unstranded or older data), <code>single</code> for single-end.</p>
-    <h3>Jutils — Convert rMATS for Venn Diagrams</h3>
+    <h3 id="jutils-convert-rmats-for-venn-diagrams">Jutils — Convert rMATS for Venn Diagrams <a class="anchor" href="#jutils-convert-rmats-for-venn-diagrams" aria-label="Link to this section">#</a></h3>
     <pre><code>python3 /path/to/Jutils/jutils.py convert-results \
   --rmats-dir experiment_unstrand_novel/ \
   --out-dir jutils_output/
@@ -150,7 +140,8 @@ rmats.py \
   </div>
 
   <div class="card">
-    <h2>SRA Data Download</h2>
+    <h2 id="sra-data-download">SRA Data Download <a class="anchor" href="#sra-data-download" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://github.com/ncbi/sra-tools/wiki" target="_blank" rel="noopener" class="ext">SRA Toolkit docs</a></p>
     <pre><code>prefetch SRR_ACCESSION
 fastq-dump --split-files --origfmt --gzip SRR_ACCESSION
 
@@ -159,7 +150,8 @@ echo "nohup ../hg_paired.sh sample_R1.fq.gz sample_R2.fq.gz &" | at now + 6 hour
   </div>
 
   <div class="card">
-    <h2>bedtools Reference</h2>
+    <h2 id="bedtools-reference">bedtools Reference <a class="anchor" href="#bedtools-reference" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://bedtools.readthedocs.io/en/stable/" target="_blank" rel="noopener" class="ext">bedtools docs</a> &middot; <a href="https://www.htslib.org/doc/samtools.html" target="_blank" rel="noopener" class="ext">samtools docs</a></p>
     <pre><code># Extend features by N bp each side
 bedtools slop -i features.bed -g genome.fa.fai -b 500
 
@@ -174,8 +166,8 @@ samtools view -b -h input.bam "chr3:108041091-108093031" > output.bam</code></pr
   </div>
 
   <div class="card">
-    <h2>Mass Spectrometry — IP2 Pipeline</h2>
-    <h3>IP2 Search Parameters (TMT/ABPP)</h3>
+    <h2 id="mass-spectrometry-ip2-pipeline">Mass Spectrometry — IP2 Pipeline <a class="anchor" href="#mass-spectrometry-ip2-pipeline" aria-label="Link to this section">#</a></h2>
+    <h3 id="ip2-search-parameters-tmt-abpp">IP2 Search Parameters (TMT/ABPP) <a class="anchor" href="#ip2-search-parameters-tmt-abpp" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Modification</th><th>Mass</th><th>Residue</th></tr>
       <tr><td>Iodoacetamide (static)</td><td>+57.02 Da</td><td>Cys (C)</td></tr>
@@ -183,20 +175,21 @@ samtools view -b -h input.bam "chr3:108041091-108093031" > output.bam</code></pr
       <tr><td>Desthiobiotin (diff)</td><td>+398.25 Da</td><td>Cys (C)</td></tr>
     </table>
     <p>Enzyme: trypsin (tryptic only for cleanliness). Allow 2 missed cleavages.</p>
-    <h3>Post-IP2 PowerShell Pipeline</h3>
+    <h3 id="post-ip2-powershell-pipeline">Post-IP2 PowerShell Pipeline <a class="anchor" href="#post-ip2-powershell-pipeline" aria-label="Link to this section">#</a></h3>
     <pre><code># Run on Windows (Orbitrap PC)
 start_pipeline.ps1   # canonical pipeline
 start_pipeline_beta.ps1   # beta/isoform pipeline
 
 # Steps: RawConverter → ProLuCID search → census-out → process_file_folder
 # → combine_file_folder → annotate_non_canonical_peptides → PCA plot</code></pre>
-    <h3>Ligandability vs Reactivity</h3>
+    <h3 id="ligandability-vs-reactivity">Ligandability vs Reactivity <a class="anchor" href="#ligandability-vs-reactivity" aria-label="Link to this section">#</a></h3>
     <p><strong>Reactivity profiling:</strong> probe added to lysate — measures all cysteines accessible in vitro.<br>
     <strong>Ligandability profiling:</strong> probe added to live cells or intact cell lysate with compound pre-treatment — measures pharmacologically relevant cysteines.</p>
   </div>
 
   <div class="card">
-    <h2>GSEA — Gene Set Enrichment Analysis</h2>
+    <h2 id="gsea-gene-set-enrichment-analysis">GSEA — Gene Set Enrichment Analysis <a class="anchor" href="#gsea-gene-set-enrichment-analysis" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://www.gsea-msigdb.org/gsea/index.jsp" target="_blank" rel="noopener" class="ext">GSEA</a> &middot; <a href="https://www.gsea-msigdb.org/gsea/msigdb/" target="_blank" rel="noopener" class="ext">MSigDB</a></p>
     <p>Four input files required:</p>
     <ol>
       <li>Expression dataset (.gct or .txt): normalized RNA-seq counts</li>
@@ -207,7 +200,7 @@ start_pipeline_beta.ps1   # beta/isoform pipeline
     <div class="info-box">Use normalized (not raw) read counts from STAR GeneCounts or DESeq2 vst-normalized values.</div>
   </div>
 </div>
-<footer>Jeet Biswas – Research Site &bull; Hosted on Raspberry Pi &bull; Internal use only &bull; <a href="/contact.html">Contact</a></footer>
+<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &bull; <a href="/contact.html">Contact</a></footer>
 <script src="/js/site.js"></script>
 </body>
 </html>

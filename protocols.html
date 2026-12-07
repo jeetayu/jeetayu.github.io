@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Full Protocol Book – Jeet Biswas</title>
+<meta name="description" content="The full lab protocol book: cloning, protein, RNA, cell culture, mouse work, microscopy and mass spectrometry.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header>
   <h1>Jeet Biswas</h1>
-  <p class="subtitle">RNA Biology &bull; Cancer Genomics &bull; Proteomics</p>
+  <p class="subtitle">RNA Biology &bull; Transcriptomics &bull; Chemo-Proteomics</p>
 </header>
 <nav>
   <div class="nav-item"><a class="nav-link" href="/index.html">Home</a></div>
@@ -42,15 +44,7 @@
   <div class="proto-layout">
     <aside class="proto-sidebar">
       <div class="sidebar-heading">Contents</div>
-<a href="#sec-information-technology"><strong>Information Technology</strong></a>
-<a href="#sub-einstein-data-servers" class="sub">Einstein Data Servers</a>
-<a href="#sub-shared-abdel-wahab-lab-server" class="sub">Shared Abdel-Wahab Lab Server</a>
-<a href="#sub-rockefeller-hpc" class="sub">Rockefeller HPC</a>
-<a href="#sub-mskcc-vpn-" class="sub">MSKCC VPN:</a>
-<a href="#sub-mskcc-new-patient-visits" class="sub">MSKCC New Patient Visits</a>
-<a href="#sub-sail-data-download" class="sub">SAIL Data Download</a>
-<a href="#sub-transfer-node-of-iris" class="sub">Transfer Node of IRIS</a>
-<a href="#sub-igo-sequencing-data-access" class="sub">IGO Sequencing Data Access</a>
+<a href="#sec-information-technology"><strong>Data Analysis</strong></a>
 <a href="#sub-gsea---gene-set-enrichment-ana" class="sub">GSEA - Gene Set Enrichment Analysis</a>
 <a href="#sec-guide-for-reusing-materials"><strong>Guide for Reusing Materials</strong></a>
 <a href="#sec-bacterial-methods"><strong>Bacterial Methods</strong></a>
@@ -119,7 +113,7 @@
 <a href="#sub-plasma-cleaning-of-coverslips" class="sub">Plasma Cleaning of Coverslips</a>
 <a href="#sub-rna-isolation-from-p0-mouse-he" class="sub">RNA isolation from p0 mouse hemisphere</a>
 <a href="#sub-freezing-down-cell-lines-with-" class="sub">Freezing down cell lines with FBS and 10% DMSO with dry ice</a>
-<a href="#sub-freezing-down-cell-lines-with-" class="sub">Freezing down cell lines with Bambanker Freezing media</a>
+<a href="#sub-freezing-down-cell-lines-with--2" class="sub">Freezing down cell lines with Bambanker Freezing media</a>
 <a href="#sub-seeding-cells-on-matek-dish" class="sub">Seeding cells on Matek Dish</a>
 <a href="#sub-preparing-fibronectin-coated-c" class="sub">Preparing Fibronectin Coated Coverslips</a>
 <a href="#sub-tecan-drug-printer-d300" class="sub">Tecan drug printer D300</a>
@@ -134,7 +128,7 @@ Caspase 3/7 assay by flow cytometry</a>
 <a href="#sub-check-optimal-pei-transfection" class="sub">Check Optimal PEI transfection Ratio</a>
 <a href="#sub-pei-transfection-of-10cm-dish" class="sub">PEI transfection of 10cm dish</a>
 <a href="#sub-calcium-phosphate-transfection" class="sub">Calcium Phosphate Transfection of HEK cells in 6 well dish (1/5th the 10cm dish protocol)</a>
-<a href="#sub-calcium-phosphate-transfection" class="sub">Calcium Phosphate Transfection of HEK cells in 10cm dish</a>
+<a href="#sub-calcium-phosphate-transfection-2" class="sub">Calcium Phosphate Transfection of HEK cells in 10cm dish</a>
 <a href="#sub-transient-transfection-with-li" class="sub">Transient Transfection with Lipofectamine 2000</a>
 <a href="#sub-lipofectamine-of-matek-dishes-" class="sub">Lipofectamine of matek dishes (2 dishes per plasmid, 3 plasmids)</a>
 <a href="#sub-fugene-hd-protocol-" class="sub">FuGENE HD protocol:</a>
@@ -153,7 +147,7 @@ Caspase 3/7 assay by flow cytometry</a>
 <a href="#sub-patient-derived-xenograft-harv" class="sub">Patient Derived Xenograft harvesting bone marrow cells for Transplant
 
 ​​Bone Marrow Cells for Transplant</a>
-<a href="#sub-patient-derived-xenograft-harv" class="sub">Patient Derived Xenograft harvesting spleens</a>
+<a href="#sub-patient-derived-xenograft-harv-2" class="sub">Patient Derived Xenograft harvesting spleens</a>
 <a href="#sec-cell-isolation-using-cd-marker"><strong>Cell isolation using CD Markers</strong></a>
 <a href="#sub-ficoll-enrichment-from-allobag" class="sub">Ficoll enrichment from allobag</a>
 <a href="#sub-miltenyi-biotech-kits" class="sub">Miltenyi Biotech Kits</a>
@@ -182,134 +176,7 @@ Caspase 3/7 assay by flow cytometry</a>
     </aside>
     <main>
       <div class="proto-section" id="sec-information-technology">
-<h2>💻 Information Technology</h2>
-<div class="proto-sub" id="sub-einstein-data-servers">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>Einstein Data Servers</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">Data server: //data.einstein.yu.edu
-Reststop: \\reststop\public</div>
-</div>
-<div class="proto-sub" id="sub-shared-abdel-wahab-lab-server">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>Shared Abdel-Wahab Lab Server</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">smb://vpskihop1/abdelwahablab/
-Chemdraw
-Need to login to Revvity signals website with mskcc email
-There is an activation code that we can use to re-active our license
-
-Rockefeller VPN
-Onboarding at Rockefeller - jbiswas@rockefeller.edu
-username is jbiswas
-Need to get VPN access: https://itservices.rockefeller.edu/vpn#desktop
-Downloaded the ivanti software
-username: jbiswas
-server: vpn.rockefeller.edu/client
-
-Rockefeller Ordering
-For ordering:
-We need the following three parts of information regarding the funding
-
-
-Room 541b
-TSH is the building</div>
-</div>
-<div class="proto-sub collapsed" id="sub-rockefeller-hpc">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>Rockefeller HPC</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">To get started, email it_hpc@rockefeller.edu
-Guide: https://hpcguide.rockefeller.edu/overview/
-GitLab: https://rcode.rockefeller.edu/
-
-Your account on the HPC cluster is ready,
-The HPC cluster has two login nodes: login04-hpc.rockefeller.edu and login03-hpc.rockefeller.edu. You can log in to these nodes using the ssh command. Be sure to specify your RUNet user ID when you login using a command like: `ssh -l jbiswas login04-hpc.rockefeller.edu`. Your provided ssh key has been added to your account, so you should be able to log in without entering your password. Please note that you have to be on campus or on the VPN to access this cluster.
-The login nodes should only be used for light work such as editing files and job scripts, submitting jobs to the batch scheduler, and reviewing output. Any processes that are CPU, memory, or IO intensive must be run on compute nodes.
-The HPC cluster uses slurm as the scheduler for batch jobs. I’ve left a small sample script in your home directory. In brief…
-Use `sinfo` to get an overview of the availability of nodes.
-Use `squeue` for a more detailed view of running jobs.
-Use `sbatch foo.sh` to submit a job.
-Use `scancel &lt;jobid&gt;` to unscheduled or kill a queued or running job, respectively.
-Individual nodes within the cluster are addressed like node001.hpc.rockefeller.internal. You can ssh to them directly if you need to monitor or debug running jobs, but of course should not run any intensive computations outside of slurm job contexts. This is true on the login node as well, of course.
-Your home directory is /ru-auth/local/home/jbiswas, which is a symlink to /rugpfs/fs0/home/jbiswas, where your home directory files are actually stored. This space has a very small quota (40G), and is intended for your ssh keys, some scripts and software you may have, and other small items, but not for large datasets.
-For large data (i.e., ???), you’ll want to use /rugpfs/fs0/vino_lab/store/jbiswas and /rugpfs/fs0/vino_lab/scratch/jbiswas.These areas have much higher quotas. Additionally, the “store” area is backed up (usually daily, although that is technically on a best effort basis, so we may occasionally miss a day or two – we’ll make an announcement if it ever gets any worse than that). Because the “store” area gets backed up, there is a tighter limit on the number of files that can be created, so if you have workflows that create many (hundreds of thousands or millions) of small files, you may need to the keep the individual files in the “scratch” area and keep a single tar archive of them in the “store” area.
-Be aware that to facilitate collaboration, we use standard Linux permissions on our cluster. This means that anyone with access to the cluster can read your files, but only you can modify or delete files that you own. If you want a different behavior, you can use the `chmod` and/or `umask` commands accordingly.
-/lustre/fs4/vino_lab/scratch/jbiswas/ONT_Compound3</div>
-</div>
-<div class="proto-sub collapsed" id="sub-mskcc-vpn-">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>MSKCC VPN:</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">mskvpn.mskcc.org - from this website you can download the global protect program that will allow you to access the other mskcc sites that are internal only:
-genomics.mskcc.org</div>
-</div>
-<div class="proto-sub collapsed" id="sub-mskcc-new-patient-visits">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>MSKCC New Patient Visits</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">\\pens21\New_Visit_Records
-MSKCC New Patient Visits
-github.mskcc.org has a link to create a ticket where you can login with your MSK account</div>
-</div>
-<div class="proto-sub collapsed" id="sub-sail-data-download">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>SAIL Data Download</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">AWS credentials needed
-Cyberduck needed</div>
-</div>
-<div class="proto-sub collapsed" id="sub-transfer-node-of-iris">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>Transfer Node of IRIS</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">Ssh biswasj@isxfer01.mskcc.org
-Login Node of IRIS
-Ssh biswasj@islogin01.mskcc.org
-
-OpenOnDemand IRIS
-https://isvood001.mskcc.org/pun/sys/dashboard</div>
-</div>
-<div class="proto-sub collapsed" id="sub-igo-sequencing-data-access">
-<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
-  <span>IGO Sequencing Data Access</span>
-  <span class="chevron">&#9660;</span>
-</div>
-<div class="proto-sub-body">Instructions on accessing your FASTQ files
-You must have an HPC ID before you will be able to mount the share drive. For investigators who do not need to use the cluster or other HPC resources, this ID is still required, but is limited to allowing you to map a network drive. If you aren&#x27;t sure if you have this ID, please contact us. The instructions below will not work without this step.
-
-From a PC:
-Open File Explorer from the taskbar or the Start menu, or press the Windows logo key + E.
-Select This PC from the left pane. Then, on the Computer tab, select Map network drive.
-In the Drive list, select a drive letter. Any available letter will do.
-In the Folder box, type \\igo-share03.mskcc.org\igo_delivery\share\[LABNAME]
-When prompted enter your MSKCC username &amp; password
-Select Finish
-
-From a Mac:
-Click the Finder icon in the Dock to open a Finder window
-From the menu bar at the top select “Go” and then “Connect to Server”
-Enter the server address smb://igo-share04.mskcc.org/igo_delivery/share/[LABNAME]
-From the popup select the share for your lab
-When prompted enter your MSKCC username &amp; password
-On Juno:
-Navigate to /igo/delivery/share/[LABNAME]
-On Lilac:
-On lilac-xfer01.mskcc.org, navigate to /igo/delivery/share/[LABNAME]
-Rsync the data to its final destination -- your command should look like: rsync --copy-links -avz [SOURCE] [DEST]
-
-On Iris:
-On isxfer01, navigate to /ifs/datadelivery/igo_core/share/[LABNAME]/
-Rsync the data to its final destination -- your command should look like: rsync --copy-links -avz [SOURCE] [DEST]
-If you need to grant access to a collaborator or data analyst (internal or external) or an MSKCC core, please see the section below on data sharing.</div>
-</div>
+<h2>💻 Data Analysis</h2>
 <div class="proto-sub collapsed" id="sub-gsea---gene-set-enrichment-ana">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>GSEA - Gene Set Enrichment Analysis</span>
@@ -1949,7 +1816,7 @@ My box is 14L
 After an hour on dry ice i placed the box in -80 overnight
 Will eventually transfer to LN2 for long term storage</div>
 </div>
-<div class="proto-sub collapsed" id="sub-freezing-down-cell-lines-with-">
+<div class="proto-sub collapsed" id="sub-freezing-down-cell-lines-with--2">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Freezing down cell lines with Bambanker Freezing media</span>
   <span class="chevron">&#9660;</span>
@@ -2193,7 +2060,7 @@ Leave at RT for 20 mins (should be a little cloudy)
 Add the solution to cells and leave overnight, should be able to see precipitate on phase contrast
 Then replace media with fresh complete DMEM</div>
 </div>
-<div class="proto-sub collapsed" id="sub-calcium-phosphate-transfection">
+<div class="proto-sub collapsed" id="sub-calcium-phosphate-transfection-2">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Calcium Phosphate Transfection of HEK cells in 10cm dish</span>
   <span class="chevron">&#9660;</span>
@@ -2533,7 +2400,7 @@ Neutralize with 5+ mL FACS Buffer or PBS.
 Spin down again at 1500 rpm for 5 minutes. Remove supernatant
 Vortex and resuspend (volume and media vary, 1 mL IMDM 10% FCS usually OK), then put in ice bath for post doc.</div>
 </div>
-<div class="proto-sub" id="sub-patient-derived-xenograft-harv">
+<div class="proto-sub" id="sub-patient-derived-xenograft-harv-2">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Patient Derived Xenograft harvesting spleens</span>
   <span class="chevron">&#9660;</span>
@@ -3028,10 +2895,7 @@ TMTpro:</div>
 Before getting started
 Talk to IT and make sure you are added to IP2 and to the lab Synology
 Download Windows Remote Desktop from the App Store
-	Add PC - thermo-ad3quo64.rockefeller.edu
-Username: Orbitrap Eclipse
-	Pw:(removed)
-	Add PC - veritas.rockefeller.edu
+Computer names and logins are not posted online; ask the facility.
 
 Download Windows remote desktop from the app store
 Join Rockefeller VPN
@@ -3053,11 +2917,10 @@ IP2 performs protein ID using protein fragmentation patterns and protein databas
 The raw census out files are filtered and converted using python scripts into excel files
 Processing raw mass spec data with rawconverter
 Login with RU ID and password to the windows PC
-The Synology can be accessed at - vinograd-syn.rockefeller.edu/shares
+The Synology address is not posted online; ask the lab.
 Will need some network credentials to login if mapping this to veritas
 
 If you need to add it via go -&gt; connect to server on mac
-smb://vinograd-syn.rockefeller.edu/shares
 Will need to use Raw Converter (a piece of software from the Yates Lab)
 https://github.com/proteomicsyates/RawConverter
 Download from github and then can unzip to desktop
@@ -3083,9 +2946,7 @@ Static modifications - those present in every peptide - includes iodoacetamide a
 Differential modifications - those that would be different between our peptide of interest
 Login to IP2 for peptide searching - best to do this through the remote desktop
 To login to IP2 from rockefeller network 
-The application can be reached at…
-https://vinograd.rockefeller.edu/ip2
-Your username is: jbiswas
+The IP2 address and your username come from research computing.
 IP2 password that was assigned to you by research computing team
 Henry has FASTA files 
 Also has FASTA files for engineered enzymes
@@ -3106,7 +2967,7 @@ This XML file does not appear to have any style information associated with it. 
 &lt;!-- Parameters for ProLuCID database search --&gt;
 &lt;parameters&gt;
 &lt;database&gt;
-&lt;database_name&gt;/rugpfs/fs0/vino_lab/store/ip2/fasta/Henry_Homo_sapiens_contaminant_03-13-2024_reversed.fasta&lt;/database_name&gt;
+&lt;database_name&gt;/path/to/ip2/fasta/Henry_Homo_sapiens_contaminant_03-13-2024_reversed.fasta&lt;/database_name&gt;
 &lt;is_indexed&gt;false&lt;/is_indexed&gt;
 &lt;/database&gt;
 &lt;search_mode&gt;
@@ -3217,7 +3078,7 @@ This XML file does not appear to have any style information associated with it. 
 &lt;/parameters&gt;
 The XML file from the canonical search only differs in the canonical database line
 &lt;database&gt;
-&lt;database_name&gt;/rugpfs/fs0/vino_lab/store/ip2/fasta/Henry_Homo_sapiens_contaminant_03-12-2024_reversed.fasta&lt;/database_name&gt;
+&lt;database_name&gt;/path/to/ip2/fasta/Henry_Homo_sapiens_contaminant_03-12-2024_reversed.fasta&lt;/database_name&gt;
 &lt;is_indexed&gt;false&lt;/is_indexed&gt;
 &lt;/database&gt;
 AFter pro lucid search
@@ -3415,7 +3276,7 @@ Rotation Students</div>
     </main>
   </div>
 </div>
-<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank">Google Scholar</a> &bull; Internal use only &bull; <a href="/contact.html">Contact</a></footer>
+<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &bull; <a href="/contact.html">Contact</a></footer>
 <script>
 // Expand a subsection if URL hash targets it
 window.addEventListener('hashchange', function() { expandHash(); });

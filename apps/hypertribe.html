@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HyperTRIBE Pipeline — Biswas Lab</title>
+<meta name="description" content="HyperTRIBE RNA-editing pipeline job form.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
@@ -103,7 +105,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
 <div class="main">
 
   <div class="banner banner-info">
-    <strong>Server-side pipeline.</strong> This app submits jobs to the local Mac server (192.168.68.37). FASTQ files must be accessible on that machine. The pipeline runs fastp &rarr; STAR &rarr; samtools &rarr; editing site calling &rarr; gene annotation &rarr; report.
+    <strong>Not available on this public site.</strong> This form submits jobs to a server running the pipeline, which GitHub Pages does not provide. To run the analysis, use the <a href="https://github.com/jeetayu/HyperTRIBE">HyperTRIBE pipeline on GitHub</a>. The pipeline runs fastp &rarr; STAR &rarr; samtools &rarr; editing site calling &rarr; gene annotation &rarr; report.
   </div>
 
   <!-- Wizard steps indicator -->
@@ -135,7 +137,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
     </div>
     <div class="field">
       <label>Output Directory (on server)</label>
-      <input type="text" id="proj-outdir" value="/Users/clawdbot/hypertribe_jobs" placeholder="/path/to/output">
+      <input type="text" id="proj-outdir" value="/path/to/hypertribe_jobs" placeholder="/path/to/output">
       <div class="hint">Jobs are stored here with a unique ID each run.</div>
     </div>
     <div style="margin-top:8px">
@@ -146,7 +148,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
   <!-- Step 1: References -->
   <div class="vcard" id="step-1" style="display:none">
     <div class="vcard-title">Reference Files</div>
-    <div class="vcard-sub">Server-side paths to genome FASTA, STAR index, and GTF annotation. These do not need to be uploaded — they must already exist on 192.168.68.37.</div>
+    <div class="vcard-sub">Server-side paths to genome FASTA, STAR index, and GTF annotation. These do not need to be uploaded — they must already exist on the server.</div>
     <div class="banner banner-warn">
       <strong>STAR &amp; genome references:</strong> Paths are pre-filled to the standard locations on the server. Genome FASTA and GTF must be downloaded from GENCODE, then the STAR index built with <code>STAR --runMode genomeGenerate</code> (~3 hours). FASTQ alignment will fail until these paths exist.
     </div>
@@ -176,7 +178,7 @@ body{font-family:"IBM Plex Sans",sans-serif;font-size:13px;background:#F5F4F1;co
     <div class="vcard-title">Sample Definition</div>
     <div class="vcard-sub">Add ADARcd control samples and HyperTRIBE treatment samples. Each sample needs a unique name and paired-end FASTQ paths on the server.</div>
     <div class="banner banner-info">
-      FASTQ files must be <strong>gzip-compressed</strong> (<code>.fastq.gz</code>). Paired-end is required. Paths are on the server (192.168.68.37).
+      FASTQ files must be <strong>gzip-compressed</strong> (<code>.fastq.gz</code>). Paired-end is required. Paths are on the server.
     </div>
 
     <div style="margin-bottom:14px">
@@ -306,22 +308,22 @@ let currentJobId = null;
 let ctrlCount = 0, treatCount = 0;
 
 // ─── Wizard ───────────────────────────────────────────────────────────────────
-// Reference path presets — standard locations on 192.168.68.37
+// Reference path presets (edit to match your server)
 const REF_PATHS = {
   'Homo sapiens': {
-    genome:     '/Users/clawdbot/References/hg38/GRCh38.primary_assembly.genome.fa',
-    star_index: '/Users/clawdbot/References/hg38/star_index_100bp/',
-    gtf:        '/Users/clawdbot/References/hg38/gencode.v46.primary_assembly.annotation.gtf'
+    genome:     '/path/to/References/hg38/GRCh38.primary_assembly.genome.fa',
+    star_index: '/path/to/References/hg38/star_index_100bp/',
+    gtf:        '/path/to/References/hg38/gencode.v46.primary_assembly.annotation.gtf'
   },
   'Homo sapiens hg19': {
-    genome:     '/Users/clawdbot/References/hg19/GRCh37.primary_assembly.genome.fa',
-    star_index: '/Users/clawdbot/References/hg19/star_index_100bp/',
-    gtf:        '/Users/clawdbot/References/hg19/gencode.v45lift37.annotation.gtf'
+    genome:     '/path/to/References/hg19/GRCh37.primary_assembly.genome.fa',
+    star_index: '/path/to/References/hg19/star_index_100bp/',
+    gtf:        '/path/to/References/hg19/gencode.v45lift37.annotation.gtf'
   },
   'Mus musculus': {
-    genome:     '/Users/clawdbot/References/mm10/GRCm38.primary_assembly.genome.fa',
-    star_index: '/Users/clawdbot/References/mm10/star_index_100bp/',
-    gtf:        '/Users/clawdbot/References/mm10/gencode.vM25.primary_assembly.annotation.gtf'
+    genome:     '/path/to/References/mm10/GRCm38.primary_assembly.genome.fa',
+    star_index: '/path/to/References/mm10/star_index_100bp/',
+    gtf:        '/path/to/References/mm10/gencode.vM25.primary_assembly.annotation.gtf'
   }
 };
 

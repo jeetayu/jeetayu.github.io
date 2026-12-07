@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cell Biology Protocols – Jeet Biswas</title>
+<meta name="description" content="Cell biology protocols and a searchable culture-media reference for about 4,000 cell lines.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/protocol-nav.css">
 <link rel="stylesheet" href="../css/media-finder.css">
 </head>
 <body>
 <header>
   <h1>Jeet Biswas</h1>
-  <p class="subtitle">RNA Biology &bull; Proteomics &bull; Computational Genomics</p>
+  <p class="subtitle">RNA Biology &bull; Transcriptomics &bull; Chemo-Proteomics</p>
 </header>
 <nav>
   <div class="nav-item"><a class="nav-link" href="/index.html">Home</a></div>
@@ -37,10 +40,12 @@
 <div class="page-title"><h2>Cell Biology Protocols</h2></div>
 <div class="container">
   <div class="breadcrumb"><a href="/protocols/">Protocols</a> / Cell Biology</div>
+  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#cell-culture-media-reference">Cell Culture Media Reference</a></li><li><a href="#cell-freezing">Cell Freezing</a></li><li><a href="#cell-thawing">Cell Thawing</a></li><li><a href="#transfection-fugene-hd">Transfection — FuGENE HD</a></li><li><a href="#transfection-pei-hek293t-10-cm-dish">Transfection — PEI (HEK293T, 10 cm Dish)</a></li><li><a href="#transfection-calcium-phosphate-hek293t">Transfection — Calcium Phosphate (HEK293T)</a></li><li><a href="#transfection-nucleoporation-mefs">Transfection — Nucleoporation (MEFs)</a></li><li><a href="#lentiviral-packaging-and-k562-spinfection">Lentiviral Packaging &amp; K562 Spinfection</a></li><li><a href="#rna-isolation-trizol-mattek-dish-or-10-cm-dish">RNA Isolation — TRIzol (MatTek Dish or 10 cm Dish)</a></li><li><a href="#cd34-isolation-macs-miltenyi">CD34+ Isolation — MACS (Miltenyi)</a></li><li><a href="#pdx-bone-marrow-harvest-and-engraftment">PDX — Bone Marrow Harvest &amp; Engraftment</a></li><li><a href="#flow-cytometry-surface-staining-and-sorting">Flow Cytometry — Surface Staining &amp; Sorting</a></li><li><a href="#viability-assays">Viability Assays</a></li><li><a href="#immunofluorescence-staining">Immunofluorescence Staining</a></li><li><a href="#organelle-and-fusion-tag-dye-labeling">Organelle &amp; Fusion-Tag Dye Labeling</a></li><li><a href="#abpp-activity-based-protein-profiling">ABPP — Activity Based Protein Profiling</a></li></ul></nav>
 
   <!-- ══ Cell Culture Media (searchable; data in /data/cell-media.json) ══ -->
   <div class="card" id="media-reference">
-    <h2>Cell Culture Media Reference</h2>
+    <h2 id="cell-culture-media-reference">Cell Culture Media Reference <a class="anchor" href="#cell-culture-media-reference" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/reagents/cell-lines.html">Cell Lines</a> &middot; <a href="https://www.atcc.org/resources/culture-guides/animal-cell-culture-guide" target="_blank" rel="noopener" class="ext">ATCC animal cell culture guide</a></p>
     <p class="mf-hint">Find the recommended complete growth medium for any of ~4,000+ cell lines (human, mouse, rat and other species). Recommendations come from ATCC, DSMZ, JCRB, ECACC and Coriell product pages, with our lab's own protocols shown alongside.</p>
     <div id="media-finder"></div>
     <noscript><p>This reference needs JavaScript. See the ATCC product page for your cell line.</p></noscript>
@@ -48,8 +53,9 @@
 
   <!-- ══ Cell Freezing ══ -->
   <div class="card">
-    <h2>Cell Freezing</h2>
-    <h3>Method 1 — FBS + 10% DMSO (Adherent Cells; Dry Ice)</h3>
+    <h2 id="cell-freezing">Cell Freezing <a class="anchor" href="#cell-freezing" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://www.atcc.org/resources/culture-guides/animal-cell-culture-guide" target="_blank" rel="noopener" class="ext">ATCC animal cell culture guide</a> &middot; <a href="/reagents/cell-lines.html">Cell Lines</a> &middot; <a href="/reagents/liquid-nitrogen.html">Liquid Nitrogen inventory</a></p>
+    <h3 id="method-1-fbs-10-dmso-adherent-cells-dry-ice">Method 1 — FBS + 10% DMSO (Adherent Cells; Dry Ice) <a class="anchor" href="#method-1-fbs-10-dmso-adherent-cells-dry-ice" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Wash cells 2× with 10 mL PBS</li>
       <li>Trypsinize 3 mL, 1 min at 37°C; quench with 10 mL DMEM + 10% FBS</li>
@@ -59,7 +65,7 @@
       <li>Resuspend at ~1 million cells/mL; aliquot 1 mL per cryovial</li>
       <li>Place in Styrofoam box on dry ice: 1h → transfer to -80°C overnight → move to LN₂</li>
     </ol>
-    <h3>Method 2 — BamBanker (Suspension Cells; Simpler)</h3>
+    <h3 id="method-2-bambanker-suspension-cells-simpler">Method 2 — BamBanker (Suspension Cells; Simpler) <a class="anchor" href="#method-2-bambanker-suspension-cells-simpler" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Spin 500 × g, 5 min; remove media</li>
       <li>Resuspend 2–10 million cells/mL in BamBanker</li>
@@ -70,8 +76,9 @@
 
   <!-- ══ Cell Thawing ══ -->
   <div class="card">
-    <h2>Cell Thawing</h2>
-    <h3>Adherent Lines (MEF, HEK, U2OS)</h3>
+    <h2 id="cell-thawing">Cell Thawing <a class="anchor" href="#cell-thawing" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/protocols/cell-biology.html#media-reference">Media Finder</a> &middot; <a href="/reagents/cell-lines.html">Cell Lines</a> &middot; <a href="/calculators.html#cell-seeding-density-calculator">Cell Seeding Density</a> &middot; <a href="https://www.atcc.org/resources/culture-guides/animal-cell-culture-guide" target="_blank" rel="noopener" class="ext">ATCC animal cell culture guide</a></p>
+    <h3 id="adherent-lines-mef-hek-u2os">Adherent Lines (MEF, HEK, U2OS) <a class="anchor" href="#adherent-lines-mef-hek-u2os" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Pre-warm media at 37°C ≥30 min before thawing</li>
       <li>Thaw in 37°C water bath until a small amount of ice remains</li>
@@ -80,32 +87,34 @@
       <li>Resuspend in fresh media; plate on 10 cm dish</li>
       <li>Check adherence after 1–2 h</li>
     </ol>
-    <h3>Suspension Lines (MOLM13, K562, THP1)</h3>
+    <h3 id="suspension-lines-molm13-k562-thp1">Suspension Lines (MOLM13, K562, THP1) <a class="anchor" href="#suspension-lines-molm13-k562-thp1" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Thaw in water bath; as soon as liquid, transfer to 10 mL pre-warmed media in 15 mL falcon</li>
       <li>Spin 400–500 × g, 5 min; remove supernatant</li>
       <li>Resuspend in fresh media; plate in appropriate vessel</li>
     </ol>
-    <h3>MCF7</h3>
+    <h3 id="mcf7">MCF7 <a class="anchor" href="#mcf7" aria-label="Link to this section">#</a></h3>
     <p>Thaw; add immediately to 10 mL warm media; plate on 10 cm dish. Leave 1–2 days before media change.</p>
   </div>
 
   <!-- ══ Transfection ══ -->
   <div class="card">
-    <h2>Transfection — FuGENE HD</h2>
-    <p>Use <a href="/calculators.html">Transfection Calculator</a> for scaling. Ratio 2:1 (reagent:DNA) for standard; 3:1 for large constructs.</p>
-    <h3>10 cm Dish (10 µg DNA)</h3>
+    <h2 id="transfection-fugene-hd">Transfection — FuGENE HD <a class="anchor" href="#transfection-fugene-hd" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> &middot; <a href="/reagents/homemade-plasmids.html">Homemade plasmids</a> &middot; <a href="/reagents/addgene-plasmids.html">Addgene plasmids</a> &middot; <a href="https://www.addgene.org/protocols/transfection/" target="_blank" rel="noopener" class="ext">Addgene: transfection guide</a></p>
+    <p>Use <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> for scaling. Ratio 2:1 (reagent:DNA) for standard; 3:1 for large constructs.</p>
+    <h3 id="10-cm-dish-10-g-dna">10 cm Dish (10 µg DNA) <a class="anchor" href="#10-cm-dish-10-g-dna" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>10 µg DNA into 1.5 mL tube; add 470 µL PBS + 20 µL FuGENE HD</li>
       <li>Flick vigorously; rest 10–20 min at RT</li>
       <li>Add dropwise to cells</li>
     </ol>
-    <h3>3.5 cm Dish</h3>
+    <h3 id="3-5-cm-dish">3.5 cm Dish <a class="anchor" href="#3-5-cm-dish" aria-label="Link to this section">#</a></h3>
     <p>2 µg DNA + 3 µL FuGENE HD in 100 µL total</p>
   </div>
 
   <div class="card">
-    <h2>Transfection — PEI (HEK293T, 10 cm Dish)</h2>
+    <h2 id="transfection-pei-hek293t-10-cm-dish">Transfection — PEI (HEK293T, 10 cm Dish) <a class="anchor" href="#transfection-pei-hek293t-10-cm-dish" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> &middot; <a href="https://www.addgene.org/protocols/transfection/" target="_blank" rel="noopener" class="ext">Addgene: transfection guide</a></p>
     <p>PEI stock: 1 mg/mL in H₂O (pH with HCl; filter sterilize). Ratio 4:1 (PEI:DNA by mass).</p>
     <ol>
       <li>Tube A: 10 µg DNA in 500 µL Opti-MEM</li>
@@ -118,14 +127,15 @@
   </div>
 
   <div class="card">
-    <h2>Transfection — Calcium Phosphate (HEK293T)</h2>
-    <h3>Reagents</h3>
+    <h2 id="transfection-calcium-phosphate-hek293t">Transfection — Calcium Phosphate (HEK293T) <a class="anchor" href="#transfection-calcium-phosphate-hek293t" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> &middot; <a href="https://www.addgene.org/protocols/transfection/" target="_blank" rel="noopener" class="ext">Addgene: transfection guide</a></p>
+    <h3 id="reagents">Reagents <a class="anchor" href="#reagents" aria-label="Link to this section">#</a></h3>
     <ul>
       <li><strong>2X HBS:</strong> 50 mM HEPES, 280 mM NaCl, 1.5 mM Na₂HPO₄, pH 7.0 (adjust with HCl); sterile filter</li>
       <li><strong>2 M CaCl₂:</strong> 11.1 g per 50 mL; sterile filter</li>
       <li><strong>0.1× TE buffer:</strong> sterile filtered</li>
     </ul>
-    <h3>6-well Dish (2–3 µg DNA per well)</h3>
+    <h3 id="6-well-dish-2-3-g-dna-per-well">6-well Dish (2–3 µg DNA per well) <a class="anchor" href="#6-well-dish-2-3-g-dna-per-well" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Switch cells to antibiotic-free media a few hours before transfection</li>
       <li>Add DNA to 90 µL 0.1× TE; add 10 µL 2M CaCl₂; mix 5 min at RT</li>
@@ -138,7 +148,7 @@
   </div>
 
   <div class="card">
-    <h2>Transfection — Nucleoporation (MEFs)</h2>
+    <h2 id="transfection-nucleoporation-mefs">Transfection — Nucleoporation (MEFs) <a class="anchor" href="#transfection-nucleoporation-mefs" aria-label="Link to this section">#</a></h2>
     <ul>
       <li>100 µL transfection reagent (Lonza SE buffer or equivalent)</li>
       <li>10 µg plasmid DNA per reaction</li>
@@ -148,13 +158,14 @@
   </div>
 
   <div class="card">
-    <h2>Lentiviral Packaging &amp; K562 Spinfection</h2>
-    <h3>Packaging (3rd Generation, 10 cm dish)</h3>
+    <h2 id="lentiviral-packaging-and-k562-spinfection">Lentiviral Packaging &amp; K562 Spinfection <a class="anchor" href="#lentiviral-packaging-and-k562-spinfection" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://www.addgene.org/protocols/lentivirus-production/" target="_blank" rel="noopener" class="ext">Addgene: lentivirus production</a> &middot; <a href="/reagents/homemade-plasmids.html">Homemade plasmids</a> &middot; <a href="/reagents/addgene-plasmids.html">Addgene plasmids</a></p>
+    <h3 id="packaging-3rd-generation-10-cm-dish">Packaging (3rd Generation, 10 cm dish) <a class="anchor" href="#packaging-3rd-generation-10-cm-dish" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>Co-transfect HEK293T with: transfer vector + GAG/POL + REV + VSV-G using Lipofectamine</li>
       <li>Collect media at 48h and 72h; filter 0.45 µm; concentrate with Lenti-X precipitation</li>
     </ul>
-    <h3>K562 Spinfection</h3>
+    <h3 id="k562-spinfection">K562 Spinfection <a class="anchor" href="#k562-spinfection" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>JetOptimus transfection of packaging cells; collect virus 48 h post-transfection</li>
       <li>Spin K562 cells onto virus: 2300 rpm, 32°C, 90 min</li>
@@ -165,7 +176,8 @@
 
   <!-- ══ RNA Isolation ══ -->
   <div class="card">
-    <h2>RNA Isolation — TRIzol (MatTek Dish or 10 cm Dish)</h2>
+    <h2 id="rna-isolation-trizol-mattek-dish-or-10-cm-dish">RNA Isolation — TRIzol (MatTek Dish or 10 cm Dish) <a class="anchor" href="#rna-isolation-trizol-mattek-dish-or-10-cm-dish" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="https://www.thermofisher.com/order/catalog/product/15596026" target="_blank" rel="noopener" class="ext">TRIzol Reagent (Thermo)</a> &middot; <a href="/calculators.html#nanodrop-concentration-and-yield">Nanodrop yield calculator</a></p>
     <ol>
       <li>Wash dish with 2 mL cold PBS</li>
       <li>Add 200 µL TRIzol (Tri-Reagent); pipette up and down to dissociate</li>
@@ -176,9 +188,9 @@
       <li>Wash 200 µL 75% EtOH; spin 7,500 × g, 5 min; remove EtOH; air dry RT 10 min</li>
       <li>Resuspend in TE buffer (≥40 µL); quantify on Nanodrop</li>
     </ol>
-    <h3>DNase Digest</h3>
+    <h3 id="dnase-digest">DNase Digest <a class="anchor" href="#dnase-digest" aria-label="Link to this section">#</a></h3>
     <p>1–2 µg RNA + 4 µL 10× Turbo DNase buffer + 1 µL Turbo DNase → 40 µL total; 37°C, 30 min. Add 4 µL inactivation resin; incubate; centrifuge; transfer RNA.</p>
-    <h3>Mouse Hemisphere</h3>
+    <h3 id="mouse-hemisphere">Mouse Hemisphere <a class="anchor" href="#mouse-hemisphere" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Add 500 µL TRIzol; pipette up/down; pass 5× through 22.5G needle</li>
       <li>RT 5–15 min; spin 10,000 × g, 5 min; transfer supernatant</li>
@@ -189,7 +201,7 @@
 
   <!-- ══ CD34+ Isolation ══ -->
   <div class="card">
-    <h2>CD34+ Isolation — MACS (Miltenyi)</h2>
+    <h2 id="cd34-isolation-macs-miltenyi">CD34+ Isolation — MACS (Miltenyi) <a class="anchor" href="#cd34-isolation-macs-miltenyi" aria-label="Link to this section">#</a></h2>
     <ol>
       <li>Ficoll enrichment: layer blood over Ficoll in SepMate tube; spin 400 × g, 35 min</li>
       <li>Collect mononuclear layer; wash 2× PBS; count cells</li>
@@ -204,17 +216,18 @@
 
   <!-- ══ PDX Work ══ -->
   <div class="card">
-    <h2>PDX — Bone Marrow Harvest &amp; Engraftment</h2>
-    <h3>Bone Marrow Harvest (mortar/pestle method)</h3>
+    <h2 id="pdx-bone-marrow-harvest-and-engraftment">PDX — Bone Marrow Harvest &amp; Engraftment <a class="anchor" href="#pdx-bone-marrow-harvest-and-engraftment" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#mouse-drug-dosing-calculator">Mouse Drug Dosing</a></p>
+    <h3 id="bone-marrow-harvest-mortar-pestle-method">Bone Marrow Harvest (mortar/pestle method) <a class="anchor" href="#bone-marrow-harvest-mortar-pestle-method" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Sacrifice mouse; collect femurs, tibias, pelvis</li>
       <li>Crush bones in mortar; strain through 40 µm filter into PBS</li>
       <li>ACK lysis (1 mL per 10⁷ cells, 2 min RT); quench with PBS; spin 400 × g, 5 min</li>
       <li>Count; proceed to MACS or culture</li>
     </ol>
-    <h3>Spleen Processing</h3>
+    <h3 id="spleen-processing">Spleen Processing <a class="anchor" href="#spleen-processing" aria-label="Link to this section">#</a></h3>
     <p>Mash through 40 µm filter; ACK lysis; spin 400 × g, 5 min; resuspend in media.</p>
-    <h3>Tail Vein Injection</h3>
+    <h3 id="tail-vein-injection">Tail Vein Injection <a class="anchor" href="#tail-vein-injection" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>1 million cells in 100 µL per NSG mouse</li>
       <li>Strain through 40 µm before injection; count and confirm viability</li>
@@ -224,21 +237,22 @@
 
   <!-- ══ Flow Cytometry ══ -->
   <div class="card">
-    <h2>Flow Cytometry — Surface Staining &amp; Sorting</h2>
-    <h3>Sorting Buffer Recipes</h3>
+    <h2 id="flow-cytometry-surface-staining-and-sorting">Flow Cytometry — Surface Staining &amp; Sorting <a class="anchor" href="#flow-cytometry-surface-staining-and-sorting" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/reagents/antibodies.html">Antibodies &amp; Probes</a> &middot; <a href="/calculators.html#antibody-dilution">Antibody Dilution</a> &middot; <a href="https://www.fpbase.org/spectra/" target="_blank" rel="noopener" class="ext">FPbase spectra viewer</a></p>
+    <h3 id="sorting-buffer-recipes">Sorting Buffer Recipes <a class="anchor" href="#sorting-buffer-recipes" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Buffer</th><th>Components</th></tr>
       <tr><td>Basic FACS buffer</td><td>PBS + 2 mM EDTA + 25 mM HEPES + 2% FCS</td></tr>
       <tr><td>MEF sorting buffer</td><td>Above + sodium azide + DAPI (1 µg/mL for live/dead)</td></tr>
     </table>
-    <h3>Cell Surface Staining</h3>
+    <h3 id="cell-surface-staining">Cell Surface Staining <a class="anchor" href="#cell-surface-staining" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Spin cells; resuspend in 50–100 µL FACS buffer per sample</li>
       <li>Add antibody (typically 1:200–1:1000 dilution); mix; 30 min on ice in dark</li>
       <li>Wash 2× with 2 mL FACS buffer; spin 400 × g, 3 min</li>
       <li>Resuspend in 200–500 µL buffer + live/dead stain; acquire</li>
     </ol>
-    <h3>Live/Dead Stains</h3>
+    <h3 id="live-dead-stains">Live/Dead Stains <a class="anchor" href="#live-dead-stains" aria-label="Link to this section">#</a></h3>
     <ul>
       <li><strong>PI</strong> (propidium iodide): 1 µg/mL, add immediately before acquisition</li>
       <li><strong>DAPI</strong>: 1 µg/mL in non-fixed cells</li>
@@ -248,21 +262,22 @@
 
   <!-- ══ Viability Assays ══ -->
   <div class="card">
-    <h2>Viability Assays</h2>
-    <h3>CellTiter-Glo (384-well)</h3>
+    <h2 id="viability-assays">Viability Assays <a class="anchor" href="#viability-assays" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a> &middot; <a href="/calculators.html#cell-seeding-density-calculator">Cell Seeding Density</a></p>
+    <h3 id="celltiter-glo-384-well">CellTiter-Glo (384-well) <a class="anchor" href="#celltiter-glo-384-well" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Equilibrate reagent and plates to RT 30 min</li>
       <li>Add 25 µL CellTiter-Glo to 50 µL cells in 384-well white plate</li>
       <li>Shake 2 min; RT 15 min</li>
       <li>Read luminescence</li>
     </ol>
-    <h3>Caspase 3/7 Assay (Flow Cytometry)</h3>
+    <h3 id="caspase-3-7-assay-flow-cytometry">Caspase 3/7 Assay (Flow Cytometry) <a class="anchor" href="#caspase-3-7-assay-flow-cytometry" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>96-well U-bottom plate; 500 × g spins throughout</li>
       <li>Components A/B per kit instructions; 30 min RT in dark</li>
       <li>Wash; resuspend in FACS buffer + PI; acquire</li>
     </ul>
-    <h3>Tecan D300 Drug Printer</h3>
+    <h3 id="tecan-d300-drug-printer">Tecan D300 Drug Printer <a class="anchor" href="#tecan-d300-drug-printer" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>10 mM DMSO compound stocks in T8 cassette</li>
       <li>Target DMSO: 0.1% final</li>
@@ -272,13 +287,14 @@
 
   <!-- ══ IF Staining ══ -->
   <div class="card">
-    <h2>Immunofluorescence Staining</h2>
-    <h3>Fixation Methods</h3>
+    <h2 id="immunofluorescence-staining">Immunofluorescence Staining <a class="anchor" href="#immunofluorescence-staining" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/reagents/antibodies.html">Antibodies &amp; Probes</a> &middot; <a href="/calculators.html#antibody-dilution">Antibody Dilution</a></p>
+    <h3 id="fixation-methods">Fixation Methods <a class="anchor" href="#fixation-methods" aria-label="Link to this section">#</a></h3>
     <ul>
       <li><strong>PFA (4%):</strong> 15 min RT; quench overnight in 4°C glycine (0.1 M in PBS)</li>
       <li><strong>MeOH (ice cold):</strong> 10 min on ice; better for lysosome morphology</li>
     </ul>
-    <h3>Standard IF Protocol</h3>
+    <h3 id="standard-if-protocol">Standard IF Protocol <a class="anchor" href="#standard-if-protocol" aria-label="Link to this section">#</a></h3>
     <ol>
       <li>Wash 3× PBS; permeabilize 5 min (0.1% Triton X-100 in PBS, PFA-fixed only)</li>
       <li>Block 30 min: 5% BSA or 5% donkey serum in PBS</li>
@@ -286,7 +302,7 @@
       <li>Wash 3× PBS; secondary antibody in block; 1h RT in dark</li>
       <li>Wash 3× PBS; DAPI 1:10,000 in PBS, 5 min; wash; mount</li>
     </ol>
-    <h3>Coverslip Preparation</h3>
+    <h3 id="coverslip-preparation">Coverslip Preparation <a class="anchor" href="#coverslip-preparation" aria-label="Link to this section">#</a></h3>
     <ul>
       <li><strong>Fibronectin:</strong> 10 µg/mL; 0.8 mL per well (12-well); 37°C, 30 min; aspirate; air dry</li>
       <li><strong>Poly-D-Lysine:</strong> 50 µg/mL; 1 mL per well; 37°C, 1h; wash 2× PBS; air dry</li>
@@ -296,25 +312,26 @@
 
   <!-- ══ Dye Labeling ══ -->
   <div class="card">
-    <h2>Organelle &amp; Fusion-Tag Dye Labeling</h2>
-    <h3>Lysotracker</h3>
+    <h2 id="organelle-and-fusion-tag-dye-labeling">Organelle &amp; Fusion-Tag Dye Labeling <a class="anchor" href="#organelle-and-fusion-tag-dye-labeling" aria-label="Link to this section">#</a></h2>
+    <p class="resources"><strong>Resources:</strong> <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a> &middot; <a href="/reagents/antibodies.html">Antibodies &amp; Probes</a></p>
+    <h3 id="lysotracker">Lysotracker <a class="anchor" href="#lysotracker" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>Stock: 1 mM in DMSO (Cuervo lab stock)</li>
       <li>Working: 1:10,000 → 100 nM or 1:20,000 → 50 nM in serum-free media</li>
       <li>Incubate 20–30 min at 37°C; wash; image live</li>
     </ul>
-    <h3>MitoTracker</h3>
+    <h3 id="mitotracker">MitoTracker <a class="anchor" href="#mitotracker" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>Stock: 1 mM in DMSO</li>
       <li>Working: 25 nM (dense cultures) or 5 nM (sparse) in serum-free media</li>
       <li>30 min at 37°C; wash; proceed to fixation or live imaging</li>
     </ul>
-    <h3>JF549 Halo Dye Labeling</h3>
+    <h3 id="jf549-halo-dye-labeling">JF549 Halo Dye Labeling <a class="anchor" href="#jf549-halo-dye-labeling" aria-label="Link to this section">#</a></h3>
     <ul>
       <li>Stock: 5 µM; Working: 1:6,000 → ~0.83 nM</li>
       <li>15 min at 37°C; wash 3× media; image</li>
     </ul>
-    <h3>Shield Ligand (Proteotuner Degron)</h3>
+    <h3 id="shield-ligand-proteotuner-degron">Shield Ligand (Proteotuner Degron) <a class="anchor" href="#shield-ligand-proteotuner-degron" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Target Concentration</th><th>Dilution from 0.5 mM Stock</th></tr>
       <tr><td>250 nM</td><td>1:2,000</td></tr>
@@ -324,9 +341,9 @@
 
   <!-- ══ ABPP ══ -->
   <div class="card">
-    <h2>ABPP — Activity Based Protein Profiling</h2>
+    <h2 id="abpp-activity-based-protein-profiling">ABPP — Activity Based Protein Profiling <a class="anchor" href="#abpp-activity-based-protein-profiling" aria-label="Link to this section">#</a></h2>
     <p>See <a href="/protocols.html">Full Protocol Book</a> for complete V1 (short, IP then gel) and V2 (5-day, overexpression) workflows. Key steps below.</p>
-    <h3>General ABPP Workflow</h3>
+    <h3 id="general-abpp-workflow">General ABPP Workflow <a class="anchor" href="#general-abpp-workflow" aria-label="Link to this section">#</a></h3>
     <ol>
       <li><strong>Lysis:</strong> Sonication in PBS + protease inhibitors (3 min, 1400 × g spin)</li>
       <li><strong>Normalize:</strong> DC assay → dilute to 1 mg/mL; use 200 µg (200 µL) per sample</li>
@@ -340,7 +357,7 @@
   </div>
 
 </div>
-<footer>Jeet Biswas – Research Site &bull; Hosted on Raspberry Pi &bull; Internal use only &bull; <a href="/contact.html">Contact</a></footer>
+<footer>Jeet Biswas &bull; MSKCC &bull; <a href="https://scholar.google.com/citations?user=l0q1H94AAAAJ" target="_blank" rel="noopener">Google Scholar</a> &bull; <a href="/contact.html">Contact</a></footer>
 <script src="/js/site.js"></script>
 <script src="/js/media-finder.js"></script>
 </body>

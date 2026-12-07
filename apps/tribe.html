@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TRIBE Bedgraph Processor — Biswas Lab</title>
+<meta name="description" content="Intersect HyperTRIBE replicates and identify RNA editing targets.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
@@ -1814,11 +1816,10 @@ function checkFastaReady() {
     el.textContent = `✓ Local FASTA ready — will analyze all ${n.toLocaleString()} sites instantly.`;
     if (btn) btn.textContent = `Analyze All ${n.toLocaleString()} Sites (Local FASTA)`;
   } else {
-    // Server FASTA is always available for known genomes
     el.style.display = '';
-    el.className = 'banner banner-ok';
-    el.textContent = `✓ Server FASTA ready (${getServerGenome()}) — will analyze all ${n.toLocaleString()} sites via local server. No upload needed.`;
-    if (btn) btn.textContent = `Analyze All ${n.toLocaleString()} Sites (Server FASTA)`;
+    el.className = 'banner banner-warn';
+    el.textContent = 'Upload a genome FASTA and its .fai index to run the triplet analysis on this site.';
+    if (btn) btn.textContent = 'Load a FASTA first';
   }
 }
 
@@ -1960,10 +1961,9 @@ async function runTripletAnalysis() {
     return;
   }
 
-  // Server-side FASTA (always available for hg38/hg19/mm10)
-  btn.textContent = 'Running…';
-  await runTripletFromServer(btn, prog);
-  btn.textContent = `Analyze All ${(S.bgRemoved||[]).length.toLocaleString()} Sites (Server FASTA)`;
+  // No FASTA loaded: the public site has no server-side genome.
+  prog.innerHTML = '<div class="banner banner-warn">Upload a genome FASTA and its .fai index first.</div>';
+  btn.disabled = false;
   return;
 
   const allSites = S.bgRemoved;

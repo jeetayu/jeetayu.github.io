@@ -1,0 +1,14 @@
+/* Section anchors, on-page contents and resource lines for protocol pages */
+h2[id], h3[id], .calc-box[id] { scroll-margin-top: 70px; }
+.anchor { opacity: 0; margin-left: .4rem; font-weight: 400; text-decoration: none; color: var(--muted); }
+h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: 1; }
+:target { animation: pn-flash 1.6s ease-out; }
+@keyframes pn-flash { from { background: #fff4c2; } to { background: transparent; } }
+.toc { padding: .8rem 1rem; }
+.toc-title { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .4rem; }
+.toc-list { list-style: none; columns: 2 260px; column-gap: 2rem; font-size: .9rem; }
+.toc-list li { margin: .15rem 0; break-inside: avoid; }
+.resources { font-size: .85rem; color: var(--muted); margin: .1rem 0 .7rem; }
+.resources a { white-space: nowrap; }
+a.ext::after { content: " \2197"; font-size: .8em; }
+@media print { .anchor, .toc { display: none; } }

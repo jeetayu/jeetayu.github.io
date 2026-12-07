@@ -78,8 +78,11 @@
     });
     renderLabTable();
     if (location.hash.length > 1) {
-      var h = norm(decodeURIComponent(location.hash.slice(1)));
-      var m = search(h, true)[0]; if (m) show(m.c.i);
+      var rawHash = decodeURIComponent(location.hash.slice(1));
+      // a hash that matches a section id on the page is a section link, not a cell-line name
+      if (!document.getElementById(rawHash)) {
+        var m = search(norm(rawHash), true)[0]; if (m) show(m.c.i);
+      }
     }
   }
 

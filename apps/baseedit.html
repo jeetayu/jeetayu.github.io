@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Base Editor Design — Biswas Lab</title>
+<meta name="description" content="Base editor guide design tool.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -315,7 +317,7 @@ let S = {
     sel.value = 'custom';
     onBeTypeChange();
   } catch(e) {
-    setStatus('Could not load BE types from server. Is the API running?', 'err');
+    setStatus('Not available on this public site: guide design needs a server.', 'err');
   }
 })();
 
