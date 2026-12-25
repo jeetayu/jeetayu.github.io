@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DepMap Splicing &amp; RBP Dependency Explorer &mdash; Jeet Biswas</title>
+<meta name="description" content="CRISPR gene-effect (Chronos) across DepMap cancer cell lines, split by splicing-factor mutation status (SF3B1, SRSF2, U2AF1, ZRSR2, TP53, ...) with rank-sum statistics and differential-dependency tables.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
+.shell{display:flex;flex-direction:column;height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0;z-index:10}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-logo{font-size:16px;font-weight:700;letter-spacing:-.3px;color:#16222b;white-space:nowrap}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{font-size:12.5px;border-radius:20px;padding:3px 10px;border:1px solid;white-space:nowrap}
+.pill.loading{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.pill.ok{background:#E6F4F1;color:#0b5c6b;border-color:#A8D5CE}
+.pill.error{background:#FFF1F2;color:#9F1239;border-color:#FECDD3}
+.body{display:flex;flex:1;min-height:0}
+.sidebar{width:290px;flex-shrink:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.main{flex:1;min-width:0;overflow-y:auto;padding:16px 20px 40px}
+.lbl{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#56676f;margin-bottom:4px;display:block}
+.inp,.sel{width:100%;padding:7px 9px;border:1px solid #c6d0d6;border-radius:5px;font-size:14px;background:#fff;color:#16222b;outline:none}
+.inp{font-family:"IBM Plex Mono",monospace}
+.inp:focus,.sel:focus{border-color:#0b5c6b}
+.gwrap{position:relative}
+.sugs{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #c6d0d6;border-top:none;border-radius:0 0 6px 6px;box-shadow:0 6px 16px rgba(0,0,0,.1);z-index:50;max-height:230px;overflow-y:auto;display:none}
+.sugs div{padding:6px 10px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between}
+.sugs div:hover,.sugs div.act{background:#E6F4F1}
+.sugs small{color:#8c9ba4;font-family:"Source Sans 3",sans-serif}
+.seg{display:flex;gap:0}
+.seg button{flex:1;padding:6px 4px;font-size:13px;border:1px solid #c6d0d6;background:#fff;color:#44555f;cursor:pointer}
+.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}.seg button+button{border-left:none}
+.seg button.on{background:#0b5c6b;border-color:#0b5c6b;color:#fff}
+.note{font-size:12.5px;color:#56676f;line-height:1.45}
+.legend{display:flex;gap:14px;align-items:center;font-size:13px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.card{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-family:"Source Serif 4",Georgia,serif;font-size:17px;font-weight:600;margin-bottom:6px}
+.tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid #d9e0e4}
+.tabs button{padding:8px 14px;border:none;background:none;font-size:14px;font-weight:600;color:#56676f;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:#0b5c6b;border-bottom-color:#0b5c6b}
+.banner{background:#FFF8E6;border:1px solid #F1D48A;color:#6b4e00;border-radius:7px;padding:9px 12px;font-size:13px;line-height:1.45;margin-bottom:12px}
+.warn{background:#FFF1E8;border:1px solid #F3B58C;color:#8a3a00;border-radius:7px;padding:8px 12px;font-size:13.5px;margin-bottom:10px;font-weight:600}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid #e3e9ec;border-radius:6px;padding:7px 10px;background:#fafcfc}
+.stat b{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#56676f;font-weight:700}
+.stat span{font-size:16px;font-weight:600;font-family:"IBM Plex Mono",monospace}
+svg text{font-family:"Source Sans 3",sans-serif}
+.plotwrap{width:100%;max-width:760px}
+.plotwrap svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:5px 8px;border-bottom:1px solid #e6ebee;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:#56676f;position:sticky;top:0;background:#fff;cursor:pointer}
+tbody tr.clk{cursor:pointer}tbody tr.clk:hover{background:#E6F4F1}
+td.g{font-family:"IBM Plex Mono",monospace;font-weight:500}
+.tblwrap{max-height:520px;overflow:auto;border:1px solid #e3e9ec;border-radius:6px}
+.neg{color:#b3261e}.pos{color:#1c5fa8}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hide{display:none}
+.about p,.about li{font-size:13.5px;line-height:1.55;margin-bottom:7px}.about ul{margin-left:20px}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#f0f4f5;padding:1px 4px;border-radius:3px}
+.selinfo{font-size:13px;min-height:20px;color:#34444f;margin-top:4px}
+@media (max-width:767px){.main{padding:12px 10px 40px}.statgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="shell">
+<div class="topbar">
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+  <div class="topbar-logo">DepMap <em>Splicing &amp; RBP</em> Dependency Explorer</div>
+  <div class="topbar-sub">CRISPR gene effect by mutation status</div>
+  <div class="topbar-right"><span id="pill" class="pill loading">Loading&hellip;</span></div>
+</div>
+<div class="body">
+<div class="sidebar">
+  <div>
+    <label class="lbl" for="gene">Gene (dependency)</label>
+    <div class="gwrap"><input class="inp" id="gene" autocomplete="off" spellcheck="false" placeholder="e.g. SF3B1, PHF5A, BRD9"><div class="sugs" id="sugs"></div></div>
+    <div class="note" id="geneinfo" style="margin-top:4px"></div>
+  </div>
+  <div>
+    <label class="lbl" for="factor">Mutation contrast (mutant vs WT)</label>
+    <select class="sel" id="factor"></select>
+    <div class="note" id="ruletxt" style="margin-top:4px"></div>
+  </div>
+  <div>
+    <label class="lbl" for="scope">Lineage</label>
+    <select class="sel" id="scope"></select>
+    <div class="note" style="margin-top:4px">Pick one lineage for a lineage-restricted comparison (removes lineage as a confounder; usually shrinks <i>n</i>).</div>
+  </div>
+  <div>
+    <span class="lbl">Plot style</span>
+    <div class="seg" id="modeseg"><button data-m="box" class="on">Box+jitter</button><button data-m="violin">Violin</button><button data-m="strip">Strip</button></div>
+  </div>
+  <div class="legend"><span><span class="dot" style="background:#D55E00"></span>Mutant</span><span><span class="dot" style="background:#0072B2"></span>Wild-type</span></div>
+  <div class="note">Lines with other/uncertain variants in the gene, or without mutation data, are excluded from both groups.</div>
+</div>
+<div class="main">
+  <div class="banner"><b>Correlation, not causation.</b> A differential dependency in mutant lines is an association in a limited set of cell lines. Mutation status is strongly confounded with lineage (e.g. SF3B1/SRSF2/U2AF1 hotspots cluster in haematopoietic and a few solid lineages), and co-occurring alterations are not adjusted for. Use the lineage selector for a lineage-restricted comparison and treat small-<i>n</i> results as hypothesis-generating.</div>
+  <div class="tabs" id="tabs"><button data-t="plot" class="on">Gene view</button><button data-t="table">Top differential dependencies</button><button data-t="about">About &amp; rules</button></div>
+
+  <div id="t-plot">
+    <div class="card">
+      <h2 id="ptitle">&mdash;</h2>
+      <div id="warns"></div>
+      <div class="plotwrap" id="plot"></div>
+      <div class="selinfo" id="selinfo">Tap a point for the cell line.</div>
+      <div class="statgrid" id="stats"></div>
+      <div class="note" id="statnote"></div>
+    </div>
+    <div class="card" id="lincard">
+      <h2>Lineage breakdown</h2>
+      <div class="note" style="margin-bottom:8px">Where the mutant lines sit, and whether the difference holds within each lineage (p shown only if &ge;3 mutants and &ge;5 WT in the lineage).</div>
+      <div class="tblwrap"><table id="lintbl"></table></div>
+    </div>
+  </div>
+
+  <div id="t-table" class="hide">
+    <div class="card">
+      <h2 id="ttitle">Top differential dependencies</h2>
+      <div class="note" id="tmeta" style="margin-bottom:8px"></div>
+      <div class="row"><input class="inp" id="tsearch" placeholder="Search gene in table&hellip;" style="max-width:260px">
+        <span class="note">Click a row to plot that gene. Negative &Delta; = more dependent in mutants.</span></div>
+      <div class="tblwrap"><table id="tbl"></table></div>
+    </div>
+  </div>
+
+  <div id="t-about" class="hide">
+    <div class="card about" id="about"></div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const BASE='/data/depmap/';
+const COL_MUT='#D55E00', COL_WT='#0072B2';
+const FNAME={SF3B1:'SF3B1 hotspot',SRSF2:'SRSF2 hotspot',U2AF1:'U2AF1 hotspot',ZRSR2:'ZRSR2 LoF',TP53:'TP53 LoF/hotspot',KRAS:'KRAS hotspot',NRAS:'NRAS hotspot',ASXL1:'ASXL1 LoF/hotspot',SF_any:'Any of SF3B1 / SRSF2 / U2AF1 hotspot'};
+let META,IDX,CONT=null,geneIdx={},shards={};
+const S={gene:'SF3B1',f:'SF3B1',scope:'all',mode:'box',tab:'plot',tsort:null};
+let ST={}; // factor -> Uint8Array status
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function pill(t,c){const p=$('pill');p.textContent=t;p.className='pill '+c;}
+
+async function getBytes(url){
+  const r=await fetch(url); if(!r.ok) throw new Error(url+' → HTTP '+r.status);
+  const buf=await r.arrayBuffer(), u=new Uint8Array(buf);
+  if(u[0]===0x1f&&u[1]===0x8b){
+    if(typeof DecompressionStream==='undefined') throw new Error('This browser cannot decompress gzip (needs a current Chrome, Edge, Firefox or Safari 16.4+).');
+    const out=new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  return u;
+}
+async function getJSON(url,gz){
+  if(!gz){const r=await fetch(url); if(!r.ok) throw new Error(url+' → HTTP '+r.status); return r.json();}
+  return JSON.parse(new TextDecoder().decode(await getBytes(url)));
+}
+
+/* ---------- statistics ---------- */
+function erfc(x){ // Numerical Recipes erfcc, fractional error < 1.2e-7
+  const z=Math.abs(x),t=1/(1+.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));
+  return x>=0?r:2-r;
+}
+function mwu(x,y){ // two-sided, normal approx, tie + continuity correction (matches export script)
+  const n1=x.length,n2=y.length; if(n1<1||n2<1) return null;
+  const a=[];for(const v of x)a.push([v,0]);for(const v of y)a.push([v,1]);
+  a.sort((p,q)=>p[0]-q[0]);
+  let R1=0,tie=0,i=0;const N=a.length;
+  while(i<N){let j=i;while(j+1<N&&a[j+1][0]===a[i][0])j++;
+    const r=(i+j)/2+1,t=j-i+1;tie+=t*t*t-t;
+    for(let k=i;k<=j;k++) if(a[k][1]===0) R1+=r; i=j+1;}
+  const U1=R1-n1*(n1+1)/2, vr=n1*n2/12*((N+1)-tie/(N*(N-1)));
+  const rbc=2*U1/(n1*n2)-1; if(!(vr>0)) return {p:1,rbc:0,U:U1};
+  const z=Math.max(0,(Math.abs(U1-n1*n2/2)-.5)/Math.sqrt(vr));
+  return {p:erfc(z/Math.SQRT2),rbc:rbc,U:U1};
+}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function quant(sorted,q){const p=(sorted.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return sorted[lo]+(sorted[hi]-sorted[lo])*(p-lo);}
+const fmtP=p=>p<1e-4?p.toExponential(1):p.toFixed(p<0.01?4:3);
+const f2=v=>(v>=0?'':'−')+Math.abs(v).toFixed(2);
+
+/* ---------- data ---------- */
+async function loadGene(sym){
+  const i=geneIdx[sym]; if(i===undefined) return null;
+  const s=Math.floor(i/IDX.shard_size);
+  if(!shards[s]) shards[s]=getBytes(BASE+'shard_'+String(s).padStart(3,'0')+'.bin.gz').then(u=>new Int8Array(u.buffer,u.byteOffset,u.byteLength));
+  const m=await shards[s], n=IDX.n_lines, off=(i%IDX.shard_size)*n;
+  const out=new Float32Array(n);
+  for(let k=0;k<n;k++){const v=m[off+k];out[k]=v===IDX.na?NaN:v*IDX.step;}
+  return out;
+}
+function groups(vals,scope){
+  const st=ST[S.f],li=scope==='all'?-1:META.lineages.indexOf(scope);
+  const mut=[],wt=[];
+  for(let k=0;k<vals.length;k++){
+    if(isNaN(vals[k])) continue; if(li>=0&&META.line_lineage[k]!==li) continue;
+    if(st[k]===1) mut.push(k); else if(st[k]===0) wt.push(k);
+  }
+  return {mut,wt};
+}
+
+/* ---------- plotting ---------- */
+function niceTicks(lo,hi){const span=hi-lo,raw=span/6,pw=Math.pow(10,Math.floor(Math.log10(raw)));
+  const st=[1,2,2.5,5,10].map(m=>m*pw).find(s=>s>=raw)||pw*10;const t=[];
+  for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)t.push(+v.toFixed(6));return t;}
+function jit(i){const h=Math.sin(i*12.9898+78.233)*43758.5453;return (h-Math.floor(h))-.5;}
+function kde(v,lo,hi){ // gaussian KDE, Silverman bandwidth
+  const n=v.length,m=mean(v),sd=Math.sqrt(v.reduce((s,x)=>s+(x-m)*(x-m),0)/Math.max(1,n-1))||0.1;
+  const s=v.slice().sort((a,b)=>a-b),iqr=(quant(s,.75)-quant(s,.25))/1.34,sg=Math.min(sd,iqr||sd)||sd;
+  const h=Math.max(.9*sg*Math.pow(n,-.2),0.02),pts=[];
+  for(let k=0;k<=60;k++){const y=lo+(hi-lo)*k/60;let d=0;for(const x of v){const u=(y-x)/h;d+=Math.exp(-.5*u*u);}pts.push([y,d]);}
+  return pts;}
+function draw(vals,G){
+  const W=640,H=420,L=58,R=16,T=14,B=64,pw=W-L-R,ph=H-T-B;
+  const all=G.mut.concat(G.wt).map(k=>vals[k]);
+  let lo=Math.min(...all,0),hi=Math.max(...all,0.3);const pad=(hi-lo)*.05;lo-=pad;hi+=pad;
+  const Y=v=>T+ph*(1-(v-lo)/(hi-lo));
+  const cx=[L+pw*.28,L+pw*.72],cols=[COL_WT,COL_MUT],gr=[G.wt,G.mut],lab=['WT','Mutant'];
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gene effect by mutation status">';
+  for(const t of niceTicks(lo,hi)){const y=Y(t);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+(t===0?'#8c9ba4':'#e6ebee')+'"/><text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#56676f">'+t+'</text>';}
+  if(lo<-1&&hi>-1) s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(-1)+'" y2="'+Y(-1)+'" stroke="#b3261e" stroke-dasharray="4 4" opacity=".55"/><text x="'+(W-R-2)+'" y="'+(Y(-1)-4)+'" text-anchor="end" font-size="10.5" fill="#b3261e">−1 ≈ median of common-essential genes</text>';
+  s+='<text transform="translate('+14+','+(T+ph/2)+') rotate(-90)" text-anchor="middle" font-size="12.5" fill="#34444f">CRISPR gene effect (Chronos)</text>';
+  for(let g=0;g<2;g++){
+    const idx=gr[g],v=idx.map(k=>vals[k]),x0=cx[g],c=cols[g];
+    s+='<text x="'+x0+'" y="'+(H-T-32)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+c+'">'+lab[g]+'</text><text x="'+x0+'" y="'+(H-T-14)+'" text-anchor="middle" font-size="12.5" fill="#56676f">n = '+idx.length+'</text>';
+    if(!v.length) continue;
+    const sorted=v.slice().sort((a,b)=>a-b);
+    const q1=quant(sorted,.25),md=quant(sorted,.5),q3=quant(sorted,.75),iqr=q3-q1;
+    const wlo=sorted.find(x=>x>=q1-1.5*iqr),whi=sorted.slice().reverse().find(x=>x<=q3+1.5*iqr);
+    const bw=pw*.17;
+    if(S.mode==='violin'&&v.length>=3){
+      const pts=kde(v,sorted[0],sorted[sorted.length-1]),mx=Math.max(...pts.map(p=>p[1])),hw=pw*.2;
+      let d='M'+(x0+hw*pts[0][1]/mx)+','+Y(pts[0][0]);
+      for(const p of pts)d+=' L'+(x0+hw*p[1]/mx)+','+Y(p[0]);
+      for(let k=pts.length-1;k>=0;k--)d+=' L'+(x0-hw*pts[k][1]/mx)+','+Y(pts[k][0]);
+      s+='<path d="'+d+'Z" fill="'+c+'" fill-opacity=".16" stroke="'+c+'" stroke-opacity=".6"/>';
+    }
+    if(S.mode!=='strip'&&v.length>=2){
+      if(S.mode==='box') s+='<line x1="'+x0+'" x2="'+x0+'" y1="'+Y(wlo)+'" y2="'+Y(q1)+'" stroke="#34444f"/><line x1="'+x0+'" x2="'+x0+'" y1="'+Y(q3)+'" y2="'+Y(whi)+'" stroke="#34444f"/><rect x="'+(x0-bw)+'" y="'+Y(q3)+'" width="'+(2*bw)+'" height="'+Math.max(1,Y(q1)-Y(q3))+'" fill="'+c+'" fill-opacity=".14" stroke="#34444f"/>';
+      s+='<line x1="'+(x0-bw)+'" x2="'+(x0+bw)+'" y1="'+Y(md)+'" y2="'+Y(md)+'" stroke="#16222b" stroke-width="2.5"/>';
+    } else if(v.length) s+='<line x1="'+(x0-bw)+'" x2="'+(x0+bw)+'" y1="'+Y(md)+'" y2="'+Y(md)+'" stroke="#16222b" stroke-width="2.5"/>';
+    const r=idx.length>400?2.6:(idx.length>80?3.3:4.5),sp=pw*.30;
+    for(const k of idx) s+='<circle data-i="'+k+'" cx="'+(x0+jit(k)*sp)+'" cy="'+Y(vals[k])+'" r="'+r+'" fill="'+c+'" fill-opacity="'+(g?0.9:0.5)+'" stroke="#fff" stroke-width=".5" style="cursor:pointer"><title>'+esc(META.names[k])+' ('+META.lines[k]+') '+vals[k].toFixed(2)+'</title></circle>';
+  }
+  return s+'</svg>';
+}
+
+/* ---------- main render ---------- */
+async function render(){
+  const sym=S.gene;
+  if(geneIdx[sym]===undefined){
+    $('ptitle').textContent=sym+' — not in shipped gene set';
+    $('plot').innerHTML='<div class="note" style="padding:20px">This site ships gene effect for '+IDX.genes.length.toLocaleString()+' of '+IDX.n_genes_total_tested.toLocaleString()+' genes (splicing machinery, RNA-binding proteins, key oncogenes/TSGs, the most variable genes and all top differential hits). Try another gene.</div>';
+    $('stats').innerHTML='';$('warns').innerHTML='';$('statnote').textContent='';$('lintbl').innerHTML='';return;
+  }
+  let vals; try{vals=await loadGene(sym);}catch(e){pill('Error','error');$('plot').textContent=e.message;return;}
+  if(sym!==S.gene) return;
+  const G=groups(vals,S.scope),nm=G.mut.length,nw=G.wt.length;
+  const scopeTxt=S.scope==='all'?'all lineages':S.scope.replace(/_/g,' ');
+  $('ptitle').textContent=sym+' dependency: '+FNAME[S.f]+' vs WT ('+scopeTxt+')';
+  let w='';
+  if(nm===0) w+='<div class="warn">No mutant lines with data in this selection.</div>';
+  else if(nm<3) w+='<div class="warn">Only '+nm+' mutant line'+(nm>1?'s':'')+' — no statistical test is reported (n&lt;3). Inspect individual points only.</div>';
+  else if(nm<5) w+='<div class="warn">Small sample: only '+nm+' mutant lines (n&lt;5). The p-value is unreliable and the difference may be driven by one or two lines.</div>';
+  if(nw>0&&nw<5) w+='<div class="warn">Only '+nw+' wild-type lines in this selection (n&lt;5).</div>';
+  if(S.scope==='all'&&nm>0){
+    const li={};for(const k of G.mut){li[META.line_lineage[k]]=1;} const nl=Object.keys(li).length;
+    if(nl<=2) w+='<div class="warn" style="font-weight:500">Lineage confounding: all mutant lines come from '+nl+' lineage'+(nl>1?'s':'')+' ('+Object.keys(li).map(x=>META.lineages[x].replace(/_/g,' ')).join(', ')+'). Compare with the lineage-restricted view.</div>';
+  }
+  $('warns').innerHTML=w;
+  $('plot').innerHTML=draw(vals,G);
+  $('selinfo').textContent='Tap a point for the cell line.';
+  // stats
+  const mv=G.mut.map(k=>vals[k]),wv=G.wt.map(k=>vals[k]);
+  const med=a=>a.length?quant(a.slice().sort((x,y)=>x-y),.5):NaN;
+  let h='';const card=(t,v)=>'<div class="stat"><b>'+t+'</b><span>'+v+'</span></div>';
+  h+=card('n mutant / WT',nm+' / '+nw);
+  if(nm&&nw){h+=card('Median mut / WT',f2(med(mv))+' / '+f2(med(wv)));h+=card('Δ mean (mut−WT)',f2(mean(mv)-mean(wv)));h+=card('Δ median',f2(med(mv)-med(wv)));}
+  let note='';
+  if(nm>=3&&nw>=3){const t=mwu(mv,wv);h+=card('Rank-biserial r',(t.rbc>=0?'+':'−')+Math.abs(t.rbc).toFixed(2));h+=card('Mann–Whitney p',fmtP(t.p));
+    note='Two-sided Mann–Whitney U (normal approximation, tie and continuity corrections), single gene, not multiple-testing adjusted — use the q-values in the differential table for genome-wide context. r&gt;0 means mutants have higher (less negative, i.e. less dependent) gene effect; r&lt;0 means more dependent in mutants.';}
+  $('stats').innerHTML=h;$('statnote').innerHTML=note+' Gene-level: mean effect across all lines '+IDX.mean[geneIdx[sym]]+', dependent (effect&lt;−0.5) in '+Math.round(IDX.frac_dep[geneIdx[sym]]*100)+'% of lines.';
+  lineageTable(vals);
+  $('geneinfo').textContent='';
+}
+function lineageTable(vals){
+  const st=ST[S.f],byL={};
+  for(let k=0;k<vals.length;k++){ if(isNaN(vals[k]))continue; const c=st[k]; if(c!==0&&c!==1)continue; const l=META.line_lineage[k];(byL[l]=byL[l]||{m:[],w:[]})[c===1?'m':'w'].push(vals[k]);}
+  const rows=Object.keys(byL).filter(l=>byL[l].m.length>0).sort((a,b)=>byL[b].m.length-byL[a].m.length);
+  let h='<thead><tr><th>Lineage</th><th>n mut</th><th>n WT</th><th>Median mut</th><th>Median WT</th><th>Δ median</th><th>p</th></tr></thead><tbody>';
+  const med=a=>quant(a.slice().sort((x,y)=>x-y),.5);
+  for(const l of rows){const o=byL[l],mm=med(o.m),mw=o.w.length?med(o.w):NaN;let p='—';
+    if(o.m.length>=3&&o.w.length>=5)p=fmtP(mwu(o.m,o.w).p);
+    h+='<tr class="clk" data-sc="'+esc(META.lineages[l])+'"><td>'+esc(META.lineages[l].replace(/_/g,' '))+'</td><td>'+o.m.length+'</td><td>'+o.w.length+'</td><td>'+f2(mm)+'</td><td>'+(isNaN(mw)?'—':f2(mw))+'</td><td>'+(isNaN(mw)?'—':f2(mm-mw))+'</td><td>'+p+'</td></tr>';}
+  $('lintbl').innerHTML=h+'</tbody>';
+  $('lincard').classList.toggle('hide',!rows.length);
+}
+
+/* ---------- table ---------- */
+async function renderTable(){
+  if(!CONT){try{CONT=await getJSON(BASE+'contrasts.json.gz',true);}catch(e){$('tmeta').textContent=e.message;return;}}
+  const c=(CONT.data[S.f]||{})[S.scope],tb=$('tbl');
+  $('ttitle').textContent='Top differential dependencies — '+FNAME[S.f]+' vs WT ('+(S.scope==='all'?'all lineages':S.scope.replace(/_/g,' '))+')';
+  if(!c){tb.innerHTML='';$('tmeta').innerHTML='No precomputed table for this contrast (needs ≥'+CONT.min_mut+' mutant and ≥'+CONT.min_wt+' WT lines'+(S.scope==='all'?'':' in the lineage')+'). Plot individual genes in the Gene view, which computes the test live.';return;}
+  $('tmeta').innerHTML='n mutant = <b>'+c.n_mut+'</b>, n WT = <b>'+c.n_wt+'</b>; '+c.n_tested.toLocaleString()+' genes tested (Mann–Whitney, BH-adjusted over all tested genes); '+c.n_q05+' with q&lt;0.05. Showing the top '+c.rows.length+' by p. '+(c.n_mut<5?'<b style="color:#8a3a00">Small n (&lt;5 mutants): treat as exploratory.</b>':'');
+  const q=$('tsearch').value.trim().toUpperCase();
+  let rows=c.rows.filter(r=>!q||r[0].toUpperCase().indexOf(q)>=0);
+  if(S.tsort){const k=S.tsort.k,d=S.tsort.d;rows=rows.slice().sort((a,b)=>(k===0?a[0].localeCompare(b[0]):a[k]-b[k])*d);}
+  const hd=['Gene','Δ mean','r','p','q (BH)'];
+  let h='<thead><tr>'+hd.map((t,i)=>'<th data-k="'+i+'">'+t+'</th>').join('')+'</tr></thead><tbody>';
+  for(const r of rows) h+='<tr class="clk" data-g="'+esc(r[0])+'"><td class="g">'+esc(r[0])+'</td><td class="'+(r[1]<0?'neg':'pos')+'">'+f2(r[1])+'</td><td>'+(r[2]>=0?'+':'−')+Math.abs(r[2]).toFixed(2)+'</td><td>'+fmtP(r[3])+'</td><td>'+fmtP(r[4])+'</td></tr>';
+  tb.innerHTML=h+'</tbody>'+(rows.length?'':'<tbody><tr><td colspan="5">No match in the top table; the gene may still be plotted in the Gene view.</td></tr></tbody>');
+}
+
+/* ---------- controls ---------- */
+function fillScope(){
+  const st=ST[S.f],cnt={};
+  for(let k=0;k<st.length;k++){if(st[k]!==0&&st[k]!==1)continue;const l=META.line_lineage[k];(cnt[l]=cnt[l]||[0,0])[st[k]===1?0:1]++;}
+  const ls=Object.keys(cnt).filter(l=>cnt[l][0]>0).sort((a,b)=>cnt[b][0]-cnt[a][0]);
+  const tot=META.counts[S.f];
+  let h='<option value="all">All lineages (mut '+tot.mutant+' / WT '+tot.wt+')</option>';
+  for(const l of ls) h+='<option value="'+esc(META.lineages[l])+'">'+esc(META.lineages[l].replace(/_/g,' '))+' (mut '+cnt[l][0]+' / WT '+cnt[l][1]+')</option>';
+  $('scope').innerHTML=h;
+  if(S.scope!=='all'&&!ls.some(l=>META.lineages[l]===S.scope))S.scope='all';
+  $('scope').value=S.scope;
+}
+function setFactor(){
+  fillScope();
+  const c=META.counts[S.f];
+  $('ruletxt').innerHTML='<b>n mutant '+c.mutant+'</b>, WT '+c.wt+', excluded (other variant) '+c.other+', no mutation data '+c.unknown+'. '+esc(META.rules[S.f]);
+}
+function refresh(){ hashSet(); if(S.tab==='table')renderTable(); render(); }
+function hashSet(){history.replaceState(null,'','#gene='+encodeURIComponent(S.gene)+'&f='+S.f+'&scope='+encodeURIComponent(S.scope));}
+function hashGet(){const h=location.hash.slice(1);if(!h)return;for(const p of h.split('&')){const [k,v]=p.split('=');const d=decodeURIComponent(v||'');
+  if(k==='gene')S.gene=d.toUpperCase();else if(k==='f'&&META.factors.indexOf(d)>=0)S.f=d;else if(k==='scope')S.scope=d;}}
+function pickGene(g){S.gene=g;$('gene').value=g;$('sugs').style.display='none';refresh();}
+
+function suggest(){
+  const q=$('gene').value.trim().toUpperCase(),box=$('sugs');
+  if(!q){box.style.display='none';return;}
+  const starts=[],inc=[];
+  for(let i=0;i<IDX.genes.length&&starts.length<12;i++){const g=IDX.genes[i];if(g.startsWith(q))starts.push(i);else if(inc.length<6&&g.indexOf(q)>=0)inc.push(i);}
+  const L=starts.concat(inc).slice(0,12);
+  box.innerHTML=L.length?L.map(i=>'<div data-g="'+IDX.genes[i]+'">'+IDX.genes[i]+'<small>mean '+IDX.mean[i]+'</small></div>').join(''):'<div style="cursor:default;color:#8c9ba4">Not in shipped gene set</div>';
+  box.style.display='block';
+}
+
+function aboutHTML(){
+  const c=META.counts;
+  return '<h2>About this tool</h2>'+
+  '<p><b>Data.</b> '+esc(META.release)+' — CRISPR (Avana/Chronos) gene-effect scores, CCLE somatic mutation calls and cell-line annotation, '+META.n_lines+' cell lines. DepMap data are released under <b>CC BY 4.0</b> (Broad Institute DepMap, depmap.org). Cite the DepMap release and Dempster et al. (Chronos) / Tsherniak et al. 2017 as appropriate. Gene-effect values are shipped as 0.025-step integers (so plotted values differ from the originals by ≤0.0125); the differential tables were computed offline at full precision.</p>'+
+  '<p><b>Shipped genes.</b> '+IDX.genes.length.toLocaleString()+' of '+IDX.n_genes_total_tested.toLocaleString()+': splicing machinery and RNA-binding / RNA-processing gene families, key MPN/MDS-relevant genes, the 3,000 most variable genes, and every gene in the top of any shipped differential table.</p>'+
+  '<p><b>Mutation status (cell-line IDs only, no patient data).</b> Mutant, wild-type and excluded lines are defined from <code>CCLE_mutations.csv</code>:</p><ul>'+
+  META.factors.map(f=>'<li><b>'+esc(FNAME[f])+'</b> — mutant '+c[f].mutant+', WT '+c[f].wt+', excluded '+c[f].other+', no mutation data '+c[f].unknown+'. '+esc(META.rules[f])+'</li>').join('')+'</ul>'+
+  '<p>Protein-changing = missense, in-frame indel, nonsense, frameshift, splice-site, start-loss, nonstop. “Hotspot” = flagged TCGA or COSMIC hotspot, or a listed canonical codon. WT = mutation calls exist and no protein-changing variant in the gene (non-hotspot variants are <i>excluded</i> rather than counted as WT). Mutation calls are exome/panel-based and can miss subclonal or poorly covered variants.</p>'+
+  '<p><b>Statistics.</b> Two-sided Mann–Whitney U (normal approximation with tie and continuity corrections); effect sizes: Δ mean, Δ median and rank-biserial r. Table q-values are Benjamini–Hochberg over all tested genes within a contrast. Contrasts require ≥3 mutant and ≥5 WT lines. Lineage-restricted contrasts are shipped only where those minimums are met within the lineage.</p>'+
+  '<p><b>Caveats.</b> Correlation, not causation. Lineage and co-mutation confounding is not modelled; many splicing-factor hotspot lines are haematopoietic. Cell lines are not patients; lines with few mutants give unstable estimates. Chronos scores near 0 = no effect, −1 ≈ median common-essential gene; guide efficacy, copy number and screen quality can influence individual scores.</p>';
+}
+
+async function init(){
+  try{
+    [META,IDX]=await Promise.all([getJSON(BASE+'meta.json'),getJSON(BASE+'index.json')]);
+  }catch(e){pill('Data failed to load','error');$('plot').innerHTML='<div class="note" style="padding:20px">'+esc(e.message)+'</div>';return;}
+  IDX.genes.forEach((g,i)=>geneIdx[g]=i);
+  for(const f of META.factors){const s=META.status[f],a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)-48;ST[f]=a;}
+  hashGet();
+  $('factor').innerHTML=META.factors.map(f=>'<option value="'+f+'">'+esc(FNAME[f])+' (n='+META.counts[f].mutant+')</option>').join('');
+  $('factor').value=S.f;$('gene').value=S.gene;
+  $('about').innerHTML=aboutHTML();
+  setFactor();
+  pill(META.n_lines+' lines · '+IDX.genes.length.toLocaleString()+' genes','ok');
+  $('factor').onchange=e=>{S.f=e.target.value;setFactor();refresh();};
+  $('scope').onchange=e=>{S.scope=e.target.value;refresh();};
+  $('gene').oninput=suggest;
+  $('gene').onkeydown=e=>{if(e.key!=='Enter')return;const q=$('gene').value.trim().toUpperCase();
+    const first=document.querySelector('#sugs div[data-g]');
+    pickGene(geneIdx[q]!==undefined?q:(first?first.dataset.g:q));};
+  $('gene').onfocus=suggest;
+  $('sugs').onclick=e=>{const d=e.target.closest('div[data-g]');if(d)pickGene(d.dataset.g);};
+  document.addEventListener('click',e=>{if(!e.target.closest('.gwrap'))$('sugs').style.display='none';});
+  $('modeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;[...$('modeseg').children].forEach(x=>x.classList.toggle('on',x===b));render();};
+  $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));
+    for(const t of ['plot','table','about'])$('t-'+t).classList.toggle('hide',t!==S.tab);if(S.tab==='table')renderTable();};
+  $('plot').onclick=e=>{const c=e.target.closest('circle');if(!c)return;const k=+c.dataset.i,st=ST[S.f][k];
+    const lab=(META.mutant_labels[S.f]||{})[k];$('selinfo').innerHTML='<b>'+esc(META.names[k])+'</b> ('+META.lines[k]+') · '+esc(META.lineages[META.line_lineage[k]].replace(/_/g,' '))+' · '+(st===1?'mutant'+(lab?' '+esc(lab):''):'WT');};
+  $('tsearch').oninput=renderTable;
+  $('tbl').onclick=e=>{const th=e.target.closest('th');if(th){const k=+th.dataset.k;S.tsort=(S.tsort&&S.tsort.k===k)?{k:k,d:-S.tsort.d}:{k:k,d:1};renderTable();return;}
+    const tr=e.target.closest('tr[data-g]');if(tr){pickGene(tr.dataset.g);document.querySelector('#tabs button[data-t="plot"]').click();}};
+  $('lintbl').onclick=e=>{const tr=e.target.closest('tr[data-sc]');if(tr){S.scope=tr.dataset.sc;$('scope').value=S.scope;refresh();}};
+  refresh();
+}
+init();
+})();
+</script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>

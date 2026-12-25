@@ -1,0 +1,146 @@
+{
+ "neg_controls_truly_wt": {
+  "SF3B1": {
+   "n_wt": 1012,
+   "wt_with_protein_changing_variant": []
+  },
+  "SRSF2": {
+   "n_wt": 1074,
+   "wt_with_protein_changing_variant": []
+  },
+  "U2AF1": {
+   "n_wt": 1062,
+   "wt_with_protein_changing_variant": []
+  },
+  "ZRSR2": {
+   "n_wt": 1067,
+   "wt_with_protein_changing_variant": []
+  },
+  "TP53": {
+   "n_wt": 371,
+   "wt_with_protein_changing_variant": []
+  },
+  "KRAS": {
+   "n_wt": 897,
+   "wt_with_protein_changing_variant": []
+  },
+  "NRAS": {
+   "n_wt": 1016,
+   "wt_with_protein_changing_variant": []
+  },
+  "ASXL1": {
+   "n_wt": 1000,
+   "wt_with_protein_changing_variant": []
+  }
+ },
+ "known_lines": [
+  {
+   "line": "K562",
+   "ids": [
+    "ACH-000551"
+   ],
+   "factor": "SF3B1",
+   "expected_status": 0,
+   "observed_status": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "line": "K562",
+   "ids": [
+    "ACH-000551"
+   ],
+   "factor": "SRSF2",
+   "expected_status": 0,
+   "observed_status": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "line": "K562",
+   "ids": [
+    "ACH-000551"
+   ],
+   "factor": "U2AF1",
+   "expected_status": 0,
+   "observed_status": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "line": "K562",
+   "ids": [
+    "ACH-000551"
+   ],
+   "factor": "TP53",
+   "expected_status": 1,
+   "observed_status": [
+    1
+   ],
+   "ok": true
+  },
+  {
+   "line": "HCT116",
+   "ids": [
+    "ACH-000971"
+   ],
+   "factor": "TP53",
+   "expected_status": 0,
+   "observed_status": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "line": "HCT116",
+   "ids": [
+    "ACH-000971"
+   ],
+   "factor": "KRAS",
+   "expected_status": 1,
+   "observed_status": [
+    1
+   ],
+   "ok": true
+  },
+  {
+   "line": "A549",
+   "ids": [
+    "ACH-000681"
+   ],
+   "factor": "KRAS",
+   "expected_status": 1,
+   "observed_status": [
+    1
+   ],
+   "ok": true
+  },
+  {
+   "line": "MCF7",
+   "ids": [
+    "ACH-000019"
+   ],
+   "factor": "KRAS",
+   "expected_status": 0,
+   "observed_status": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "line": "MCF7",
+   "ids": [
+    "ACH-000019"
+   ],
+   "factor": "TP53",
+   "expected_status": 0,
+   "observed_status": [
+    0
+   ],
+   "ok": true
+  }
+ ]
+}

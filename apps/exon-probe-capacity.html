@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exon Probe-Capacity Viewer — Jeet Biswas</title>
+<meta name="description" content="How many non-overlapping smiFISH probes fit in each exon, intron and exon–exon junction of a gene? Client-side, Ensembl-backed, with optional paralog-specificity filtering.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
+.shell{display:flex;flex-direction:column;height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+.body-split{display:flex;flex:1;overflow:hidden}
+
+/* Sidebar (filters) */
+.sidebar{width:300px;flex-shrink:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;padding:16px}
+.sb-heading{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8c9ba4;margin:16px 0 10px}
+.sb-heading:first-child{margin-top:0}
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ctrl-lbl{font-size:12.5px;font-weight:600;color:#56676f;min-width:92px;flex-shrink:0}
+.ctrl-row select,.ctrl-row input[type=number],.ctrl-row input[type=text],.field{flex:1;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:5px 8px;font-size:13.5px;outline:none;min-width:0}
+.ctrl-row select:focus,.ctrl-row input:focus,.field:focus{border-color:#0b5c6b}
+.pair{display:flex;gap:6px;flex:1;align-items:center}
+.pair input{flex:1}
+.pair span{color:#8c9ba4}
+.ckbox{display:flex;align-items:flex-start;gap:6px;margin-bottom:6px;font-size:13.5px;color:#34444f;cursor:pointer}
+.ckbox input{margin-top:3px}
+.hint{font-size:12px;color:#6b7c85;line-height:1.45;margin:2px 0 8px}
+textarea.field{width:100%;font-family:"IBM Plex Mono",monospace;font-size:11.5px;resize:vertical}
+details>summary{cursor:pointer;font-weight:600;font-size:13px;color:#34444f;padding:4px 0}
+
+.btn{display:inline-block;padding:6px 14px;border:1px solid #0b5c6b;background:#0b5c6b;color:#fff;border-radius:5px;cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap}
+.btn:hover{opacity:.9}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:#0b5c6b}
+.btn.small{padding:3px 9px;font-size:12.5px}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+
+/* Main */
+.main{flex:1;overflow:auto;padding:18px 22px;min-width:0}
+.card{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:14px 18px;margin-bottom:14px}
+.card-title{font-size:17px;margin-bottom:10px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;align-items:end}
+.qgrid label{display:block;font-size:12px;font-weight:600;color:#56676f;margin-bottom:3px}
+.qgrid .field{width:100%}
+.status{margin-top:10px;padding:7px 10px;border-radius:5px;font-size:13px;display:none}
+.status.show{display:block}
+.status.info{background:#e6f1f3;color:#0b5c6b}
+.status.ok{background:#e1f3e8;color:#1a6b3c}
+.status.warn{background:#fdf5df;color:#7a5c1a}
+.status.error{background:#fde8e8;color:#a61a1a}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.epc-chip{background:#eef4f5;border:1px solid #d3e3e6;border-radius:8px;padding:6px 12px;min-width:120px}
+.epc-chip .v{font-size:21px;font-weight:700;color:#0b5c6b;line-height:1.15}
+.epc-chip .l{font-size:12px;color:#56676f}
+.epc-chip.bad .v{color:#b3261e}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px;font-size:13px;color:#34444f}
+.toolbar select{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:3px 6px;font-size:13px}
+.svgwrap{overflow-x:auto;border:1px solid #e3e9ec;border-radius:6px;background:#fcfdfd}
+.svgwrap svg{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#56676f;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+#detail{font-size:13px;margin-top:8px;min-height:20px;color:#16222b}
+
+.tblwrap{max-height:430px;overflow:auto;border:1px solid #e3e9ec;border-radius:6px}
+table.t{width:100%;border-collapse:collapse;font-size:12.8px}
+table.t th{position:sticky;top:0;background:#0b5c6b;color:#fff;text-align:right;padding:6px 8px;white-space:nowrap;font-weight:600}
+table.t th:first-child,table.t th.l{text-align:left}
+table.t td{padding:4px 8px;border-bottom:1px solid #eef1f3;text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+table.t td:first-child,table.t td.l{text-align:left;font-family:inherit}
+table.t tr.sel td{background:#fff6cf}
+table.t tr.off td{color:#aab4ba}
+table.t tr.short td{background:#fde8e8}
+table.t tr.zero td{background:#fdf5df}
+table.t tr:hover td{background:#e6f1f3}
+.small{font-size:12px;color:#6b7c85}
+a{color:#0b5c6b}
+@media (max-width:767px){
+  .main{padding:10px}
+  .card{padding:10px 12px}
+  .qgrid{grid-template-columns:1fr 1fr}
+  .epc-chip{min-width:100px;padding:5px 9px}
+  .epc-chip .v{font-size:18px}
+}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+  <div>
+    <div class="topbar-logo">Exon <em>Probe-Capacity</em> Viewer</div>
+    <div class="topbar-sub">how many smiFISH probes fit in each exon, intron and junction</div>
+  </div>
+</div>
+
+<div class="body-split">
+
+<!-- ═══ SIDEBAR: filters ═══ -->
+<div class="sidebar">
+
+  <div class="sb-heading">Presets</div>
+  <div class="btn-row">
+    <button class="btn ghost small" onclick="applyPreset('oligostan')" title="26–32 nt, GC 40–60, NN Tm, DUST, homopolymer ≤4">Oligostan-like 26–32 nt</button>
+    <button class="btn ghost small" onclick="applyPreset('lab')" title="Reproduces exon_probe_capacity.py: 20-nt windows, Marmur–Doty Tm, seeded paralog check">Lab script (20 nt)</button>
+  </div>
+
+  <div class="sb-heading">Probe target window</div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Length (nt)</span>
+    <div class="pair"><input type="number" id="p-minLen" value="26" min="18" max="45"><span>–</span><input type="number" id="p-maxLen" value="32" min="18" max="50"></div></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">GC (%)</span>
+    <div class="pair"><input type="number" id="p-gcMin" value="40" min="0" max="100"><span>–</span><input type="number" id="p-gcMax" value="60" min="0" max="100"></div></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Tm model</span>
+    <select id="p-tmModel">
+      <option value="nn">SantaLucia NN (designer)</option>
+      <option value="lab">Marmur–Doty approx (lab script)</option>
+    </select></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Tm (°C)</span>
+    <div class="pair"><input type="number" id="p-tmMin" value="60"><span>–</span><input type="number" id="p-tmMax" value="76"></div></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Min spacing (nt)</span><input type="number" id="p-spacing" value="2" min="0" max="50"></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Max homopolymer</span><input type="number" id="p-maxHomo" value="4" min="1" max="20"></div>
+
+  <div class="sb-heading">Repeat / complexity masking</div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Filter</span>
+    <select id="p-cx">
+      <option value="dust">DUST triplet (designer)</option>
+      <option value="lab">Base / dinucleotide (lab script)</option>
+      <option value="off">Off</option>
+    </select></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Max DUST</span><input type="number" id="p-dustMax" value="1.5" step="0.1" min="0"></div>
+  <label class="ckbox"><input type="checkbox" id="p-hairpin"><span>Hairpin ΔG filter <span class="small">(designer logic; slow on long introns)</span></span></label>
+  <div class="ctrl-row"><span class="ctrl-lbl">Max hairpin ΔG</span><input type="number" id="p-hairpinMax" value="-3" step="0.5" max="0"></div>
+
+  <div class="sb-heading">Paralog specificity</div>
+  <label class="ckbox"><input type="checkbox" id="p-par"><span>Remove windows similar to a paralog <span class="small">(e.g. X gametolog)</span></span></label>
+  <div class="ctrl-row"><span class="ctrl-lbl">Identity ≥ (%)</span><input type="number" id="p-parThr" value="85" min="50" max="100"></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">…or exact run ≥</span><input type="number" id="p-parRun" value="14" min="0" max="40"></div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Scan mode</span>
+    <select id="p-parMode">
+      <option value="exhaustive">Exhaustive (any offset)</option>
+      <option value="seeded">Seeded k=13 (lab script)</option>
+    </select></div>
+  <label class="ckbox"><input type="checkbox" id="p-parIntrons"><span>Also screen introns <span class="small">(only useful with a pasted genomic paralog; slow)</span></span></label>
+  <div id="parList" class="hint">No paralog loaded.</div>
+  <div class="btn-row"><button class="btn ghost small" id="btnParalogs" onclick="fetchParalogs()">Fetch paralogs from Ensembl</button></div>
+  <label class="hint" style="display:block">Or paste a paralog sequence (FASTA or raw; cDNA for exons, genomic for introns):</label>
+  <textarea class="field" id="p-paste" rows="4" placeholder=">KDM6A&#10;ATGAAATCCTGC..."></textarea>
+
+  <div class="sb-heading">Junctions</div>
+  <div class="ctrl-row"><span class="ctrl-lbl">Min overhang (nt)</span><input type="number" id="p-ov" value="8" min="4" max="20"></div>
+  <div class="hint">A junction probe must have ≥ this many nt on each side of the splice site.</div>
+
+  <div class="btn-row" style="margin-top:14px"><button class="btn" onclick="runCapacity()">Recompute capacity</button></div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <div class="card">
+    <div class="card-title">Gene &amp; region</div>
+    <div class="qgrid">
+      <div><label for="q-species">Species</label>
+        <select class="field" id="q-species"><option value="homo_sapiens">Human (GRCh38)</option><option value="mus_musculus">Mouse (GRCm39)</option></select></div>
+      <div><label for="q-gene">Gene symbol (or ENSG id)</label>
+        <input class="field" type="text" id="q-gene" placeholder="e.g. UTY, DDX3Y" onkeydown="if(event.key==='Enter')loadGene()"></div>
+      <div><label for="q-tx">Transcript</label>
+        <select class="field" id="q-tx" disabled onchange="loadTranscript()"><option>— load a gene —</option></select></div>
+      <div><label for="q-from">Region: exon from</label><input class="field" type="number" id="q-from" min="1" placeholder="first"></div>
+      <div><label for="q-to">to exon</label><input class="field" type="number" id="q-to" min="1" placeholder="last"></div>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn" id="btnLoad" onclick="loadGene()">Load from Ensembl</button>
+      <button class="btn ghost" onclick="loadExample()">Example: USP9Y (offline)</button>
+      <button class="btn ghost" onclick="document.getElementById('fileJson').click()">Open saved JSON…</button>
+      <input type="file" id="fileJson" accept=".json,application/json" style="display:none" onchange="loadJsonFile(this)">
+    </div>
+    <div class="hint">Exons are numbered 5′→3′ along the transcript; intron <i>n</i> lies between exon <i>n</i> and <i>n</i>+1. Leave the region blank for the whole transcript.</div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div id="results" style="display:none">
+
+    <div class="card">
+      <div class="card-title" id="resTitle">Capacity</div>
+      <div class="chips" id="chips"></div>
+      <div class="small" id="parity" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Gene structure &amp; probe capacity</div>
+      <div class="toolbar">
+        <label>Layout <select id="v-layout" onchange="redraw()"><option value="compressed">Compressed</option><option value="scale">To scale</option></select></label>
+        <label>Bar scale <select id="v-bars" onchange="redraw()"><option value="class">Exons and introns scaled separately</option><option value="shared">One shared scale</option></select></label>
+      </div>
+      <div class="svgwrap" id="svgwrap"></div>
+      <div class="legend">
+        <span><i style="background:#0b5c6b"></i>exon</span>
+        <span><i style="background:#8fb3bf"></i>intron</span>
+        <span><i style="background:#1f8a9e"></i>exon bar: probes kept</span>
+        <span><i style="background:#5b7fa6"></i>intron bar: probes kept</span>
+        <span><i style="background:#f0b7b0"></i>lost to paralog filter</span>
+        <span><i style="background:#fff;border:2px solid #b3261e"></i>too short for one probe</span>
+        <span><i style="background:#fff;border:2px solid #d99a00"></i>long enough, 0 pass filters</span>
+        <span><i style="background:#e9edef"></i>outside region</span>
+      </div>
+      <div id="detail">Tap an exon or intron for details.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Per-element table</div>
+      <div class="btn-row">
+        <button class="btn ghost small" onclick="downloadCSV('elements')">Download CSV</button>
+        <button class="btn ghost small" onclick="downloadCSV('probes')">Download probe list CSV</button>
+        <button class="btn ghost small" onclick="downloadJSON()">Save gene as JSON</button>
+      </div>
+      <div class="tblwrap"><table class="t" id="tbl"></table></div>
+      <div class="small" style="margin-top:6px">“Max probes” is the maximum number of non-overlapping windows that pass every filter (optimal interval packing, earliest-end greedy). Probe lists in the CSV are one such optimal packing, not a recommendation of the best-scoring probes.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Exon–exon junctions <span class="small">(mature-mRNA-specific probes)</span></div>
+      <div class="tblwrap"><table class="t" id="jtbl"></table></div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <div class="card-title">Notes</div>
+    <ul class="small" style="padding-left:18px;line-height:1.6">
+      <li>Sequences and exon/intron coordinates come from the Ensembl REST API (public annotation); everything else is computed in your browser and nothing is uploaded. Rate-limited requests are retried automatically.</li>
+      <li>Tm, DUST and hairpin filters follow the <a href="/apps/smiFISH-probe-designer.html">smiFISH probe designer</a>; the “Lab script” preset reproduces <code>exon_probe_capacity.py</code> exactly (see README).</li>
+      <li>The paralog screen is a sliding-window identity search (ungapped, sense strand) against the sequences you choose, not a transcriptome BLAST. Fetched paralogs are cDNA, so they inform exon and junction capacity only; for introns paste a genomic paralog.</li>
+      <li>Capacity is an upper bound on how many probes <em>fit</em>; it says nothing about accessibility, repeats the DUST filter cannot see (Alu/LINE) or genome-wide specificity. Check candidate probes against RepeatMasker and BLAST before ordering.</li>
+    </ul>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /body-split -->
+</div><!-- /shell -->
+
+<script>
+'use strict';
+// =====================================================================
+// CORE BEGIN  (pure computation; no DOM access — tested under gjs)
+// =====================================================================
+
+// SantaLucia 1998 nearest-neighbour parameters (copied from smiFISH-probe-designer.html)
+const NN = {
+  AA:[-7.9,-22.2], TT:[-7.9,-22.2],
+  AT:[-7.2,-20.4], TA:[-7.2,-21.3],
+  CA:[-8.5,-22.7], TG:[-8.5,-22.7],
+  GT:[-8.4,-22.4], AC:[-8.4,-22.4],
+  CT:[-7.8,-21.0], AG:[-7.8,-21.0],
+  GA:[-8.2,-22.2], TC:[-8.2,-22.2],
+  CG:[-10.6,-27.2], GC:[-9.8,-24.4],
+  GG:[-8.0,-19.9], CC:[-8.0,-19.9],
+};
+const INIT_AT = {dH:2.3, dS:4.1};
+const INIT_GC = {dH:0.1, dS:-2.8};
+const BASES = 'ACGT';
+// code table: A0 C1 G2 T3, everything else 255
+const CODE = new Uint8Array(256).fill(255);
+CODE[65]=0; CODE[67]=1; CODE[71]=2; CODE[84]=3;
+const NN_H = new Float64Array(16), NN_S = new Float64Array(16);
+for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+  const v = NN[BASES[a] + BASES[b]]; NN_H[a*4+b] = v[0]; NN_S[a*4+b] = v[1];
+}
+const IS_GC = [0, 1, 1, 0];
+
+function toCodes(s) {
+  const c = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) c[i] = CODE[s.charCodeAt(i)];
+  return c;
+}
+function cleanSeq(s) { return String(s).toUpperCase().replace(/U/g, 'T').replace(/[^ACGTN]/g, ''); }
+
+function revComp(seq) {
+  const comp = {A:'T',T:'A',G:'C',C:'G',N:'N'};
+  let o = '';
+  for (let i = seq.length - 1; i >= 0; i--) o += comp[seq[i]] || 'N';
+  return o;
+}
+function tmNN(dH, dS, firstGC, lastGC) {      // designer: 250 nM strand, 300 mM Na+
+  const R = 1.987, CT = 250e-9;
+  dH += (firstGC ? INIT_GC.dH : INIT_AT.dH) + (lastGC ? INIT_GC.dH : INIT_AT.dH);
+  dS += (firstGC ? INIT_GC.dS : INIT_AT.dS) + (lastGC ? INIT_GC.dS : INIT_AT.dS);
+  return (dH * 1000) / (dS + R * Math.log(CT / 4)) - 273.15 + 16.6 * Math.log10(0.3);
+}
+function tmLab(g, n) {                         // exon_probe_capacity.py
+  return 81.5 + 16.6 * Math.log10(0.33) + 0.41 * (100 * g / n) - 675 / n;
+}
+// Tm (NN) of an arbitrary sequence, for reporting
+function tmOfSeq(seq) {
+  let dH = 0, dS = 0;
+  for (let i = 0; i < seq.length - 1; i++) { const n = NN[seq[i] + seq[i+1]]; if (n) { dH += n[0]; dS += n[1]; } }
+  return tmNN(dH, dS, 'GC'.includes(seq[0]), 'GC'.includes(seq[seq.length-1]));
+}
+function gcPct(seq) { let g = 0; for (const c of seq) if (c === 'G' || c === 'C') g++; return 100 * g / seq.length; }
+
+// ── Hairpin ΔG (copied from the designer) ───────────────────────────────
+const LOOP_DG37 = {3:3.5, 4:3.5, 5:3.3, 6:4.0, 7:4.2, 8:4.3, 9:4.5, 10:4.6};
+function loopPenalty(n) {
+  if (LOOP_DG37[n] !== undefined) return LOOP_DG37[n];
+  if (n > 10) { const R = 1.987, T = 310.15; return LOOP_DG37[10] + (1.75 * R * T / 1000) * Math.log(n / 10); }
+  return 6.0;
+}
+function stemDG(arm5) {
+  const T = 310.15; let dH = 0, dS = 0;
+  for (const b of [arm5[0], arm5[arm5.length - 1]]) {
+    const init = 'GC'.includes(b) ? INIT_GC : INIT_AT; dH += init.dH; dS += init.dS;
+  }
+  for (let i = 0; i < arm5.length - 1; i++) { const nn = NN[arm5.slice(i, i + 2)]; if (nn) { dH += nn[0]; dS += nn[1]; } }
+  return dH - T * dS / 1000;
+}
+function hairpinDeltaG(probe, minStem = 4, minLoop = 3) {
+  const n = probe.length; let best = 0;
+  const maxStem = Math.floor((n - minLoop) / 2);
+  for (let sl = minStem; sl <= maxStem; sl++) {
+    for (let i = 0; i <= n - sl; i++) {
+      const arm5 = probe.slice(i, i + sl);
+      for (let j = i + sl + minLoop; j <= n - sl; j++) {
+        if (revComp(arm5) === probe.slice(j, j + sl)) {
+          const dG = stemDG(arm5) + loopPenalty(j - (i + sl));
+          if (dG < best) best = dG;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+// ── Pass mask ───────────────────────────────────────────────────────────
+// For every start i, bit k of mask[i] is set when the window s[i, i+minLen+k)
+// passes the cheap filters (no N, homopolymer, GC, Tm, complexity).
+// Start-major with incremental updates, so cost is O(N * maxLen).
+function passMask(codes, P) {
+  const N = codes.length, minL = P.minLen, maxL = P.maxLen;
+  const mask = new Uint32Array(N);
+  const trip = new Int32Array(64), dinuc = new Int32Array(16), bc = new Int32Array(4);
+  for (let i = 0; i < N; i++) {
+    if (codes[i] === 255) continue;
+    trip.fill(0); dinuc.fill(0); bc.fill(0);
+    let gc = 0, dH = 0, dS = 0, run = 1, maxrun = 1, dsum = 0, dcmax = 0;
+    const firstGC = IS_GC[codes[i]];
+    for (let L = 1; L <= maxL; L++) {
+      const j = i + L - 1;
+      if (j >= N) break;
+      const b = codes[j];
+      if (b === 255) break;                       // N anywhere kills all longer windows too
+      gc += IS_GC[b]; bc[b]++;
+      if (L >= 2) {
+        const a = codes[j-1], d = a*4 + b;
+        dH += NN_H[d]; dS += NN_S[d];
+        run = (a === b) ? run + 1 : 1;
+        if (run > maxrun) maxrun = run;
+        if (++dinuc[d] > dcmax) dcmax = dinuc[d];
+      }
+      if (L >= 3) { const t = codes[j-2]*16 + codes[j-1]*4 + b; dsum += trip[t]; trip[t]++; }
+      if (maxrun > P.maxHomo) break;              // longer windows contain the same run
+      if (L < minL) continue;
+      const gcp = 100 * gc / L;
+      if (gcp < P.gcMin || gcp > P.gcMax) continue;
+      const tm = (P.tmModel === 'lab') ? tmLab(gc, L) : tmNN(dH, dS, firstGC, IS_GC[b]);
+      if (tm < P.tmMin || tm > P.tmMax) continue;
+      if (P.cx === 'dust') {
+        if (L - 2 > 1 && dsum / (L - 3) > P.dustMax) continue;
+      } else if (P.cx === 'lab') {
+        let mb = 0; for (let q = 0; q < 4; q++) if (bc[q] > mb) mb = bc[q];
+        if (mb / L > 0.60) continue;
+        if (dcmax / (L - 1) > 0.55) continue;
+      }
+      mask[i] |= (1 << (L - minL));
+    }
+  }
+  return mask;
+}
+function popcount(x) { x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+function countMask(mask) { let n = 0; for (let i = 0; i < mask.length; i++) if (mask[i]) n += popcount(mask[i]); return n; }
+
+// ── Paralog / background screen ─────────────────────────────────────────
+class Background {
+  // seqs: [{name, seq}] ; P: parMode, parThr (0-1), parRun, seedK
+  constructor(seqs, P) {
+    this.P = P;
+    this.bg = seqs.map(s => ({ name: s.name, seq: s.seq, codes: toCodes(s.seq) }));
+    const k = P.seedK;
+    this.seeds = new Set(); this.runset = new Set();
+    for (const b of this.bg) {
+      if (P.parMode === 'seeded') for (let i = 0; i + k <= b.seq.length; i++) this.seeds.add(b.seq.substr(i, k));
+      if (P.parRun > 0) for (let i = 0; i + P.parRun <= b.seq.length; i++) this.runset.add(b.seq.substr(i, P.parRun));
+    }
+  }
+  // codes/str: window source; i start, L length. Returns true if the window should be removed.
+  flagged(str, codes, i, L) {
+    const P = this.P, need = Math.ceil(P.parThr * L - 1e-9);
+    if (P.parMode === 'seeded') {
+      const k = P.seedK; let seeded = false;
+      for (let a = 0; a + k <= L; a++) if (this.seeds.has(str.substr(i + a, k))) { seeded = true; break; }
+      if (!seeded) return false;
+      for (const b of this.bg) {          // lab: best (first-max) ungapped alignment; id >= thr or exact run on it
+        const q = b.codes; let best = -1, bj = 0;
+        for (let j = 0; j + L <= q.length; j++) {
+          let m = 0; for (let a = 0; a < L; a++) if (q[j+a] === codes[i+a]) m++;
+          if (m > best) { best = m; bj = j; }
+        }
+        if (best >= need) return true;
+        if (P.parRun > 0) {
+          let run = 0, mx = 0;
+          for (let a = 0; a < L; a++) { run = (q[bj+a] === codes[i+a]) ? run + 1 : 0; if (run > mx) mx = run; }
+          if (mx >= P.parRun) return true;
+        }
+      }
+      return false;
+    }
+    // exhaustive: any exact run-mer shared, or any offset with >= need matches
+    const r = P.parRun;
+    if (r > 0) for (let a = 0; a + r <= L; a++) if (this.runset.has(str.substr(i + a, r))) return true;
+    const allow = L - need;
+    for (const b of this.bg) {
+      const q = b.codes;
+      for (let j = 0; j + L <= q.length; j++) {
+        let mm = 0, a = 0;
+        for (; a < L; a++) if (q[j+a] !== codes[i+a]) { if (++mm > allow) break; }
+        if (a === L) return true;
+      }
+    }
+    return false;
+  }
+}
+
+// ── Greedy packing (earliest end first = optimal interval scheduling) ────
+// hp: {on, max, cache:Map}; bg: Background|null.  Returns [[start,len],...]
+function greedy(str, codes, mask, P, bg, hp) {
+  const N = codes.length, minL = P.minLen, maxL = P.maxLen;
+  const picks = []; let last = -1e9, e = minL;
+  while (e <= N) {
+    if (e - minL < last + P.spacing) { e = last + P.spacing + minL; continue; }
+    let hit = null;
+    for (let L = minL; L <= maxL; L++) {
+      const i = e - L;
+      if (i < 0 || i < last + P.spacing) continue;
+      if (((mask[i] >>> (L - minL)) & 1) === 0) continue;
+      if (hp && hp.on) {
+        const key = i * 64 + L; let ok = hp.cache.get(key);
+        if (ok === undefined) { ok = hairpinDeltaG(revComp(str.substr(i, L))) >= hp.max; hp.cache.set(key, ok); }
+        if (!ok) continue;
+      }
+      if (bg && bg.flagged(str, codes, i, L)) continue;
+      hit = [i, L]; break;
+    }
+    if (hit) { picks.push(hit); last = e; }
+    e++;
+  }
+  return picks;
+}
+
+// Analyse one sequence: candidates, capacity without / with paralog screen.
+function analyseSeq(str, P, bg, hpOn) {
+  const codes = toCodes(str), mask = passMask(codes, P);
+  const hp = { on: hpOn, max: P.hairpinMax, cache: new Map() };
+  const all = greedy(str, codes, mask, P, null, hp);
+  const clean = bg ? greedy(str, codes, mask, P, bg, hp) : null;
+  return { len: str.length, gc: str.length ? gcPct(str) : 0, ncand: countMask(mask),
+           packedAll: all.length, packedClean: clean ? clean.length : null,
+           picks: clean || all };
+}
+
+// Junction windows: candidate windows of the spliced sequence spanning cut point J with
+// >= ov nt on each side. Returns {ncand, ok} (ok = at least one survives every filter).
+function junctionInfo(str, codes, mask, J, P, bg, ov, hpOn) {
+  let ncand = 0, ok = false;
+  const hpCache = new Map();
+  for (let L = P.minLen; L <= P.maxLen; L++) {
+    const iLo = Math.max(0, J + ov - L), iHi = Math.min(J - ov, codes.length - L);
+    for (let i = iLo; i <= iHi; i++) {
+      if (((mask[i] >>> (L - P.minLen)) & 1) === 0) continue;
+      ncand++;
+      if (ok) continue;
+      if (hpOn && !(hairpinDeltaG(revComp(str.substr(i, L))) >= P.hairpinMax)) continue;
+      if (bg && bg.flagged(str, codes, i, L)) continue;
+      ok = true;
+    }
+  }
+  return { ncand, ok };
+}
+
+function parseFasta(raw) {
+  if (!raw || !raw.trim()) return [];
+  const t = raw.trim(), out = [];
+  if (t[0] === '>') {
+    for (const b of t.split(/^>/m).filter(Boolean)) {
+      const lines = b.split('\n');
+      const name = (lines[0] || '').trim() || 'pasted';
+      const seq = cleanSeq(lines.slice(1).join(''));
+      if (seq) out.push({ name, seq });
+    }
+  } else { const seq = cleanSeq(t); if (seq) out.push({ name: 'pasted_paralog', seq }); }
+  return out;
+}
+
+// Build structure from an Ensembl transcript object (with .Exon) + genomic region sequence
+// region: {start,end,strand,seq} where seq is oriented 5'->3' of the transcript strand.
+function buildElements(tx, region) {
+  const strand = tx.strand;
+  const ex = (tx.Exon || []).slice().sort((a, b) => strand === 1 ? a.start - b.start : b.start - a.start);
+  const off = (g) => strand === 1 ? g - region.start : region.end - g;     // offset of genomic g in region.seq
+  const slice = (gs, ge) => strand === 1 ? region.seq.slice(gs - region.start, ge - region.start + 1)
+                                         : region.seq.slice(region.end - ge, region.end - gs + 1);
+  const exons = ex.map((e, k) => ({ n: k + 1, id: e.id, start: e.start, end: e.end, seq: cleanSeq(slice(e.start, e.end)) }));
+  const introns = [];
+  for (let k = 1; k < ex.length; k++) {
+    const a = strand === 1 ? ex[k-1].end + 1 : ex[k].end + 1;
+    const b = strand === 1 ? ex[k].start - 1 : ex[k-1].start - 1;
+    if (b < a) continue;
+    introns.push({ n: k, start: a, end: b, seq: cleanSeq(slice(a, b)) });
+  }
+  return { exons, introns };
+}
+
+// =====================================================================
+// CORE END
+// =====================================================================
+
+// ── Ensembl REST (rate-limit aware) ─────────────────────────────────────
+const ENSEMBL = 'https://rest.ensembl.org';
+let lastReq = 0;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function ensemblFetch(url, tries = 4) {
+  let lastErr;
+  for (let t = 0; t < tries; t++) {
+    const wait = 80 - (Date.now() - lastReq);       // stay well under 15 req/s
+    if (wait > 0) await sleep(wait);
+    lastReq = Date.now();
+    try {
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (r.ok) return await r.json();
+      if (r.status === 429 || r.status === 503 || r.status === 504) {
+        const ra = parseFloat(r.headers.get('Retry-After')) || (1 + t * 2);
+        setStatus('info', `Ensembl busy (HTTP ${r.status}); retrying in ${ra.toFixed(0)} s…`);
+        lastErr = new Error('Ensembl rate limit / unavailable (HTTP ' + r.status + ')');
+        await sleep(ra * 1000); continue;
+      }
+      const txt = await r.text().catch(() => r.statusText);
+      let msg = txt.slice(0, 160);
+      try { msg = JSON.parse(txt).error || msg; } catch (_) {}
+      throw new Error(`Ensembl error ${r.status}: ${msg}`);
+    } catch (e) {
+      if (/^Ensembl error/.test(e.message)) throw e;
+      lastErr = new Error('Could not reach Ensembl (' + e.message + '). Offline? Use the USP9Y example or open a saved JSON.');
+      await sleep(600 * (t + 1));
+    }
+  }
+  throw lastErr || new Error('Ensembl request failed');
+}
+
+// ── State ───────────────────────────────────────────────────────────────
+let GENE = null;        // {species,gene,gene_id,transcript,chr,strand,tx_start,tx_end,exons,introns,paralogs:[{name,seq,use}],lab_reference?}
+let GENEDATA = null;    // raw lookup result (transcripts)
+let RES = null;         // last computed results
+let SELECTED = null;
+let RUNTOKEN = 0;
+
+const $ = (id) => document.getElementById(id);
+function setStatus(type, msg) { const el = $('status'); el.className = 'status show ' + type; el.textContent = msg; }
+function clearStatus() { $('status').className = 'status'; }
+const tick = () => new Promise(r => setTimeout(r, 0));
+const fmt = (n) => (n === null || n === undefined) ? '—' : Number(n).toLocaleString();
+
+// ── Parameters ──────────────────────────────────────────────────────────
+function readParams() {
+  const num = (id, d) => { const v = parseFloat($(id).value); return isNaN(v) ? d : v; };
+  const P = {
+    minLen: Math.round(num('p-minLen', 26)), maxLen: Math.round(num('p-maxLen', 32)),
+    gcMin: num('p-gcMin', 40), gcMax: num('p-gcMax', 60),
+    tmModel: $('p-tmModel').value, tmMin: num('p-tmMin', 60), tmMax: num('p-tmMax', 76),
+    spacing: Math.max(0, Math.round(num('p-spacing', 2))), maxHomo: Math.max(1, Math.round(num('p-maxHomo', 4))),
+    cx: $('p-cx').value, dustMax: num('p-dustMax', 1.5),
+    hairpin: $('p-hairpin').checked, hairpinMax: num('p-hairpinMax', -3),
+    par: $('p-par').checked, parThr: num('p-parThr', 85) / 100, parRun: Math.max(0, Math.round(num('p-parRun', 14))),
+    parMode: $('p-parMode').value, seedK: 13, parIntrons: $('p-parIntrons').checked,
+    ov: Math.max(2, Math.round(num('p-ov', 8))),
+  };
+  if (P.maxLen < P.minLen) P.maxLen = P.minLen;
+  if (P.maxLen - P.minLen > 31) P.maxLen = P.minLen + 31;
+  return P;
+}
+function setParams(o) { for (const k in o) { const el = $('p-' + k); if (!el) continue; if (el.type === 'checkbox') el.checked = !!o[k]; else el.value = o[k]; } }
+function applyPreset(name) {
+  if (name === 'lab') {
+    setParams({ minLen: 20, maxLen: 20, gcMin: 40, gcMax: 60, tmModel: 'lab', tmMin: 55, tmMax: 72, spacing: 2, maxHomo: 4,
+                cx: 'lab', hairpin: false, par: true, parThr: 80, parRun: 14, parMode: 'seeded', parIntrons: false });
+  } else {
+    setParams({ minLen: 26, maxLen: 32, gcMin: 40, gcMax: 60, tmModel: 'nn', tmMin: 60, tmMax: 76, spacing: 2, maxHomo: 4,
+                cx: 'dust', dustMax: 1.5, hairpin: false, par: true, parThr: 85, parRun: 14, parMode: 'exhaustive', parIntrons: false });
+  }
+  if (GENE) runCapacity();
+}
+function isLabPreset(P) {
+  return P.minLen === 20 && P.maxLen === 20 && P.gcMin === 40 && P.gcMax === 60 && P.tmModel === 'lab' && P.tmMin === 55 &&
+         P.tmMax === 72 && P.spacing === 2 && P.maxHomo === 4 && P.cx === 'lab' && !P.hairpin && P.par &&
+         Math.abs(P.parThr - 0.8) < 1e-9 && P.parRun === 14 && P.parMode === 'seeded';
+}
+
+// ── Gene loading ────────────────────────────────────────────────────────
+async function loadGene() {
+  const q = $('q-gene').value.trim();
+  if (!q) { setStatus('warn', 'Enter a gene symbol first.'); return; }
+  const species = $('q-species').value;
+  $('btnLoad').disabled = true;
+  try {
+    setStatus('info', `Looking up ${q} in Ensembl…`);
+    const url = /^ENS[A-Z]*G\d+/i.test(q)
+      ? `${ENSEMBL}/lookup/id/${encodeURIComponent(q)}?expand=1`
+      : `${ENSEMBL}/lookup/symbol/${species}/${encodeURIComponent(q)}?expand=1`;
+    const d = await ensemblFetch(url);
+    const txs = (d.Transcript || []).filter(t => t.Exon && t.Exon.length);
+    if (!txs.length) throw new Error('No transcripts with exon annotation found for ' + q);
+    txs.sort((a, b) => ((b.is_canonical || 0) - (a.is_canonical || 0)) ||
+      ((b.biotype === 'protein_coding') - (a.biotype === 'protein_coding')) || (b.length - a.length));
+    GENEDATA = { species: d.species || species, gene: d.display_name || q, gene_id: d.id, txs, regionCache: {} };
+    const sel = $('q-tx'); sel.innerHTML = '';
+    txs.forEach(t => {
+      const o = document.createElement('option'); o.value = t.id;
+      o.textContent = `${t.id}${t.is_canonical ? ' ★' : ''} ${t.display_name || ''} · ${t.Exon.length} exons · ${t.length} nt · ${t.biotype}`;
+      sel.appendChild(o);
+    });
+    sel.disabled = false;
+    $('q-from').value = ''; $('q-to').value = '';
+    await loadTranscript();
+  } catch (e) { setStatus('error', e.message); }
+  finally { $('btnLoad').disabled = false; }
+}
+
+async function loadTranscript() {
+  if (!GENEDATA) return;
+  const tid = $('q-tx').value, tx = GENEDATA.txs.find(t => t.id === tid);
+  if (!tx) return;
+  try {
+    const span = tx.end - tx.start + 1;
+    if (span > 9.5e6) throw new Error('Transcript spans ' + (span/1e6).toFixed(1) + ' Mb, above the Ensembl 10 Mb sequence limit.');
+    setStatus('info', `Fetching ${(span/1000).toFixed(0)} kb of genomic sequence for ${tid}…`);
+    const key = `${tx.seq_region_name}:${tx.start}-${tx.end}:${tx.strand}`;
+    let reg = GENEDATA.regionCache[key];
+    if (!reg) {
+      const d = await ensemblFetch(`${ENSEMBL}/sequence/region/${GENEDATA.species}/${tx.seq_region_name}:${tx.start}..${tx.end}:${tx.strand}`);
+      if (!d.seq) throw new Error('Ensembl returned no sequence for the transcript region.');
+      reg = { start: tx.start, end: tx.end, strand: tx.strand, seq: d.seq.toUpperCase() };
+      GENEDATA.regionCache[key] = reg;
+    }
+    const { exons, introns } = buildElements(tx, reg);
+    const keepPar = (GENE && GENE.gene_id === GENEDATA.gene_id) ? GENE.paralogs : [];
+    GENE = { species: GENEDATA.species, gene: GENEDATA.gene, gene_id: GENEDATA.gene_id, transcript: tx.id,
+             transcript_name: tx.display_name || '', canonical: !!tx.is_canonical, chr: tx.seq_region_name,
+             assembly: tx.assembly_name || '', strand: tx.strand, tx_start: tx.start, tx_end: tx.end,
+             exons, introns, paralogs: keepPar };
+    renderParalogList();
+    setStatus('ok', `${GENE.gene} ${tx.id}: ${exons.length} exons, ${introns.length} introns, ${(span/1000).toFixed(1)} kb. Computing capacity…`);
+    await runCapacity();
+  } catch (e) { setStatus('error', e.message); }
+}
+
+async function loadExample() {
+  const urls = ['../data/exon-probe-capacity-USP9Y.json', '/data/exon-probe-capacity-USP9Y.json'];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      await adoptJson(await r.json());
+      return;
+    } catch (_) { /* try next */ }
+  }
+  setStatus('warn', 'Could not fetch the example file (opening this page from file:// blocks fetch). Use “Open saved JSON…” and pick exon-probe-capacity-USP9Y.json.');
+}
+function loadJsonFile(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { adoptJson(JSON.parse(rd.result)); } catch (e) { setStatus('error', 'Not a valid gene JSON: ' + e.message); } };
+  rd.readAsText(f); inp.value = '';
+}
+function adoptJson(d) {
+  if (!d || !d.exons || !d.exons.length) throw new Error('JSON has no exons.');
+  GENEDATA = null;
+  GENE = d;
+  GENE.paralogs = (d.paralogs || []).map(p => ({ name: p.name, seq: cleanSeq(p.seq), use: true, note: p.note || '' }));
+  $('q-gene').value = d.gene; $('q-species').value = d.species || 'homo_sapiens';
+  const sel = $('q-tx'); sel.innerHTML = ''; const o = document.createElement('option');
+  o.textContent = `${d.transcript} ${d.transcript_name || ''} (loaded from file)`; sel.appendChild(o); sel.disabled = true;
+  $('q-from').value = ''; $('q-to').value = '';
+  renderParalogList();
+  if (GENE.paralogs.length) $('p-par').checked = true;
+  return runCapacity();
+}
+function downloadJSON() {
+  if (!GENE) return;
+  const out = Object.assign({ format: 'exon-probe-capacity/1' }, GENE, { paralogs: GENE.paralogs.map(p => ({ name: p.name, seq: p.seq, note: p.note || '' })) });
+  save(`${GENE.gene}_${GENE.transcript}_exon_probe_capacity.json`, JSON.stringify(out), 'application/json');
+}
+
+// ── Paralogs ────────────────────────────────────────────────────────────
+function renderParalogList() {
+  const el = $('parList');
+  if (!GENE || !GENE.paralogs.length) { el.textContent = 'No paralog loaded (fetch from Ensembl or paste below).'; return; }
+  el.innerHTML = '';
+  GENE.paralogs.forEach((p, i) => {
+    const l = document.createElement('label'); l.className = 'ckbox';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = p.use; c.onchange = () => { p.use = c.checked; };
+    const s = document.createElement('span'); s.textContent = `${p.name} (${p.seq.length.toLocaleString()} nt)`;
+    l.appendChild(c); l.appendChild(s); el.appendChild(l);
+  });
+}
+async function fetchParalogs() {
+  if (!GENE || !GENE.gene_id) { setStatus('warn', 'Load a gene from Ensembl first.'); return; }
+  $('btnParalogs').disabled = true;
+  try {
+    setStatus('info', 'Fetching paralogs from Ensembl…');
+    const sp = GENE.species;
+    const h = await ensemblFetch(`${ENSEMBL}/homology/id/${sp}/${GENE.gene_id}?type=paralogues;content-type=application/json`);
+    let hom = (h.data && h.data[0] && h.data[0].homologies) || [];
+    hom = hom.filter(x => x.target && x.target.id).sort((a, b) => (b.target.perc_id || 0) - (a.target.perc_id || 0)).slice(0, 5);
+    const got = [];
+    for (const x of hom) {
+      try {
+        const lk = await ensemblFetch(`${ENSEMBL}/lookup/id/${x.target.id}?content-type=application/json`);
+        const ct = lk.canonical_transcript ? lk.canonical_transcript.split('.')[0] : null;
+        if (!ct) continue;
+        const sq = await ensemblFetch(`${ENSEMBL}/sequence/id/${ct}?type=cdna;content-type=application/json`);
+        if (sq.seq) got.push({ name: lk.display_name || x.target.id, seq: cleanSeq(sq.seq), use: true,
+                               note: `Ensembl paralog ${x.target.id}, ${(x.target.perc_id || 0).toFixed(0)}% identity to query` });
+        setStatus('info', `Fetched ${got.length}/${hom.length} paralogs…`);
+      } catch (_) { /* skip */ }
+    }
+    GENE.paralogs = GENE.paralogs.filter(p => !/^Ensembl paralog/.test(p.note || '')).concat(got);
+    renderParalogList();
+    if (!got.length) setStatus('warn', 'Ensembl lists no usable paralogs for this gene; paste one instead.');
+    else { $('p-par').checked = true; setStatus('ok', `Loaded ${got.length} paralog(s): ${got.map(g => g.name).join(', ')}.`); await runCapacity(); }
+  } catch (e) { setStatus('error', e.message); }
+  finally { $('btnParalogs').disabled = false; }
+}
+
+// ── Main computation ────────────────────────────────────────────────────
+async function runCapacity() {
+  if (!GENE) return;
+  const token = ++RUNTOKEN, P = readParams();
+  const nEx = GENE.exons.length;
+  let from = parseInt($('q-from').value), to = parseInt($('q-to').value);
+  if (isNaN(from) || from < 1) from = 1; if (isNaN(to) || to > nEx) to = nEx;
+  if (to < from) { setStatus('warn', 'Region “to” is smaller than “from”.'); return; }
+
+  // background set
+  const bgSeqs = [];
+  if (P.par) {
+    GENE.paralogs.filter(p => p.use).forEach(p => bgSeqs.push({ name: p.name, seq: p.seq }));
+    parseFasta($('p-paste').value).forEach((p, i) => bgSeqs.push({ name: p.name || 'pasted' + (i + 1), seq: p.seq }));
+  }
+  const bg = bgSeqs.length ? new Background(bgSeqs, P) : null;
+  const msgs = [];
+  if (P.par && !bg) msgs.push('Paralog filter is on but no paralog is loaded: showing unfiltered capacity.');
+  const bigIntrons = GENE.introns.some(i => i.seq.length > 20000);
+  if (bg && P.parIntrons && P.parMode === 'exhaustive' && bigIntrons) msgs.push('Exhaustive paralog scan of long introns can take minutes; use the seeded mode for introns.');
+  if (P.hairpin && GENE.introns.reduce((s, i) => s + i.seq.length, 0) > 50000) msgs.push('Hairpin filter on a large gene is slow.');
+
+  const elements = [];
+  const total = nEx + GENE.introns.length;
+  let done = 0;
+  const t0 = performance.now();
+  const inRegionExon = (n) => n >= from && n <= to;
+  const inRegionIntron = (n) => n >= from && n < to;     // intron n sits between exon n and n+1
+  const order = [];
+  GENE.exons.forEach(e => { order.push({ type: 'exon', el: e }); });
+  GENE.introns.forEach(i => { order.push({ type: 'intron', el: i }); });
+  for (const o of order) {
+    if (token !== RUNTOKEN) return;
+    const e = o.el, isEx = o.type === 'exon';
+    const inReg = isEx ? inRegionExon(e.n) : inRegionIntron(e.n);
+    const rec = { type: o.type, n: e.n, name: (isEx ? 'E' : 'I') + e.n, start: e.start, end: e.end, len: e.seq.length, inRegion: inReg,
+                  gc: e.seq.length ? gcPct(e.seq) : 0, ncand: 0, packedAll: 0, packedClean: null, final: 0, tooShort: e.seq.length < P.minLen,
+                  zeroPass: false, picks: [], seq: e.seq };
+    if (inReg && !rec.tooShort) {
+      const useBg = bg && (isEx || P.parIntrons) ? bg : null;
+      const a = analyseSeq(e.seq, P, useBg, P.hairpin);
+      rec.ncand = a.ncand; rec.packedAll = a.packedAll; rec.packedClean = a.packedClean; rec.picks = a.picks;
+    }
+    rec.final = rec.packedClean !== null ? rec.packedClean : rec.packedAll;
+    rec.zeroPass = inReg && !rec.tooShort && rec.final === 0;
+    elements.push(rec);
+    done++;
+    if (done % 4 === 0) { setStatus('info', `Computing capacity… ${done}/${total}`); await tick(); }
+  }
+
+  // junctions + spliced packing on the in-region exons
+  const regionExons = GENE.exons.filter(e => inRegionExon(e.n));
+  const spliced = regionExons.map(e => e.seq).join('');
+  const sCodes = toCodes(spliced), sMask = passMask(sCodes, P);
+  const junctions = []; let cut = 0;
+  const hpOn = P.hairpin;
+  for (let k = 0; k < regionExons.length - 1; k++) {
+    cut += regionExons[k].seq.length;
+    const info = junctionInfo(spliced, sCodes, sMask, cut, P, bg, P.ov, hpOn);
+    junctions.push({ n: regionExons[k].n, name: `E${regionExons[k].n}|E${regionExons[k+1].n}`, ncand: info.ncand, ok: info.ok });
+  }
+  let splicedPacked = null;
+  if (spliced.length >= P.minLen) {
+    const hp = { on: hpOn, max: P.hairpinMax, cache: new Map() };
+    splicedPacked = greedy(spliced, sCodes, sMask, P, bg, hp).length;
+  }
+
+  if (token !== RUNTOKEN) return;
+  RES = { P, from, to, elements, junctions, splicedPacked, splicedLen: spliced.length, hasBg: !!bg, bgNames: bgSeqs.map(b => b.name),
+          seconds: (performance.now() - t0) / 1000 };
+  SELECTED = null;
+  renderAll(msgs);
+}
+
+// ── Rendering ───────────────────────────────────────────────────────────
+function sum(a) { return a.reduce((x, y) => x + y, 0); }
+function renderAll(msgs) {
+  const R = RES, ex = R.elements.filter(e => e.type === 'exon' && e.inRegion), inn = R.elements.filter(e => e.type === 'intron' && e.inRegion);
+  const exTot = sum(ex.map(e => e.final)), inTot = sum(inn.map(e => e.final));
+  const exAll = sum(ex.map(e => e.packedAll)), lost = R.hasBg ? exAll - exTot : 0;
+  const short = ex.filter(e => e.tooShort).length, zero = ex.filter(e => e.zeroPass).length;
+  const jOk = R.junctions.filter(j => j.ok).length;
+  $('results').style.display = '';
+  $('resTitle').textContent = `${GENE.gene} · ${GENE.transcript}${GENE.canonical ? ' ★' : ''} · exons ${R.from}–${R.to} · ${R.P.minLen === R.P.maxLen ? R.P.minLen : R.P.minLen + '–' + R.P.maxLen} nt windows`;
+  const chip = (v, l, bad) => `<div class="epc-chip${bad ? ' bad' : ''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  $('chips').innerHTML =
+    chip(fmt(exTot), 'exon-only probes' + (R.hasBg ? ' (paralog-clean)' : '')) +
+    chip(fmt(inTot), 'intron-only probes') +
+    chip(fmt(exTot + inTot), 'exons + introns') +
+    chip(R.splicedPacked === null ? '—' : fmt(R.splicedPacked), 'spliced mRNA, junctions allowed') +
+    chip(`${jOk}/${R.junctions.length}`, 'junctions with ≥1 probe') +
+    (R.hasBg ? chip(fmt(lost), 'exon probes lost to paralog filter') : '') +
+    chip(`${short}`, 'exons too short for 1 probe', short > 0) +
+    chip(`${zero}`, 'exons ≥ 1 probe long but 0 pass', zero > 0);
+  renderParity();
+  const note = (msgs && msgs.length) ? ' ' + msgs.join(' ') : '';
+  setStatus(msgs && msgs.length ? 'warn' : 'ok',
+    `Done in ${R.seconds.toFixed(1)} s.` + (R.hasBg ? ` Paralog screen vs ${R.bgNames.join(', ')} (${R.P.parMode}).` : ' No paralog screen.') + note);
+  renderTable(); renderJunctions(); redraw();
+}
+
+function renderParity() {
+  const el = $('parity'); el.textContent = '';
+  const ref = GENE.lab_reference;
+  if (!ref || !isLabPreset(RES.P) || !RES.hasBg) {
+    if (ref) el.textContent = 'Tip: the “Lab script (20 nt)” preset (with the USP9X paralog on) reproduces exon_probe_capacity.csv for this gene exactly.';
+    return;
+  }
+  let ok = 0, n = 0; const bad = [];
+  for (const r of ref.exons) {
+    const e = RES.elements.find(x => x.type === 'exon' && x.n === r.n);
+    if (!e || !e.inRegion) continue;
+    n++;
+    const mine = e.tooShort ? [0, 0, 0] : [e.ncand, e.packedAll, e.packedClean];
+    if (mine[0] === r.n_biophys && mine[1] === r.packed_nostrict && mine[2] === r.packed_clean) ok++; else bad.push('E' + r.n);
+  }
+  el.textContent = `Parity with the lab script's exon_probe_capacity.csv: ${ok}/${n} exons identical (candidates, packed, paralog-clean)` + (bad.length ? ` — differ: ${bad.join(', ')}` : '.');
+}
+
+function noteFor(e) {
+  if (!e.inRegion) return 'outside region';
+  if (e.tooShort) return `shorter than minimum window (${RES.P.minLen} nt)`;
+  if (e.zeroPass) return RES.hasBg && e.packedAll > 0 ? 'all probes removed by paralog filter' : 'no window passes filters';
+  return '';
+}
+function renderTable() {
+  const R = RES, hasBg = R.hasBg;
+  let h = `<tr><th>Element</th><th>Genomic span</th><th>Length</th><th>GC%</th><th>Windows passing</th><th>Max probes${hasBg ? ' (no paralog filter)' : ''}</th>${hasBg ? '<th>Max probes (paralog-clean)</th><th>Lost</th>' : ''}<th class="l">Note</th></tr>`;
+  for (const e of R.elements.slice().sort((a, b) => (a.n - b.n) || (a.type === 'exon' ? -1 : 1))) {
+    const cls = !e.inRegion ? 'off' : e.tooShort ? 'short' : e.zeroPass ? 'zero' : '';
+    h += `<tr data-id="${e.name}" class="${cls}" onclick="selectEl('${e.name}')"><td>${e.name}</td><td>${e.start.toLocaleString()}–${e.end.toLocaleString()}</td><td>${fmt(e.len)}</td><td>${e.gc.toFixed(1)}</td>` +
+         `<td>${e.inRegion ? fmt(e.ncand) : '—'}</td><td>${e.inRegion ? fmt(e.packedAll) : '—'}</td>` +
+         (hasBg ? `<td>${e.inRegion ? fmt(e.packedClean === null ? e.packedAll : e.packedClean) : '—'}</td><td>${e.inRegion ? fmt(e.packedClean === null ? 0 : e.packedAll - e.packedClean) : '—'}</td>` : '') +
+         `<td class="l">${noteFor(e)}</td></tr>`;
+  }
+  $('tbl').innerHTML = h;
+}
+function renderJunctions() {
+  const R = RES;
+  let h = `<tr><th>Junction</th><th>Windows spanning it (≥${R.P.ov} nt each side)</th><th>Probe possible</th></tr>`;
+  if (!R.junctions.length) h += '<tr><td colspan="3" class="l">Fewer than two exons in region.</td></tr>';
+  for (const j of R.junctions) h += `<tr class="${j.ok ? '' : 'zero'}"><td>${j.name}</td><td>${fmt(j.ncand)}</td><td>${j.ok ? 'yes' : 'no'}</td></tr>`;
+  $('jtbl').innerHTML = h;
+}
+
+function selectEl(name) {
+  SELECTED = name;
+  const e = RES.elements.find(x => x.name === name); if (!e) return;
+  document.querySelectorAll('#tbl tr.sel').forEach(r => r.classList.remove('sel'));
+  const row = document.querySelector(`#tbl tr[data-id="${name}"]`);
+  if (row) { row.classList.add('sel'); row.scrollIntoView({ block: 'nearest' }); }
+  const n = noteFor(e);
+  $('detail').textContent = `${e.name}: ${fmt(e.len)} bp, GC ${e.gc.toFixed(1)}%` +
+    (e.inRegion && !e.tooShort ? `, ${fmt(e.ncand)} windows pass, up to ${fmt(e.packedAll)} probes` +
+      (RES.hasBg && e.packedClean !== null ? ` (${fmt(e.packedClean)} after paralog filter)` : '') : '') + (n ? ` — ${n}` : '');
+  redraw();
+}
+
+// SVG: bars above, gene structure below, labels beneath.
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(name, attrs, text) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function redraw() {
+  if (!RES) return;
+  const layout = $('v-layout').value, barMode = $('v-bars').value;
+  const els = RES.elements.slice().sort((a, b) => (a.n - b.n) || (a.type === 'exon' ? -1 : 1));
+  // widths
+  let widths;
+  if (layout === 'scale') {
+    const totBp = sum(els.map(e => e.len)), sc = 1800 / totBp;
+    widths = els.map(e => Math.max(e.type === 'exon' ? 3 : 2, e.len * sc));
+  } else {
+    widths = els.map(e => e.type === 'exon' ? 12 + 3.5 * Math.sqrt(e.len / 10) : 8 + 1.6 * Math.sqrt(e.len / 100));
+  }
+  const mL = 46, mR = 16, topH = 130, gY = 170, gH = 24, W = mL + sum(widths) + mR, H = 250;
+  const wrap = $('svgwrap'); wrap.innerHTML = '';
+  const svg = svgEl('svg', { width: Math.max(W, 300), height: H, viewBox: `0 0 ${Math.max(W, 300)} ${H}`, role: 'img', 'aria-label': 'Gene structure with probe capacity per exon and intron' });
+  const val = (e) => e.inRegion ? e.final : 0;
+  const maxEx = Math.max(1, ...els.filter(e => e.type === 'exon').map(val));
+  const maxIn = Math.max(1, ...els.filter(e => e.type === 'intron').map(val));
+  const maxAll = Math.max(maxEx, maxIn);
+  const scaleOf = (e) => (barMode === 'shared' ? maxAll : (e.type === 'exon' ? maxEx : maxIn));
+  svg.appendChild(svgEl('line', { x1: mL - 4, y1: gY - 24, x2: W - mR, y2: gY - 24, stroke: '#cfd8dc', 'stroke-width': 1 }));
+  svg.appendChild(svgEl('text', { x: 4, y: 16, 'font-size': 11.5, fill: '#56676f' },
+    barMode === 'shared' ? `probes per element (full bar height = ${maxAll})` : `probes per element (full bar height: exons ${maxEx}, introns ${maxIn})`));
+  // strand arrow
+  let x = mL;
+  els.forEach((e, idx) => {
+    const w = widths[idx], g = svgEl('g', { style: 'cursor:pointer' });
+    g.addEventListener('click', () => selectEl(e.name));
+    const isEx = e.type === 'exon', mx = scaleOf(e);
+    const full = e.inRegion ? e.packedAll : 0, keep = e.inRegion ? e.final : 0;
+    const bh = (v) => (v / mx) * (topH - 38);
+    const bw = isEx ? w : Math.max(w - 1, 1);
+    const baseY = gY - 28;
+    if (e.inRegion && full > 0) {
+      const hKeep = bh(keep), hLost = bh(full) - hKeep;
+      if (hKeep > 0) g.appendChild(svgEl('rect', { x, y: baseY - hKeep, width: bw, height: hKeep, fill: isEx ? '#1f8a9e' : '#5b7fa6' }));
+      if (hLost > 0.4) g.appendChild(svgEl('rect', { x, y: baseY - hKeep - hLost, width: bw, height: hLost, fill: '#f0b7b0' }));
+      if (bw >= 15) g.appendChild(svgEl('text', { x: x + bw / 2, y: baseY - bh(full) - 3, 'font-size': 10.5, 'text-anchor': 'middle', fill: '#16222b' }, String(keep)));
+    }
+    // structure
+    if (isEx) {
+      const col = !e.inRegion ? '#d7dee1' : '#0b5c6b';
+      g.appendChild(svgEl('rect', { x, y: gY, width: w, height: gH, fill: col, rx: 1.5 }));
+      if (e.inRegion && (e.tooShort || e.zeroPass)) {
+        g.appendChild(svgEl('rect', { x: x - 1.5, y: gY - 1.5, width: w + 3, height: gH + 3, fill: 'none', stroke: e.tooShort ? '#b3261e' : '#d99a00', 'stroke-width': 2.2, rx: 3 }));
+        if (e.tooShort) g.appendChild(svgEl('text', { x: x + w / 2, y: baseY - 4, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: '#b3261e' }, '×'));
+      }
+      if (w >= 12) g.appendChild(svgEl('text', { x: x + w / 2, y: gY + gH + 14, 'font-size': 11, 'text-anchor': 'middle', fill: '#16222b' }, String(e.n)));
+      else g.appendChild(svgEl('text', { transform: `translate(${x + w / 2 + 3},${gY + gH + 6}) rotate(90)`, 'font-size': 10, fill: '#16222b' }, String(e.n)));
+    } else {
+      const midY = gY + gH / 2, col = !e.inRegion ? '#dfe5e8' : '#8fb3bf';
+      g.appendChild(svgEl('rect', { x, y: midY - 1.5, width: w, height: 3, fill: col }));
+      if (w >= 14) g.appendChild(svgEl('path', { d: `M${x + w/2 - 2},${midY - 4} l4,4 l-4,4`, fill: 'none', stroke: col, 'stroke-width': 1.3 }));
+      if (e.inRegion && (e.tooShort || e.zeroPass)) g.appendChild(svgEl('circle', { cx: x + w / 2, cy: midY, r: 4, fill: '#fff', stroke: e.tooShort ? '#b3261e' : '#d99a00', 'stroke-width': 2 }));
+    }
+    if (SELECTED === e.name) g.appendChild(svgEl('rect', { x: x - 1, y: 6, width: w + 2, height: gY + gH - 2, fill: 'none', stroke: '#e0a800', 'stroke-width': 1.6, rx: 2 }));
+    const t = svgEl('title', {}, `${e.name} · ${e.len.toLocaleString()} bp · ` + (e.inRegion && !e.tooShort ? `${e.final} probes${RES.hasBg && e.packedClean !== null ? ' (' + e.packedAll + ' before paralog filter)' : ''}` : noteFor(e)));
+    g.appendChild(t);
+    // transparent hit area for thin elements (phone taps)
+    g.appendChild(svgEl('rect', { x: x - 1, y: 6, width: w + 2, height: gY + gH + 20 - 6, fill: 'transparent' }));
+    svg.appendChild(g);
+    x += w;
+  });
+  wrap.appendChild(svg);
+}
+
+// ── Downloads ───────────────────────────────────────────────────────────
+function save(name, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime || 'text/plain' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const csvCell = (v) => { const s = (v === null || v === undefined) ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function downloadCSV(kind) {
+  if (!RES) return;
+  const R = RES, P = R.P, base = `${GENE.gene}_${GENE.transcript}`;
+  const meta = `${GENE.gene} ${GENE.transcript} exons ${R.from}-${R.to}; window ${P.minLen}-${P.maxLen} nt; GC ${P.gcMin}-${P.gcMax}%; Tm(${P.tmModel}) ${P.tmMin}-${P.tmMax}C; spacing ${P.spacing}; complexity ${P.cx}; paralog filter ${R.hasBg ? R.bgNames.join('+') + ' id>=' + (P.parThr * 100) + '% run>=' + P.parRun + ' ' + P.parMode : 'off'}`;
+  const rows = [];
+  if (kind === 'elements') {
+    rows.push(['element', 'type', 'genomic_start', 'genomic_end', 'length_bp', 'gc_pct', 'in_region', 'windows_passing', 'max_probes_no_paralog_filter', 'max_probes_final', 'lost_to_paralog', 'too_short', 'zero_pass', 'note', 'params']);
+    for (const e of R.elements.slice().sort((a, b) => (a.n - b.n) || (a.type === 'exon' ? -1 : 1)))
+      rows.push([e.name, e.type, e.start, e.end, e.len, e.gc.toFixed(1), e.inRegion ? 1 : 0, e.inRegion ? e.ncand : '', e.inRegion ? e.packedAll : '', e.inRegion ? e.final : '',
+                 e.inRegion && e.packedClean !== null ? e.packedAll - e.packedClean : '', e.tooShort ? 1 : 0, e.zeroPass ? 1 : 0, noteFor(e), rows.length === 1 ? meta : '']);
+    for (const j of R.junctions) rows.push([j.name, 'junction', '', '', '', '', 1, j.ncand, '', j.ok ? 1 : 0, '', '', j.ok ? 0 : 1, `min overhang ${P.ov} nt`, '']);
+    save(`${base}_capacity.csv`, [...rows.map(r => r.map(csvCell).join(','))].join('\n') + '\n', 'text/csv');
+  } else {
+    rows.push(['element', 'probe', 'start_in_element_1based', 'length', 'genomic_min', 'genomic_max', 'target_sense_5to3', 'probe_antisense_5to3', 'gc_pct', 'tm_nn_C', 'params']);
+    for (const e of R.elements.slice().sort((a, b) => (a.n - b.n) || (a.type === 'exon' ? -1 : 1))) {
+      e.picks.forEach((p, k) => {
+        const s = e.seq.substr(p[0], p[1]);
+        const gA = GENE.strand === 1 ? e.start + p[0] : e.end - p[0] - p[1] + 1;
+        rows.push([e.name, k + 1, p[0] + 1, p[1], gA, gA + p[1] - 1, s, revComp(s), gcPct(s).toFixed(1), tmOfSeq(revComp(s)).toFixed(1), rows.length === 1 ? meta : '']);
+      });
+    }
+    save(`${base}_probe_packing.csv`, [...rows.map(r => r.map(csvCell).join(','))].join('\n') + '\n', 'text/csv');
+  }
+}
+
+window.addEventListener('load', () => { loadExample(); });
+</script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>

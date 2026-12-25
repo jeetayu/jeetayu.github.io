@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Myeloid hotspot lookup + ISS probe helper — Jeet Biswas</title>
+<meta name="description" content="Look up recurrent cancer hotspots (cancerhotspots.org, GRCh37) for myeloid genes, and draft padlock-style ISS probe arms for a hotspot.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Source Sans 3",sans-serif;font-size:15px;background:#f2f5f6;color:#16222b}
+.shell{display:flex;flex-direction:column;height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#0b5c6b;text-decoration:none}
+.topbar-logo{font-size:18px;font-weight:700;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+.topbar-right{margin-left:auto}
+.pill{font-size:12px;font-weight:600;border:1px solid #b5d8dd;background:#eaf4f6;color:#0b5c6b;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.body-split{display:flex;flex:1;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:260px;flex-shrink:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;display:flex;flex-direction:column}
+.sb-group{border-bottom:1px solid #e6ebee;padding:12px 14px}
+.sb-heading{font-size:11.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#8c9ba4;margin-bottom:8px}
+.sb-search{width:100%;border:1px solid #c6d0d6;border-radius:6px;padding:8px 10px;font-size:15px}
+.sb-search:focus{outline:2px solid #0b5c6b;outline-offset:0}
+.glist{list-style:none}
+.glist li{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:5px;cursor:pointer;font-size:14.5px;min-height:34px}
+.glist li:hover{background:#f2f5f6}
+.glist li.sel{background:#eaf4f6;color:#0b5c6b;font-weight:600}
+.glist .tag{margin-left:auto;font-size:11px;color:#56676f;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.glist .tag.lit{color:#a05d00}
+.glist .tag.un{color:#8c9ba4}
+
+/* Main */
+.main{flex:1;overflow-y:auto;padding:18px 24px 40px;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d9e0e4;margin-bottom:14px}
+.tab{background:none;border:none;border-bottom:3px solid transparent;padding:9px 14px;font-size:15px;font-weight:600;color:#56676f;cursor:pointer}
+.tab.on{color:#0b5c6b;border-bottom-color:#0b5c6b}
+.banner{background:#fff;border:1px solid #d9e0e4;border-left:4px solid #0b5c6b;border-radius:6px;padding:9px 12px;font-size:13.5px;color:#34444f;margin-bottom:14px;line-height:1.45}
+.banner.warn{border-left-color:#c77d0a;background:#fffaf0}
+.card{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:600;margin-bottom:4px}
+.card h3{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#56676f;margin:12px 0 6px}
+.muted{color:#56676f;font-size:13.5px}
+.gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.links a,.btn{display:inline-block;font-size:13.5px;font-weight:600;color:#0b5c6b;background:#fff;border:1px solid #b5d8dd;border-radius:6px;padding:6px 11px;text-decoration:none;cursor:pointer;min-height:32px}
+.links a:hover,.btn:hover{background:#eaf4f6}
+.btn.pri{background:#0b5c6b;color:#fff;border-color:#0b5c6b}
+.btn.pri:hover{background:#094a57}
+.btn:disabled{opacity:.5;cursor:default}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.ctrl select,.ctrl input[type=number]{border:1px solid #c6d0d6;border-radius:6px;padding:5px 7px;font-size:14px}
+
+/* Lollipop */
+#lollipop{width:100%;overflow:hidden}
+#lollipop svg{display:block;max-width:100%}
+#lollipop text{font-family:"Source Sans 3",sans-serif}
+.lp{cursor:pointer}
+.lp.hl circle,.lp.hl path{stroke:#16222b;stroke-width:2.5}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#56676f;margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+/* Tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#56676f;text-align:left;padding:6px 8px;border-bottom:2px solid #d9e0e4;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #e6ebee;vertical-align:top}
+tr.hl td{background:#eaf4f6}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.chip{display:inline-block;margin:1px 3px 1px 0;padding:3px 8px;border:1px solid #b5d8dd;border-radius:12px;background:#f4fafb;color:#0b5c6b;font-size:13px;font-weight:600;cursor:pointer;min-height:26px}
+.chip:hover{background:#dff0f3}
+.chip.plain{cursor:default;background:#f2f5f6;border-color:#d9e0e4;color:#34444f}
+.chip small{font-weight:400;color:#56676f;margin-left:3px}
+.blood{color:#a0222c;font-weight:600}
+.tg{font-size:12.5px;color:#56676f}
+.tbl-note{font-size:12.5px;color:#56676f;margin-top:6px}
+
+/* Probe helper */
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+.form label{display:block;font-size:12px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.form input,.form select{width:100%;border:1px solid #c6d0d6;border-radius:6px;padding:8px 9px;font-size:15px;background:#fff}
+.form .wide{grid-column:1/-1}
+#status{font-size:14px;margin:10px 0;min-height:20px}
+#status.err{color:#a0222c}
+#status.ok{color:#0b5c6b}
+pre.seq,pre.sheet{font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.55;background:#f6f8f9;border:1px solid #e6ebee;border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre}
+pre.sheet{white-space:pre}
+.v{background:#ffe08a;font-weight:700;border-radius:2px}
+.vm{background:#f6b3b3;font-weight:700;border-radius:2px}
+.ua{color:#0b5c6b;font-weight:600}
+.da{color:#6a3d9a;font-weight:600}
+.flag{color:#a05d00;font-size:12.5px}
+.cand-sel{cursor:pointer}
+.foot{font-size:12.5px;color:#56676f;line-height:1.5;margin-top:18px;border-top:1px solid #d9e0e4;padding-top:10px}
+.empty{padding:40px 10px;text-align:center;color:#8c9ba4}
+
+@media (max-width:767px){
+  body{font-size:15px}
+  .main{padding:12px 12px 40px}
+  .card{padding:12px}
+  .tab{padding:9px 10px;font-size:14.5px}
+  .form{grid-template-columns:1fr}
+  html,body{overflow:auto}
+}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+  <span class="topbar-logo">Myeloid <em>hotspot lookup</em> + ISS probe helper</span>
+  <span class="topbar-sub">cancerhotspots.org &middot; GRCh37</span>
+  <div class="topbar-right"><span class="pill" id="pill">Loading&hellip;</span></div>
+</div>
+
+<div class="body-split">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-group">
+      <div class="sb-heading">Gene</div>
+      <input class="sb-search" id="gsearch" type="search" placeholder="Search gene, e.g. SF3B1" autocomplete="off" autocapitalize="characters" aria-label="Search gene">
+    </div>
+    <div class="sb-group" id="grp-myeloid">
+      <div class="sb-heading">Curated myeloid set</div>
+      <ul class="glist" id="list-myeloid"></ul>
+    </div>
+    <div class="sb-group" id="grp-other">
+      <div class="sb-heading" id="other-head">All other catalogue genes</div>
+      <ul class="glist" id="list-other"></ul>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="tabs" role="tablist">
+      <button class="tab on" id="tab-a" role="tab" aria-selected="true">Hotspot lookup</button>
+      <button class="tab" id="tab-b" role="tab" aria-selected="false">ISS / padlock probe helper</button>
+    </div>
+
+    <!-- ===================== PART A ===================== -->
+    <section id="part-a">
+      <div class="banner">All coordinates in this tool&rsquo;s hotspot data are <b>GRCh37 / hg19</b> (the build used by cancerhotspots.org). Counts are tumour samples from the 24,592-sample cancerhotspots.org v2 analysis; q-value is the significance of recurrence at that residue as reported there. <b>Not a clinical classification.</b></div>
+      <div id="gene-view"><div class="empty">Choose a gene on the left.</div></div>
+    </section>
+
+    <!-- ===================== PART B ===================== -->
+    <section id="part-b" style="display:none">
+      <div class="banner warn"><b>Design starting point &mdash; not validated.</b> Candidate padlock-style arms from a public reference sequence. They have not been BLASTed, checked for SNPs/paralogs/secondary structure, or tested. Sequence is fetched live from Ensembl REST (needs internet).</div>
+
+      <div class="card">
+        <h2>Target variant</h2>
+        <div class="form">
+          <div><label for="b-asm">Assembly</label>
+            <select id="b-asm"><option value="37">GRCh37 (matches the hotspot table)</option><option value="38">GRCh38</option></select></div>
+          <div><label for="b-gene">Gene symbol</label><input id="b-gene" value="JAK2" autocapitalize="characters" autocomplete="off"></div>
+          <div><label for="b-var">Variant (protein or coding)</label><input id="b-var" value="V617F" autocomplete="off" placeholder="V617F, p.W515L, c.1849G>T, L367"></div>
+          <div><label for="b-tx">Transcript (optional ENST)</label><input id="b-tx" placeholder="blank = Ensembl canonical" autocomplete="off"></div>
+          <div class="wide"><label for="b-strand">Strand the probe arms are designed against</label>
+            <select id="b-strand">
+              <option value="cdna">cDNA (antisense of mRNA) &mdash; usual padlock ISS after reverse transcription</option>
+              <option value="mrna">mRNA (sense) &mdash; probe binds RNA directly</option>
+              <option value="plus">Genomic DNA, plus strand</option>
+              <option value="minus">Genomic DNA, minus strand</option>
+            </select></div>
+          <div class="wide"><label for="b-disc">Discriminating (variant) base sits at</label>
+            <select id="b-disc">
+              <option value="5p">5&prime;-phosphate end of the 5&prime; arm (ligation-junction nucleotide)</option>
+              <option value="3p">3&prime; end of the 3&prime; arm</option>
+            </select></div>
+          <div><label for="b-tm">Target arm Tm (&deg;C)</label><input id="b-tm" type="number" value="60" min="40" max="80" step="1"></div>
+          <div><label for="b-min">Min arm length (nt)</label><input id="b-min" type="number" value="15" min="10" max="30"></div>
+          <div><label for="b-max">Max arm length (nt)</label><input id="b-max" type="number" value="30" min="12" max="40"></div>
+          <div><label for="b-na">Na&#8314; (mM)</label><input id="b-na" type="number" value="50" min="1" max="1000"></div>
+          <div><label for="b-oligo">Probe conc. (nM)</label><input id="b-oligo" type="number" value="250" min="1" max="10000"></div>
+        </div>
+        <div class="ctrl"><button class="btn pri" id="b-go">Fetch sequence &amp; design</button>
+          <span class="muted">Examples:</span>
+          <button class="btn" data-ex="JAK2|V617F">JAK2 V617F</button>
+          <button class="btn" data-ex="MPL|W515L">MPL W515L</button>
+          <button class="btn" data-ex="CALR|L367">CALR exon 9 (del52)</button>
+          <button class="btn" data-ex="SF3B1|K700E">SF3B1 K700E</button>
+        </div>
+        <div id="status"></div>
+      </div>
+
+      <div id="b-out"></div>
+    </section>
+
+    <div class="foot">
+      <b>Data &amp; citation.</b> Hotspot catalogue: cancerhotspots.org <code>hotspots_v2.xls</code> (retrieved 24 Dec 2026; file dated 19 Sep 2026), GRCh37. Please cite
+      Chang MT <i>et al.</i>, Nat Biotechnol 2016;34:155&ndash;163 and Chang MT <i>et al.</i>, Cancer Discov 2018;8:174&ndash;183 (and the hotspot additions credited on cancerhotspots.org).
+      Data are distributed by MSK under the ODC Open Database License (ODbL); the per-gene JSON files here are a derived database and stay under ODbL with attribution.
+      Residues marked &ldquo;union list only&rdquo; come from the MSK-IMPACT union v1+v2 hotspot list (no counts). Rows marked &ldquo;literature&rdquo; are hand-entered well-known drivers that are <i>absent</i> from the public catalogue (e.g. JAK2, CALR, MPL, NPM1, ASXL1) &mdash; verify against primary sources.
+      Protein lengths: UniProt. Probe-helper sequence: Ensembl REST. Tm: SantaLucia 1998 nearest-neighbour (DNA:DNA, no formamide), so absolute values will not match in-situ buffers &mdash; use them to balance arms against each other.
+      Padlock/ISS background: Ke R <i>et al.</i>, Nat Methods 2013.
+    </div>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ------------------------------------------------------------------ utils */
+var DATA = '../data/hotspots/';
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, parent, text) {
+  var e = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) { if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function rng(p) {
+  var a = String(p).split('-');
+  return [parseInt(a[0], 10), parseInt(a[a.length - 1], 10)];
+}
+function fmtQ(q) {
+  if (q === null || q === undefined) return '\u2013';
+  if (q === 0) return '<1e-300';
+  if (q < 0.001) return q.toExponential(1).replace('e-', 'e\u2212');
+  return q.toFixed(q < 0.01 ? 4 : 3);
+}
+function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function qColor(q) {
+  if (q === null || q === undefined) return '#8c9ba4';
+  if (q < 1e-6) return '#0b5c6b';
+  if (q < 1e-3) return '#2b8797';
+  if (q < 0.01) return '#6bb0ba';
+  return '#b5d8dd';
+}
+
+/* ------------------------------------------------------------- state / UI */
+var INDEX = [], CACHE = {}, CUR = null, ITEMS = [], SORT = 'pos', HINT = null, HINTGP = null;
+
+function showTab(which) {
+  var a = which === 'a';
+  $('part-a').style.display = a ? '' : 'none';
+  $('part-b').style.display = a ? 'none' : '';
+  $('tab-a').className = 'tab' + (a ? ' on' : '');
+  $('tab-b').className = 'tab' + (a ? '' : ' on');
+  $('tab-a').setAttribute('aria-selected', a ? 'true' : 'false');
+  $('tab-b').setAttribute('aria-selected', a ? 'false' : 'true');
+  if (a && CUR) drawLollipop();
+}
+$('tab-a').onclick = function () { showTab('a'); };
+$('tab-b').onclick = function () { showTab('b'); };
+
+function closeDrawer() {
+  var sb = $('sidebar');
+  if (sb) sb.classList.remove('sidebar-open');
+  var ov = document.querySelector('.sidebar-overlay');
+  if (ov) ov.classList.remove('sidebar-open');
+  var btn = document.querySelector('.app-hamburger');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function tagFor(x) {
+  if (x.cat === 'lit') return ['lit', 'lit'];
+  if (x.cat === 'union') return ['un', 'union'];
+  return ['', x.top ? x.top.replace('/', ' \u00d7') : ''];
+}
+function renderLists() {
+  var q = $('gsearch').value.trim().toUpperCase();
+  var m = $('list-myeloid'), o = $('list-other');
+  m.innerHTML = ''; o.innerHTML = '';
+  var nm = 0, no = 0, OMAX = 120;
+  INDEX.forEach(function (x) {
+    if (q && x.g.indexOf(q) === -1) return;
+    var li = document.createElement('li');
+    li.setAttribute('data-g', x.g);
+    if (CUR && CUR.g === x.g) li.className = 'sel';
+    var t = tagFor(x);
+    li.innerHTML = '<span>' + esc(x.g) + '</span><span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>';
+    if (x.m) { m.appendChild(li); nm++; }
+    else { if (no < OMAX) o.appendChild(li); no++; }
+  });
+  $('grp-myeloid').style.display = nm ? '' : 'none';
+  $('grp-other').style.display = no ? '' : 'none';
+  $('other-head').textContent = 'Other catalogue genes (' + no + ')' + (no > OMAX ? ' \u2013 type to narrow' : '');
+}
+$('gsearch').addEventListener('input', renderLists);
+$('sidebar').addEventListener('click', function (e) {
+  var li = e.target.closest ? e.target.closest('li[data-g]') : null;
+  if (li) { selectGene(li.getAttribute('data-g')); closeDrawer(); }
+});
+
+function loadGene(g) {
+  if (CACHE[g]) return Promise.resolve(CACHE[g]);
+  return fetch(DATA + encodeURIComponent(g) + '.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (d) { CACHE[g] = d; return d; });
+}
+
+function selectGene(g) {
+  $('gene-view').innerHTML = '<div class="empty">Loading ' + esc(g) + '&hellip;</div>';
+  showTab('a');
+  loadGene(g).then(function (d) {
+    CUR = d;
+    try { history.replaceState(null, '', '#' + g); } catch (e) { /* file:// */ }
+    buildItems();
+    renderGene();
+    renderLists();
+    $('b-gene').value = g;
+  }).catch(function (e) {
+    $('gene-view').innerHTML = '<div class="banner warn">Could not load data for ' + esc(g) + ' (' + esc(e.message) +
+      '). If you opened this file directly from disk, serve it over http (e.g. <code>python3 -m http.server</code>).</div>';
+  });
+}
+
+/* --------------------------------------------------------------- Part A */
+function firstPos(str) {
+  var m = /(\d+)/.exec(str);
+  return m ? parseInt(m[1], 10) : 0;
+}
+function buildItems() {
+  var d = CUR, it = [];
+  (d.s || []).forEach(function (x, i) { it.push({ k: 'snv', id: 's' + i, pos: x.p, end: x.p, n: x.n, q: x.q, x: x }); });
+  (d.sp || []).forEach(function (x, i) { it.push({ k: 'sp', id: 'p' + i, pos: x.p, end: x.p, n: x.n, q: x.q, x: x }); });
+  (d.i || []).forEach(function (x, i) { var r = rng(x.p); it.push({ k: 'ind', id: 'i' + i, pos: r[0], end: r[1], n: x.n, q: x.q, x: x }); });
+  (d.u || []).forEach(function (x, i) { var p = firstPos(x.c[0]); it.push({ k: 'un', id: 'u' + i, pos: p, end: p, n: 0, q: null, x: x }); });
+  (d.lit || []).forEach(function (x, i) { var r = rng(x.p); it.push({ k: 'lit', id: 'l' + i, pos: r[0], end: r[1], n: 0, q: null, x: x }); });
+  ITEMS = it;
+}
+
+function extLinks(g, up) {
+  var h = '';
+  h += '<a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=' + encodeURIComponent(g + '[gene]') + '" target="_blank" rel="noopener">ClinVar</a>';
+  h += '<a href="https://www.cbioportal.org/results/mutations?cancer_study_list=msk_impact_2017&case_set_id=msk_impact_2017_all&gene_list=' + encodeURIComponent(g) + '&Action=Submit" target="_blank" rel="noopener">cBioPortal (MSK-IMPACT 2017)</a>';
+  h += '<a href="https://www.oncokb.org/gene/' + encodeURIComponent(g) + '" target="_blank" rel="noopener">OncoKB</a>';
+  h += '<a href="https://www.ncbi.nlm.nih.gov/gene/?term=' + encodeURIComponent(g + '[sym] AND human[orgn]') + '" target="_blank" rel="noopener">NCBI Gene</a>';
+  if (up) h += '<a href="https://www.uniprot.org/uniprotkb/' + encodeURIComponent(up) + '/entry" target="_blank" rel="noopener">UniProt ' + esc(up) + '</a>';
+  h += '<a href="https://www.cancerhotspots.org/" target="_blank" rel="noopener">cancerhotspots.org</a>';
+  return h;
+}
+
+function renderGene() {
+  var d = CUR, nS = (d.s || []).length, nI = (d.i || []).length, nU = (d.u || []).length, nL = (d.lit || []).length, nP = (d.sp || []).length;
+  var h = '<div class="card"><div class="gh"><h2>' + esc(d.g) + '</h2><span class="muted">' + d.len + ' aa' + (d.lenApprox ? ' (approx.)' : '') +
+    ' &middot; GRCh37 hotspots: ' + nS + ' residue' + (nS === 1 ? '' : 's') +
+    (nP ? ', ' + nP + ' splice' : '') + (nI ? ', ' + nI + ' in-frame indel region' + (nI === 1 ? '' : 's') : '') +
+    (nU ? ', ' + nU + ' union-list-only' : '') + (nL ? ', ' + nL + ' literature' : '') + '</span></div>';
+  if (!nS && !nI && !nP && nL) {
+    h += '<div class="banner warn" style="margin-top:8px">No hotspot for ' + esc(d.g) + ' in the public catalogue (cancerhotspots.org v2) or the MSK union list. The entries below are well-known recurrent lesions entered by hand from the literature &mdash; no counts or q-values.</div>';
+  }
+  h += '<div class="links">' + extLinks(d.g, d.up) + '</div>';
+  h += '<h3>Lollipop (position along protein)</h3><div id="lollipop"></div><div class="legend" id="legend"></div></div>';
+  h += '<div class="card" id="tables"></div>';
+  $('gene-view').innerHTML = h;
+  renderTables();
+  drawLollipop();
+}
+
+function lollipopLabel(it) {
+  if (it.k === 'snv') return it.x.r + it.x.p;
+  if (it.k === 'sp') return it.x.p + '\u2009sp';
+  if (it.k === 'lit') return String(it.x.label).split(' ')[0];
+  if (it.k === 'un') return it.x.c[0];
+  return '';
+}
+
+function drawLollipop() {
+  var box = $('lollipop');
+  if (!box || !CUR) return;
+  box.innerHTML = '';
+  var len = CUR.len;
+  var W = Math.max(320, box.clientWidth || 700);
+  var ml = 28, mr = 18, top = 22, maxStem = 140;
+  var axisY = top + maxStem + 28;
+  function X(p) { return ml + (Math.min(Math.max(p, 1), len) - 1) / Math.max(len - 1, 1) * (W - ml - mr); }
+  var maxN = 1;
+  ITEMS.forEach(function (it) { if (it.k === 'snv' || it.k === 'sp') maxN = Math.max(maxN, it.n); });
+
+  // indel rows (greedy stacking)
+  var rows = [];
+  var inds = ITEMS.filter(function (it) { return it.k === 'ind' || (it.k === 'lit' && it.end > it.pos); });
+  inds.sort(function (a, b) { return a.pos - b.pos; });
+  inds.forEach(function (it) {
+    var r = 0;
+    while (rows[r] !== undefined && X(it.pos) < rows[r] + 3) r++;
+    it.row = r;
+    rows[r] = Math.max(X(it.end), X(it.pos) + 6);
+  });
+  var H = axisY + 44 + rows.length * 13 + 8;
+  var svg = S('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Hotspot lollipop plot for ' + CUR.g }, box);
+
+  // protein bar + ticks
+  S('rect', { x: X(1), y: axisY, width: X(len) - X(1), height: 10, rx: 3, fill: '#e6f0f2', stroke: '#b5d8dd' }, svg);
+  var step = 50;
+  [50, 100, 200, 250, 500, 1000].some(function (s) { step = s; return len / s <= 8; });
+  for (var t = step; t < len; t += step) {
+    S('line', { x1: X(t), x2: X(t), y1: axisY + 10, y2: axisY + 15, stroke: '#8c9ba4' }, svg);
+    S('text', { x: X(t), y: axisY + 27, 'text-anchor': 'middle', 'font-size': 11, fill: '#56676f' }, svg, t);
+  }
+  S('text', { x: X(1), y: axisY + 27, 'text-anchor': 'start', 'font-size': 11, fill: '#56676f' }, svg, '1');
+  S('text', { x: X(len), y: axisY + 27, 'text-anchor': 'end', 'font-size': 11, fill: '#56676f' }, svg, len + ' aa');
+
+  // indel bars
+  inds.forEach(function (it) {
+    var y = axisY + 34 + it.row * 13;
+    var g = S('g', { 'class': 'lp', 'data-id': it.id }, svg);
+    S('title', {}, g, it.k === 'lit' ? (it.x.label + ' (literature)') : ('in-frame indel region ' + it.x.p + ', n=' + it.n + ', q=' + fmtQ(it.q)));
+    if (it.k === 'lit') {
+      S('rect', { x: X(it.pos), y: y, width: Math.max(4, X(it.end) - X(it.pos)), height: 9, rx: 2, fill: '#fff', stroke: '#c77d0a', 'stroke-dasharray': '3 2' }, g);
+    } else {
+      S('rect', { x: X(it.pos), y: y, width: Math.max(4, X(it.end) - X(it.pos)), height: 9, rx: 2, fill: '#c77d0a', 'fill-opacity': 0.8 }, g);
+    }
+  });
+
+  // lollipops (draw low-n first so big ones sit on top)
+  var pts = ITEMS.filter(function (it) { return it.k !== 'ind' && !(it.k === 'lit' && it.end > it.pos); });
+  pts.forEach(function (it) {
+    if (it.k === 'snv' || it.k === 'sp') it.h = 16 + (maxStem - 20) * Math.sqrt(it.n / maxN);
+    else if (it.k === 'lit') it.h = 52;
+    else it.h = 12;
+    it.r = (it.k === 'snv' || it.k === 'sp') ? 4.5 + 4.5 * Math.sqrt(it.n / maxN) : (it.k === 'lit' ? 6 : 3);
+  });
+  pts.sort(function (a, b) { return a.h - b.h; });
+  pts.forEach(function (it) {
+    var x = X(it.pos), y = axisY - it.h;
+    var g = S('g', { 'class': 'lp', 'data-id': it.id }, svg);
+    var tip = '';
+    if (it.k === 'snv') tip = it.x.r + it.x.p + ' \u2014 n=' + it.n + ', q=' + fmtQ(it.q);
+    else if (it.k === 'sp') tip = 'splice site at ' + it.x.p + ' \u2014 n=' + it.n + ', q=' + fmtQ(it.q);
+    else if (it.k === 'un') tip = it.x.c.join(', ') + ' (union list only; no counts)';
+    else tip = it.x.label + ' (literature; not in catalogue)';
+    S('title', {}, g, tip);
+    S('line', { x1: x, x2: x, y1: axisY, y2: y + it.r, stroke: it.k === 'un' ? '#b8c3c9' : (it.k === 'lit' ? '#a05d00' : '#6b7f89'), 'stroke-width': 1.3, 'stroke-dasharray': it.k === 'lit' ? '3 2' : '' }, g);
+    if (it.k === 'sp') {
+      S('path', { d: 'M' + x + ' ' + (y - it.r) + ' L' + (x + it.r) + ' ' + y + ' L' + x + ' ' + (y + it.r) + ' L' + (x - it.r) + ' ' + y + ' Z', fill: qColor(it.q), stroke: '#fff', 'stroke-width': 1 }, g);
+    } else if (it.k === 'lit') {
+      S('circle', { cx: x, cy: y, r: it.r, fill: '#fff', stroke: '#a05d00', 'stroke-width': 2, 'stroke-dasharray': '3 2' }, g);
+    } else if (it.k === 'un') {
+      S('circle', { cx: x, cy: y, r: it.r, fill: '#c6d0d6', stroke: '#fff' }, g);
+    } else {
+      S('circle', { cx: x, cy: y, r: it.r, fill: qColor(it.q), stroke: '#fff', 'stroke-width': 1 }, g);
+    }
+    it.px = x; it.py = y;
+  });
+
+  // labels: lit first, then by n, skip overlaps
+  var lab = pts.filter(function (it) { return it.k !== 'un'; }).sort(function (a, b) {
+    return (b.k === 'lit' ? 1e9 : b.n) - (a.k === 'lit' ? 1e9 : a.n);
+  });
+  var placed = [], nlab = 0;
+  lab.forEach(function (it) {
+    if (nlab >= 14) return;
+    var txt = lollipopLabel(it), w = txt.length * 6.6 + 4, h = 13;
+    var cx = Math.min(Math.max(it.px, ml + w / 2 - 14), W - w / 2 - 2);
+    var ly = it.py - it.r - 4;
+    var box1 = { x0: cx - w / 2, x1: cx + w / 2, y0: ly - h, y1: ly };
+    for (var i = 0; i < placed.length; i++) {
+      var b = placed[i];
+      if (box1.x0 < b.x1 && box1.x1 > b.x0 && box1.y0 < b.y1 && box1.y1 > b.y0) return;
+    }
+    if (ly - h < 2) return;
+    placed.push(box1); nlab++;
+    S('text', { x: cx, y: ly - 1, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: it.k === 'lit' ? '#a05d00' : '#16222b' }, svg, txt);
+  });
+  if (!ITEMS.length) S('text', { x: W / 2, y: 60, 'text-anchor': 'middle', 'font-size': 13, fill: '#8c9ba4' }, svg, 'No hotspot entries for this gene.');
+
+  var lg = [];
+  lg.push('<span><i style="background:#0b5c6b"></i>q&lt;1e-6</span><span><i style="background:#2b8797"></i>q&lt;1e-3</span><span><i style="background:#6bb0ba"></i>q&lt;0.01</span><span><i style="background:#b5d8dd"></i>q&ge;0.01</span>');
+  lg.push('<span>stem height / size = tumour samples (sqrt scale)</span>');
+  if (ITEMS.some(function (i) { return i.k === 'ind'; })) lg.push('<span><i style="background:#c77d0a;border-radius:2px"></i>in-frame indel region</span>');
+  if (ITEMS.some(function (i) { return i.k === 'sp'; })) lg.push('<span>&#9670; splice-site hotspot</span>');
+  if (ITEMS.some(function (i) { return i.k === 'un'; })) lg.push('<span><i style="background:#c6d0d6"></i>union list only (no counts)</span>');
+  if (ITEMS.some(function (i) { return i.k === 'lit'; })) lg.push('<span><i style="background:#fff;border:2px dashed #a05d00;width:8px;height:8px"></i>literature, not in catalogue</span>');
+  $('legend').innerHTML = lg.join('');
+}
+
+function hlRow(id, on, scroll) {
+  var trs = document.querySelectorAll('tr[data-id]');
+  for (var i = 0; i < trs.length; i++) {
+    var m = trs[i].getAttribute('data-id') === id;
+    trs[i].className = (on && m) ? 'hl' : '';
+    if (on && m && scroll) trs[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  var gs = document.querySelectorAll('#lollipop .lp');
+  for (var j = 0; j < gs.length; j++) {
+    gs[j].setAttribute('class', 'lp' + ((on && gs[j].getAttribute('data-id') === id) ? ' hl' : ''));
+  }
+}
+
+function organText(list) {
+  if (!list || !list.length) return '';
+  var out = [], blood = null;
+  list.forEach(function (o, i) { if (o[0] === 'blood') blood = o; if (i < 3) out.push(o); });
+  if (blood && out.indexOf(blood) === -1) out.push(blood);
+  return out.map(function (o) {
+    var s = esc(o[0]) + ' ' + o[1];
+    return o[0] === 'blood' ? '<span class="blood">' + s + '</span>' : s;
+  }).join(', ');
+}
+function gpText(gp) {
+  if (!gp || !gp.length) return '';
+  return gp.slice(0, 2).map(function (g) {
+    return (g.length === 3) ? ('chr' + esc(g[0]) + ':' + fmtN(g[1]) + ' <span class="tg">(' + g[2] + ')</span>')
+                            : ('chr' + esc(g[0]) + ':' + fmtN(g[1]) + ' ' + esc(g[2]) + '&gt;' + esc(g[3]));
+  }).join('<br>');
+}
+function clinvarLink(g, term) {
+  return '<a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=' + encodeURIComponent(g + ' ' + term) + '" target="_blank" rel="noopener">ClinVar</a>';
+}
+
+function renderTables() {
+  var d = CUR, g = d.g, h = '';
+  var cmp = SORT === 'n' ? function (a, b) { return (b.n - a.n) || (a.pos - b.pos); } : function (a, b) { return a.pos - b.pos; };
+  h += '<div class="ctrl"><label for="sortsel">Sort by</label><select id="sortsel"><option value="pos"' + (SORT === 'pos' ? ' selected' : '') + '>position</option><option value="n"' + (SORT === 'n' ? ' selected' : '') + '>sample count</option></select>' +
+    '<button class="btn" id="tsvbtn">Download table (TSV)</button></div>';
+
+  var snv = ITEMS.filter(function (i) { return i.k === 'snv' || i.k === 'sp'; }).sort(cmp);
+  if (snv.length) {
+    h += '<h3>Single-residue hotspots (GRCh37)</h3><div class="tw"><table><thead><tr><th>Residue</th><th>Amino-acid changes (samples)</th><th class="num">n</th><th class="num">q-value</th><th>Top tissues (samples)</th><th>GRCh37 position (n)</th><th></th></tr></thead><tbody>';
+    snv.forEach(function (it) {
+      var x = it.x;
+      if (it.k === 'sp') {
+        h += '<tr data-id="' + it.id + '"><td><b>splice @ ' + x.p + '</b></td><td><span class="chip plain">splice-site</span></td><td class="num">' + x.n + '</td><td class="num">' + fmtQ(x.q) + '</td><td></td><td class="mono">' + gpText(x.gp) + '</td><td></td></tr>';
+        return;
+      }
+      var chips = (x.v || []).map(function (v) {
+        return '<button class="chip" data-act="probe" data-id="' + it.id + '" data-v="' + esc(v[0]) + '" title="Open ' + esc(g + ' ' + x.r + x.p + v[0]) + ' in the probe helper">' + esc(x.r + x.p + v[0]) + '<small>' + v[1] + '</small></button>';
+      }).join('');
+      if (x.syn) chips += '<span class="chip plain" title="synonymous changes counted at this residue">' + esc(x.r + x.p) + '=<small>' + x.syn + '</small></span>';
+      var tt = (x.t || []).slice(0, 3).map(function (t) { return esc(t[0]) + ' ' + t[1]; }).join(', ');
+      h += '<tr data-id="' + it.id + '"><td><b>' + esc(x.r + x.p) + '</b></td><td>' + chips + '</td><td class="num">' + x.n + '</td><td class="num">' + fmtQ(x.q) + '</td><td>' + organText(x.o) +
+        (tt ? '<div class="tg">types: ' + tt + '</div>' : '') + '</td><td class="mono">' + gpText(x.gp) + '</td><td>' + clinvarLink(g, x.r + x.p) + '</td></tr>';
+    });
+    h += '</tbody></table></div><div class="tbl-note">Click an amino-acid change to open it in the probe helper. Sample counts per change come from the catalogue; position column lists the genomic base(s) behind the residue (GRCh37, plus strand).</div>';
+  }
+
+  var ind = ITEMS.filter(function (i) { return i.k === 'ind'; }).sort(cmp);
+  if (ind.length) {
+    h += '<h3>In-frame indel hotspot regions (GRCh37)</h3><div class="tw"><table><thead><tr><th>Region (aa)</th><th>Variants seen (samples)</th><th class="num">n</th><th class="num">q-value</th><th>Top tissues</th><th>GRCh37 start (n)</th><th></th></tr></thead><tbody>';
+    ind.forEach(function (it) {
+      var x = it.x;
+      var chips = (x.v || []).map(function (v) { return '<span class="chip plain">' + esc(v[0]) + '<small>' + v[1] + '</small></span>'; }).join('');
+      h += '<tr data-id="' + it.id + '"><td><b>' + esc(x.p) + '</b></td><td>' + chips + '</td><td class="num">' + x.n + '</td><td class="num">' + fmtQ(x.q) + '</td><td>' + organText(x.o) + '</td><td class="mono">' + gpText(x.gp) + '</td><td><button class="chip" data-act="local" data-pos="' + it.pos + '" title="Show the local reference sequence">sequence</button></td></tr>';
+    });
+    h += '</tbody></table></div><div class="tbl-note">Indel probes need indel-specific design; the helper only shows the local reference sequence.</div>';
+  }
+
+  var lit = ITEMS.filter(function (i) { return i.k === 'lit'; }).sort(cmp);
+  if (lit.length) {
+    h += '<h3>Literature entries (not in the catalogue)</h3><div class="tw"><table><thead><tr><th>Lesion</th><th>HGVS c. (usual)</th><th>Note</th><th></th></tr></thead><tbody>';
+    lit.forEach(function (it) {
+      var x = it.x, btn = '';
+      if (x.kind === 'snv') btn = '<button class="chip" data-act="probe" data-id="' + it.id + '" data-v="' + esc(x.alt) + '">probe helper</button>';
+      else if (x.kind === 'indel') btn = '<button class="chip" data-act="local" data-pos="' + it.pos + '">local sequence</button>';
+      h += '<tr data-id="' + it.id + '"><td><b>' + esc(x.label) + '</b><div class="tg">aa ' + esc(x.p) + '</div></td><td class="mono">' + esc(x.hgvs || '') + '</td><td>' + esc(x.note || '') + '</td><td>' + btn + ' ' + (x.kind === 'snv' ? clinvarLink(g, x.ref + x.p + x.alt) : '') + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+
+  var un = ITEMS.filter(function (i) { return i.k === 'un'; }).sort(cmp);
+  if (un.length) {
+    h += '<h3>Union list only (no counts / q-values)</h3><div class="tw"><table><thead><tr><th>Protein change(s)</th><th>GRCh37 position</th><th></th></tr></thead><tbody>';
+    un.forEach(function (it) {
+      var x = it.x;
+      var chips = x.c.map(function (c) {
+        var m = /^([A-Z])(\d+)([A-Z*])$/.exec(c);
+        return m ? '<button class="chip" data-act="probe" data-id="' + it.id + '" data-v="' + esc(m[3]) + '" data-r="' + m[1] + '" data-p="' + m[2] + '">' + esc(c) + '</button>' : '<span class="chip plain">' + esc(c) + '</span>';
+      }).join('');
+      h += '<tr data-id="' + it.id + '"><td>' + chips + '</td><td class="mono">' + gpText([x.gp]) + '</td><td>' + clinvarLink(g, x.c[0]) + '</td></tr>';
+    });
+    h += '</tbody></table></div><div class="tbl-note">From the MSK-IMPACT union v1+v2 hotspot list; residues here were not in the cancerhotspots.org v2 sheets.</div>';
+  }
+  if (!snv.length && !ind.length && !lit.length && !un.length) h += '<div class="empty">No entries.</div>';
+  $('tables').innerHTML = h;
+  var ss = $('sortsel');
+  if (ss) ss.onchange = function () { SORT = ss.value; renderTables(); };
+  var tb = $('tsvbtn');
+  if (tb) tb.onclick = downloadTSV;
+}
+
+function downloadTSV() {
+  var d = CUR, rows = [['gene', 'type', 'residue_or_region', 'changes_with_counts', 'n_samples', 'q_value', 'GRCh37_positions']];
+  ITEMS.forEach(function (it) {
+    var x = it.x, ch = '', pos = '';
+    if (it.k === 'snv') { ch = (x.v || []).map(function (v) { return x.r + x.p + v[0] + ':' + v[1]; }).join(';'); }
+    if (it.k === 'ind') { ch = (x.v || []).map(function (v) { return v[0] + ':' + v[1]; }).join(';'); }
+    if (it.k === 'un') { ch = x.c.join(';'); }
+    if (it.k === 'lit') { ch = x.label; }
+    if (x.gp) pos = (it.k === 'un' ? [x.gp] : x.gp).map(function (g) { return g.join(':'); }).join(';');
+    rows.push([d.g, it.k, it.k === 'snv' ? x.r + x.p : (it.k === 'sp' ? 'splice@' + x.p : (it.k === 'lit' ? x.p : (it.k === 'un' ? x.c[0] : x.p))), ch, it.n || '', it.q === null ? '' : it.q, pos]);
+  });
+  var txt = rows.map(function (r) { return r.join('\t'); }).join('\n') + '\n';
+  download(d.g + '_hotspots_GRCh37.tsv', txt);
+}
+function download(name, txt) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  var chip = t.closest ? t.closest('[data-act]') : null;
+  if (chip) {
+    var act = chip.getAttribute('data-act');
+    if (act === 'probe') {
+      var id = chip.getAttribute('data-id'), it = null;
+      ITEMS.forEach(function (i) { if (i.id === id) it = i; });
+      var alt = chip.getAttribute('data-v'), ref, pos;
+      if (it && it.k === 'snv') { ref = it.x.r; pos = it.x.p; HINT = codonHint(it.x.c, ref, alt); HINTGP = it.x.gp; }
+      else if (it && it.k === 'lit') { ref = it.x.ref; pos = it.x.p; HINT = null; HINTGP = null; }
+      else { ref = chip.getAttribute('data-r'); pos = chip.getAttribute('data-p'); HINT = null; HINTGP = null; }
+      openHelper(CUR.g, ref + pos + alt);
+    } else if (act === 'local') {
+      HINT = null; HINTGP = null;
+      openHelper(CUR.g, chip.getAttribute('data-pos'));
+    }
+    return;
+  }
+  var gel = t.closest ? t.closest('#lollipop .lp') : null;
+  if (gel) { hlRow(gel.getAttribute('data-id'), true, true); return; }
+});
+document.addEventListener('mouseover', function (e) {
+  var tr = e.target.closest ? e.target.closest('#tables tr[data-id]') : null;
+  if (tr) hlRow(tr.getAttribute('data-id'), true, false);
+});
+window.addEventListener('resize', function () { if (CUR && $('part-a').style.display !== 'none') drawLollipop(); });
+
+/* --------------------------------------------------------------- Part B */
+var BASES = 'TCAG', CT = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+var CODON = {};
+(function () {
+  var i = 0;
+  for (var a = 0; a < 4; a++) for (var b = 0; b < 4; b++) for (var c = 0; c < 4; c++) { CODON[BASES[a] + BASES[b] + BASES[c]] = CT[i++]; }
+})();
+var AA3 = { Ala: 'A', Arg: 'R', Asn: 'N', Asp: 'D', Cys: 'C', Gln: 'Q', Glu: 'E', Gly: 'G', His: 'H', Ile: 'I', Leu: 'L', Lys: 'K', Met: 'M', Phe: 'F', Pro: 'P', Ser: 'S', Thr: 'T', Trp: 'W', Tyr: 'Y', Val: 'V', Ter: '*' };
+var COMP = { A: 'T', C: 'G', G: 'C', T: 'A', N: 'N' };
+function rc(s) {
+  var o = '';
+  for (var i = s.length - 1; i >= 0; i--) o += COMP[s[i]] || 'N';
+  return o;
+}
+function comp1(b) { return COMP[b] || 'N'; }
+function translate(c) { return CODON[c] || 'X'; }
+function hamming(a, b) { var n = 0; for (var i = 0; i < 3; i++) if (a[i] !== b[i]) n++; return n; }
+function isTransition(a, b) { return (a === 'A' && b === 'G') || (a === 'G' && b === 'A') || (a === 'C' && b === 'T') || (a === 'T' && b === 'C'); }
+function altCodons(wt, aa) {
+  var out = [], best = 9;
+  Object.keys(CODON).forEach(function (c) {
+    if (CODON[c] !== aa) return;
+    var d = hamming(wt, c);
+    if (d === 0) return;
+    if (d < best) { best = d; out = []; }
+    if (d === best) out.push(c);
+  });
+  out.sort(function (a, b) {
+    var ta = 0, tb = 0;
+    for (var i = 0; i < 3; i++) {
+      if (wt[i] !== a[i] && isTransition(wt[i], a[i])) ta++;
+      if (wt[i] !== b[i] && isTransition(wt[i], b[i])) tb++;
+    }
+    return (tb - ta) || (a < b ? -1 : 1);
+  });
+  return { codons: out, dist: best };
+}
+function codonHint(pairs, ref, alt) {
+  var out = null;
+  (pairs || []).some(function (p) {
+    var a = String(p[0]).split('/');
+    if (a.length !== 2) return false;
+    var w = a[0].toUpperCase(), m = a[1].toUpperCase();
+    if (translate(w) === ref && translate(m) === alt) { out = { wt: w, mt: m }; return true; }
+    return false;
+  });
+  return out;
+}
+
+/* nearest-neighbour Tm, SantaLucia 1998 unified (DNA:DNA), probe in excess */
+var NN = {
+  AA: [-7.9, -22.2], AT: [-7.2, -20.4], TA: [-7.2, -21.3], CA: [-8.5, -22.7], GT: [-8.4, -22.4],
+  CT: [-7.8, -21.0], GA: [-8.2, -22.2], CG: [-10.6, -27.2], GC: [-9.8, -24.4], GG: [-8.0, -19.9]
+};
+function tmNN(seq, naMM, probeNM) {
+  var dH = 0, dS = 0, i, n = seq.length;
+  for (i = 0; i < n - 1; i++) {
+    var di = seq.substr(i, 2), p = NN[di] || NN[rc(di)];
+    dH += p[0]; dS += p[1];
+  }
+  [seq[0], seq[n - 1]].forEach(function (b) {
+    if (b === 'G' || b === 'C') { dH += 0.1; dS += -2.8; } else { dH += 2.3; dS += 4.1; }
+  });
+  dS += 0.368 * (n - 1) * Math.log(naMM / 1000);
+  var R = 1.987, C = probeNM * 1e-9;
+  return (1000 * dH) / (dS + R * Math.log(C)) - 273.15;
+}
+function gcPct(s) { var n = 0; for (var i = 0; i < s.length; i++) if (s[i] === 'G' || s[i] === 'C') n++; return 100 * n / s.length; }
+function maxRun(s) { var m = 1, c = 1; for (var i = 1; i < s.length; i++) { c = s[i] === s[i - 1] ? c + 1 : 1; if (c > m) m = c; } return m; }
+
+function designCandidates(Twt, Tmut, v, disc, o) {
+  var n = Tmut.length, U = [], D = [], L;
+  for (L = o.minL; L <= o.maxL; L++) {
+    var s = disc === '5p' ? v - L + 1 : v - L, e = disc === '5p' ? v + 1 : v;
+    if (s < 0) break;
+    var sm = Tmut.slice(s, e);
+    U.push({ L: L, seg: sm, wt: Twt.slice(s, e), tm: tmNN(sm, o.na, o.oligo), gc: gcPct(sm), run: maxRun(sm) });
+  }
+  for (L = o.minL; L <= o.maxL; L++) {
+    var s2 = disc === '5p' ? v + 1 : v, e2 = disc === '5p' ? v + 1 + L : v + L;
+    if (e2 > n) break;
+    var dm = Tmut.slice(s2, e2);
+    D.push({ L: L, seg: dm, wt: Twt.slice(s2, e2), tm: tmNN(dm, o.na, o.oligo), gc: gcPct(dm), run: maxRun(dm) });
+  }
+  function pen(a) { return (a.gc < 30 || a.gc > 70 ? 3 : 0) + (a.run >= 5 ? 3 : 0); }
+  var out = [];
+  U.forEach(function (a) {
+    D.forEach(function (b) {
+      var sc = Math.abs(a.tm - o.tm) + Math.abs(b.tm - o.tm) + pen(a) + pen(b);
+      out.push({ u: a, d: b, score: sc });
+    });
+  });
+  out.sort(function (x, y) { return (x.score - y.score) || ((x.u.L + x.d.L) - (y.u.L + y.d.L)); });
+  return out.slice(0, 5);
+}
+function flagsFor(c) {
+  var f = [];
+  [['5\u2032 arm', c.u], ['3\u2032 arm', c.d]].forEach(function (p) {
+    if (p[1].gc < 35 || p[1].gc > 65) f.push(p[0] + ' GC ' + p[1].gc.toFixed(0) + '%');
+    if (p[1].run >= 5) f.push(p[0] + ' has a ' + p[1].run + '-nt homopolymer');
+  });
+  if (Math.abs(c.u.tm - c.d.tm) > 3) f.push('arm Tm differ by ' + Math.abs(c.u.tm - c.d.tm).toFixed(1) + '\u00b0C');
+  return f;
+}
+
+/* ---------------- Ensembl ---------------- */
+function ensBase(asm) { return asm === '38' ? 'https://rest.ensembl.org' : 'https://grch37.rest.ensembl.org'; }
+async function ens(asm, path) {
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, 30000);
+  try {
+    var r = await fetch(ensBase(asm) + path, { headers: { 'Accept': 'application/json' }, signal: ctrl.signal });
+    if (!r.ok) {
+      var tx = '';
+      try { tx = (await r.text()).slice(0, 160); } catch (e) { /* ignore */ }
+      throw new Error('Ensembl ' + r.status + (r.status === 429 ? ' (rate limited; wait a few seconds)' : '') + ' ' + tx);
+    }
+    return await r.json();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Ensembl request timed out');
+    if (e instanceof TypeError) throw new Error('Could not reach Ensembl REST (offline, or blocked by the browser)');
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+function parseVariant(raw) {
+  var s = raw.trim().replace(/^p\./i, '');
+  if (/^[A-Z][a-z]{2}\d+/.test(s)) s = s.replace(/[A-Z][a-z]{2}/g, function (m) { return AA3[m] || m; });
+  var m = /^c\.(\d+)([ACGT])>([ACGT])$/i.exec(raw.trim());
+  if (m) return { type: 'c', cpos: parseInt(m[1], 10), cref: m[2].toUpperCase(), calt: m[3].toUpperCase() };
+  m = /^([A-Z*])(\d+)([A-Z*])$/.exec(s);
+  if (m && m[1] !== m[3]) return { type: 'p', ref: m[1], pos: parseInt(m[2], 10), alt: m[3] };
+  m = /^([A-Z*])?(\d+)(.*)$/.exec(s);
+  if (m) return { type: 'local', ref: m[1] || null, pos: parseInt(m[2], 10), rest: m[3] || '' };
+  return null;
+}
+
+async function fetchCtx(asm, gene, txIn, pos, setStatus) {
+  setStatus('Looking up ' + gene + ' on Ensembl (' + (asm === '38' ? 'GRCh38' : 'GRCh37') + ')\u2026');
+  var g = await ens(asm, '/lookup/symbol/homo_sapiens/' + encodeURIComponent(gene) + '?expand=1');
+  var txs = (g.Transcript || []).filter(function (t) { return t.Translation; });
+  if (!txs.length) throw new Error('No protein-coding transcript found for ' + gene);
+  var tx = null;
+  if (txIn) {
+    var want = txIn.replace(/\..*$/, '').toUpperCase();
+    txs.forEach(function (t) { if (t.id.toUpperCase() === want) tx = t; });
+    if (!tx) throw new Error('Transcript ' + txIn + ' is not a protein-coding transcript of ' + gene + ' in this assembly');
+  } else {
+    txs.forEach(function (t) { if (t.is_canonical === 1 && !tx) tx = t; });
+    if (!tx) { tx = txs.slice().sort(function (a, b) { return b.Translation.length - a.Translation.length; })[0]; }
+  }
+  setStatus('Fetching coding sequence of ' + tx.id + '\u2026');
+  var cds = (await ens(asm, '/sequence/id/' + tx.id + '?type=cds')).seq.toUpperCase();
+  var ctx = { asm: asm, gene: gene, strand: g.strand, chr: g.seq_region_name, tid: tx.id, pid: tx.Translation.id, plen: tx.Translation.length, cds: cds, pos: pos, gc: null, win: null, mapErr: null, ensVer: g.assembly_name || '' };
+  try {
+    setStatus('Mapping codon ' + pos + ' to the genome\u2026');
+    var mp = await ens(asm, '/map/translation/' + tx.Translation.id + '/' + pos + '..' + pos);
+    var segs = (mp.mappings || []).filter(function (x) { return x.seq_region_name !== undefined && x.start !== undefined; });
+    if (!segs.length) throw new Error('no mapping returned');
+    var st = segs[0].strand;
+    segs.sort(function (a, b) { return st === 1 ? a.start - b.start : b.start - a.start; });
+    var co = [];
+    segs.forEach(function (sg) {
+      if (st === 1) for (var p = sg.start; p <= sg.end; p++) co.push(p);
+      else for (var q = sg.end; q >= sg.start; q--) co.push(q);
+    });
+    if (co.length !== 3) throw new Error('codon maps to ' + co.length + ' bases');
+    ctx.chr = segs[0].seq_region_name; ctx.gc = co; ctx.mstrand = st;
+    var lo = Math.min.apply(null, co) - 70, hi = Math.max.apply(null, co) + 70;
+    setStatus('Fetching genomic window ' + ctx.chr + ':' + lo + '-' + hi + '\u2026');
+    var rg = await ens(asm, '/sequence/region/human/' + ctx.chr + ':' + lo + '..' + hi + ':1');
+    ctx.win = { start: lo, seq: rg.seq.toUpperCase() };
+  } catch (e) {
+    ctx.mapErr = e.message;
+  }
+  return ctx;
+}
+
+/* plan = parsed variant + chosen alt codon; returns target sequences on the requested strand */
+function buildTargets(ctx, plan, strandOpt) {
+  var c0 = (ctx.pos - 1) * 3;
+  var wt = ctx.cds.substr(c0, 3);
+  if (wt.length < 3) throw new Error('Codon ' + ctx.pos + ' lies beyond the coding sequence of ' + ctx.tid + ' (' + Math.floor(ctx.cds.length / 3) + ' codons)');
+  var mt = plan.mt;
+  var changed = [];
+  for (var k = 0; k < 3; k++) if (wt[k] !== mt[k]) changed.push(k);
+  var res = { wt: wt, mt: mt, changed: changed, notes: [] };
+  var sense = strandOpt === 'cdna' || strandOpt === 'mrna';
+  var Tw, Tm, idx;
+  if (sense) {
+    var Sw = ctx.cds, Sm = Sw.slice(0, c0) + mt + Sw.slice(c0 + 3);
+    idx = changed.map(function (k) { return c0 + k; });
+    if (strandOpt === 'cdna') {
+      Tw = rc(Sw); Tm = rc(Sm);
+      idx = idx.map(function (i) { return Sw.length - 1 - i; });
+      res.orient = 'cDNA (antisense of mRNA), 5\u2032\u21923\u2032';
+    } else {
+      Tw = Sw; Tm = Sm; res.orient = 'mRNA sense (CDS), 5\u2032\u21923\u2032';
+    }
+    res.coords = ctx.gc ? changed.map(function (k) { return ctx.gc[k]; }) : null;
+  } else {
+    if (!ctx.win || !ctx.gc) throw new Error('Genomic mode needs the Ensembl codon\u2192genome mapping, which failed (' + (ctx.mapErr || 'unknown') + '). Use a cDNA/mRNA strand option.');
+    var W = ctx.win.seq, wl = ctx.win.start;
+    var gs = ctx.mstrand === 1 ? 1 : -1;
+    // consistency check: genome vs transcript codon
+    var gcod = '';
+    for (var j = 0; j < 3; j++) { var b = W[ctx.gc[j] - wl]; gcod += gs === 1 ? b : comp1(b); }
+    if (gcod !== wt) throw new Error('Genome codon (' + gcod + ') disagrees with the transcript codon (' + wt + ') \u2013 mapping problem; not designing.');
+    var Wm = W.split('');
+    idx = [];
+    changed.forEach(function (k) {
+      var gi = ctx.gc[k] - wl;
+      Wm[gi] = gs === 1 ? mt[k] : comp1(mt[k]);
+      idx.push(gi);
+    });
+    Wm = Wm.join('');
+    idx.sort(function (a, b) { return a - b; });
+    res.coords = changed.map(function (k) { return ctx.gc[k]; });
+    if (strandOpt === 'plus') { Tw = W; Tm = Wm; res.orient = 'genomic plus strand, 5\u2032\u21923\u2032'; }
+    else {
+      Tw = rc(W); Tm = rc(Wm);
+      idx = idx.map(function (i) { return W.length - 1 - i; }).sort(function (a, b) { return a - b; });
+      res.orient = 'genomic minus strand, 5\u2032\u21923\u2032';
+    }
+  }
+  idx.sort(function (a, b) { return a - b; });
+  res.Tw = Tw; res.Tm = Tm; res.idx = idx; res.v = idx[0];
+  return res;
+}
+
+function seqHTML(T, from, to, idxSet, uSeg, dSeg, mut) {
+  var h = '';
+  for (var i = from; i < to; i++) {
+    var cls = [];
+    if (idxSet[i]) cls.push(mut ? 'vm' : 'v');
+    if (uSeg && i >= uSeg[0] && i < uSeg[1]) cls.push('ua');
+    if (dSeg && i >= dSeg[0] && i < dSeg[1]) cls.push('da');
+    h += cls.length ? '<span class="' + cls.join(' ') + '">' + T[i] + '</span>' : T[i];
+  }
+  return h;
+}
+
+/* ---------------- helper UI ---------------- */
+var H = { ctx: null, key: '', plan: null, tg: null, cands: null, sel: 0, res: null };
+
+function setStatus(msg, cls) { var s = $('status'); s.textContent = msg; s.className = cls || ''; }
+function readOpts() {
+  var o = {
+    tm: parseFloat($('b-tm').value) || 60,
+    minL: parseInt($('b-min').value, 10) || 15,
+    maxL: parseInt($('b-max').value, 10) || 30,
+    na: parseFloat($('b-na').value) || 50,
+    oligo: parseFloat($('b-oligo').value) || 250
+  };
+  if (o.minL > o.maxL) { var t = o.minL; o.minL = o.maxL; o.maxL = t; }
+  if (o.maxL > 40) o.maxL = 40;
+  if (o.minL < 10) o.minL = 10;
+  return o;
+}
+
+function openHelper(gene, variant) {
+  $('b-gene').value = gene;
+  $('b-var').value = variant;
+  $('b-asm').value = '37';
+  showTab('b');
+  runHelper();
+}
+
+async function runHelper() {
+  var asm = $('b-asm').value, gene = $('b-gene').value.trim().toUpperCase(), txIn = $('b-tx').value.trim();
+  var pv = parseVariant($('b-var').value);
+  $('b-out').innerHTML = '';
+  if (!gene || !pv) { setStatus('Enter a gene and a variant such as V617F, p.W515L, c.1849G>T, or just a residue like L367.', 'err'); return; }
+  var pos = pv.type === 'c' ? Math.floor((pv.cpos - 1) / 3) + 1 : pv.pos;
+  var key = [asm, gene, txIn, pos].join('|');
+  $('b-go').disabled = true;
+  try {
+    if (!H.ctx || H.key !== key) {
+      H.ctx = null;
+      H.ctx = await fetchCtx(asm, gene, txIn, pos, setStatus);
+      H.key = key;
+    }
+    var ctx = H.ctx;
+    var wt = ctx.cds.substr((pos - 1) * 3, 3);
+    if (wt.length < 3) throw new Error('Residue ' + pos + ' is beyond the protein (' + ctx.plen + ' aa) of ' + ctx.tid);
+    var wtAa = translate(wt);
+    var plan = { pv: pv, wtAa: wtAa, wt: wt, notes: [] };
+    if (pv.type === 'p' || pv.type === 'local') {
+      if (pv.ref && pv.ref !== wtAa) throw new Error(ctx.tid + ' has ' + wtAa + ' (codon ' + wt + ') at residue ' + pos + ', not ' + pv.ref + '. Check the variant, or give a different transcript (ENST) above.');
+    }
+    if (pv.type === 'c') {
+      var off = (pv.cpos - 1) % 3, base = wt[off];
+      if (base !== pv.cref) throw new Error('Coding base c.' + pv.cpos + ' is ' + base + ' on ' + ctx.tid + ', not ' + pv.cref + ' (transcript numbering can differ from the HGVS reference).');
+      plan.mt = wt.slice(0, off) + pv.calt + wt.slice(off + 1);
+      plan.mtAa = translate(plan.mt);
+      plan.cands = [plan.mt];
+    } else if (pv.type === 'p') {
+      var ac = altCodons(wt, pv.alt);
+      if (!ac.codons.length) throw new Error('No codon for ' + pv.alt + ' found');
+      plan.cands = ac.codons;
+      plan.mt = ac.codons[0];
+      if (H.chosenCodon && ac.codons.indexOf(H.chosenCodon) !== -1 && H.chosenKey === key + pv.alt) plan.mt = H.chosenCodon;
+      else if (HINT && HINT.wt === wt && ac.codons.indexOf(HINT.mt) !== -1) plan.mt = HINT.mt;
+      plan.mtAa = pv.alt;
+      if (ac.dist > 1) plan.notes.push('No single-nucleotide change turns ' + wt + ' (' + wtAa + ') into ' + pv.alt + '; showing a ' + ac.dist + '-nt change. The discriminating base is the first changed base; other changed bases fall inside an arm.');
+    }
+    H.plan = plan; H.res = null;
+    if (pv.type === 'local') { renderLocal(ctx, plan); setStatus('Local reference sequence shown. Indels need indel-specific probe design.', 'ok'); }
+    else { renderDesign(); setStatus('Done. Remember: design starting point, not validated.', 'ok'); }
+  } catch (e) {
+    setStatus(e.message, 'err');
+  } finally {
+    $('b-go').disabled = false;
+  }
+}
+
+function renderLocal(ctx, plan) {
+  var pos = ctx.pos, c0 = (pos - 1) * 3, cds = ctx.cds;
+  var from = Math.max(0, c0 - 45), to = Math.min(cds.length, c0 + 48);
+  var set = {}; set[c0] = set[c0 + 1] = set[c0 + 2] = 1;
+  var h = '<div class="card"><h2>' + esc(ctx.gene) + ' residue ' + pos + ' (' + esc(plan.wtAa) + ') &mdash; local reference sequence</h2>';
+  h += '<div class="muted">Transcript ' + esc(ctx.tid) + ' &middot; ' + (ctx.asm === '38' ? 'GRCh38' : 'GRCh37') + ' &middot; gene strand ' + (ctx.strand === 1 ? '+' : '\u2212') + ' &middot; codon ' + esc(plan.wt) + '</div>';
+  h += '<div class="banner warn" style="margin-top:8px"><b>Indel / frameshift hotspot.</b> A padlock probe for an insertion or deletion needs indel-specific design (arms anchored on the breakpoint, or across the new junction for deletions) &mdash; this tool does not generate them. Sequence below is the <b>wild-type coding strand</b> (mRNA sense); positions are CDS numbering: codon ' + pos + ' = c.' + (c0 + 1) + '&ndash;c.' + (c0 + 3) + '.</div>';
+  h += '<h3>Wild-type CDS (mRNA sense, 5&prime;&rarr;3&prime;), c.' + (from + 1) + ' to c.' + to + '</h3><pre class="seq">' + seqHTML(cds, from, to, set, null, null, false) + '</pre>';
+  if (ctx.win && ctx.gc) {
+    var co = ctx.gc, lo = Math.min.apply(null, co), hi = Math.max.apply(null, co);
+    var a = lo - ctx.win.start - 40, b = hi - ctx.win.start + 41;
+    a = Math.max(0, a); b = Math.min(ctx.win.seq.length, b);
+    var gset = {};
+    co.forEach(function (c) { gset[c - ctx.win.start] = 1; });
+    h += '<h3>Genomic plus strand, chr' + esc(ctx.chr) + ':' + fmtN(ctx.win.start + a) + '&ndash;' + fmtN(ctx.win.start + b - 1) + ' (codon at ' + fmtN(lo) + '&ndash;' + fmtN(hi) + ')</h3><pre class="seq">' + seqHTML(ctx.win.seq, a, b, gset, null, null, false) + '</pre>';
+    h += '<div class="muted">Genomic window can span introns near exon boundaries; for RNA-targeting probes use the CDS sequence above.</div>';
+  } else if (ctx.mapErr) {
+    h += '<div class="muted">Genomic mapping unavailable: ' + esc(ctx.mapErr) + '</div>';
+  }
+  h += '</div>';
+  $('b-out').innerHTML = h;
+}
+
+function renderDesign() {
+  var ctx = H.ctx, plan = H.plan, o = readOpts(), disc = $('b-disc').value, strandOpt = $('b-strand').value;
+  var tg;
+  try { tg = buildTargets(ctx, plan, strandOpt); } catch (e) { setStatus(e.message, 'err'); $('b-out').innerHTML = ''; return; }
+  var cands = designCandidates(tg.Tw, tg.Tm, tg.v, disc, o);
+  H.tg = tg; H.cands = cands;
+  if (H.sel >= cands.length) H.sel = 0;
+  if (!cands.length) { $('b-out').innerHTML = '<div class="card">No arm combination fits inside the available sequence with these length limits (variant too close to the end of the sequence?). Try the genomic strand options or a smaller minimum length.</div>'; return; }
+  var c = cands[H.sel];
+  var pv = plan.pv, geneStr = ctx.strand === 1 ? '+' : '\u2212';
+  var c0 = (ctx.pos - 1) * 3;
+  var ntChanges = tg.changed.map(function (k) { return 'c.' + (c0 + k + 1) + tg.wt[k] + '>' + tg.mt[k]; }).join(', ');
+  var pChange = 'p.' + plan.wtAa + ctx.pos + plan.mtAa;
+  var h = '<div class="card"><h2>' + esc(ctx.gene) + ' ' + esc(pChange) + '</h2>';
+  h += '<div class="muted">' + esc(ntChanges) + ' (codon ' + tg.wt + '&rarr;' + tg.mt + ') &middot; transcript ' + esc(ctx.tid) + ' &middot; ' + (ctx.asm === '38' ? 'GRCh38' : 'GRCh37') + ' &middot; gene strand ' + geneStr;
+  if (tg.coords) {
+    var cs = tg.coords.map(function (p) {
+      var gs = ctx.mstrand === 1 ? 1 : -1;
+      return 'chr' + ctx.chr + ':' + fmtN(p);
+    });
+    h += ' &middot; genomic ' + cs.join(', ');
+  }
+  h += '</div>';
+  // catalogue cross-check
+  if (HINTGP && ctx.asm === '37' && tg.coords) {
+    var hit = tg.coords.some(function (p) { return HINTGP.some(function (g) { return g[1] === p && String(g[0]) === String(ctx.chr); }); });
+    h += '<div class="' + (hit ? 'muted' : 'flag') + '" style="margin-top:4px">' + (hit ? '\u2713 Mapped base matches the position listed in the hotspot catalogue.' : '\u26a0 Mapped coordinate is not among the catalogue positions for this residue \u2013 check transcript/assembly.') + '</div>';
+  }
+  if (plan.cands && plan.cands.length > 1) {
+    h += '<div class="ctrl"><span class="muted">Other nucleotide routes to ' + esc(plan.mtAa) + ':</span>';
+    plan.cands.forEach(function (cc) {
+      var ch = [];
+      for (var k = 0; k < 3; k++) if (cc[k] !== tg.wt[k]) ch.push(tg.wt[k] + '\u2192' + cc[k] + ' (pos ' + (k + 1) + ')');
+      h += '<button class="chip' + (cc === plan.mt ? '' : '') + '" data-codon="' + cc + '">' + cc + ' ' + esc(ch.join(',')) + (cc === plan.mt ? ' \u2713' : '') + '</button>';
+    });
+    h += '</div>';
+  }
+  plan.notes.forEach(function (n) { h += '<div class="flag">' + esc(n) + '</div>'; });
+  h += '</div>';
+
+  // sequence view
+  var T = tg.Tm, Tw = tg.Tw, v = tg.v;
+  var uS, uE, dS, dE;
+  if (disc === '5p') { uS = v - c.u.L + 1; uE = v + 1; dS = v + 1; dE = v + 1 + c.d.L; }
+  else { uS = v - c.u.L; uE = v; dS = v; dE = v + c.d.L; }
+  var from = Math.max(0, uS - 6), to = Math.min(T.length, dE + 6);
+  var set = {}; tg.idx.forEach(function (i) { set[i] = 1; });
+  h += '<div class="card"><h3 style="margin-top:0">Target sequence (' + esc(tg.orient) + ')</h3>';
+  h += '<pre class="seq">WT   5\u2032-' + seqHTML(Tw, from, to, set, [uS, uE], [dS, dE], false) + '-3\u2032\nMUT  5\u2032-' + seqHTML(T, from, to, set, [uS, uE], [dS, dE], true) + '-3\u2032</pre>';
+  h += '<div class="muted"><span class="ua">teal</span> = target bound by the 5&prime; arm (the arm carrying the 5&prime; phosphate) &middot; <span class="da">purple</span> = target bound by the 3&prime; arm &middot; <span class="v">yellow</span> / <span class="vm">pink</span> = WT / mutant base(s). Probe arms are the reverse complement of the coloured target segments.</div></div>';
+
+  // candidates
+  h += '<div class="card"><h3 style="margin-top:0">Candidate arm pairs (top ' + cands.length + ', ranked by closeness to ' + o.tm + '\u00b0C)</h3><div class="tw"><table><thead><tr><th></th><th>5\u2032 arm (nt)</th><th>Tm / GC</th><th>3\u2032 arm (nt)</th><th>Tm / GC</th><th>Flags</th></tr></thead><tbody>';
+  cands.forEach(function (cd, i) {
+    var f = flagsFor(cd);
+    h += '<tr class="cand-sel' + (i === H.sel ? ' hl' : '') + '" data-cand="' + i + '"><td><input type="radio" name="cand" ' + (i === H.sel ? 'checked' : '') + ' aria-label="candidate ' + (i + 1) + '"></td><td class="mono">' + cd.u.L + '</td><td class="mono">' + cd.u.tm.toFixed(1) + '\u00b0C / ' + cd.u.gc.toFixed(0) + '%</td><td class="mono">' + cd.d.L + '</td><td class="mono">' + cd.d.tm.toFixed(1) + '\u00b0C / ' + cd.d.gc.toFixed(0) + '%</td><td class="flag">' + (f.length ? esc(f.join('; ')) : '\u2013') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  var tmW = tmNN(c.u.wt, o.na, o.oligo), tmWd = tmNN(c.d.wt, o.na, o.oligo);
+  h += '<div class="tbl-note">Tm = nearest-neighbour (SantaLucia 1998), ' + o.na + ' mM Na&#8314;, ' + o.oligo + ' nM probe, DNA:DNA, no formamide. Tm is for the mutant-matched arm; wild-type-matched arm Tm: 5&prime; ' + tmW.toFixed(1) + '\u00b0C, 3&prime; ' + tmWd.toFixed(1) + '\u00b0C (they differ only if the variant base sits in that arm).</div></div>';
+
+  // order sheet
+  var sheet = buildSheet(ctx, plan, tg, c, disc, o, pChange, ntChanges);
+  H.sheet = sheet;
+  h += '<div class="card"><h3 style="margin-top:0">Order sheet (plain text)</h3><pre class="sheet" id="sheet">' + esc(sheet) + '</pre>' +
+    '<div class="ctrl"><button class="btn pri" id="b-copy">Copy</button><button class="btn" id="b-dl">Download .txt</button></div></div>';
+
+  h += '<div class="card"><h3 style="margin-top:0">Before you order</h3><ul style="margin-left:18px;line-height:1.55;font-size:14px">' +
+    '<li>BLAST every arm against the transcriptome/genome (paralogs, pseudogenes, repeats); check common SNPs under the arms (e.g. gnomAD).</li>' +
+    '<li>Backbone, anchor/barcode and any LNA/RT-primer design are project-specific and are not generated here.</li>' +
+    '<li>Which end of the ligation junction best discriminates depends on ligase and chemistry; many protocols place the mismatch at the 3&prime; end of the 3&prime; arm &mdash; both are offered above.</li>' +
+    '<li>Multi-allelic residues need one mutant probe per alternate allele. Arms are drawn from a single reference transcript; arms that cross exon&ndash;exon junctions are intended for RNA/cDNA, not genomic DNA.</li>' +
+    '<li>Indels (e.g. CALR del52 / ins5, FLT3-ITD) are not designed here.</li></ul></div>';
+  $('b-out').innerHTML = h;
+  $('b-copy').onclick = function () { copyText(sheet); };
+  $('b-dl').onclick = function () { download(ctx.gene + '_' + pChange.replace('p.', '') + '_padlock_arms.txt', sheet); };
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { setStatus('Copied order sheet.', 'ok'); }, function () { fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt) {
+  var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); setStatus('Copied order sheet.', 'ok'); } catch (e) { setStatus('Copy failed \u2013 select the text manually.', 'err'); }
+  ta.remove();
+}
+
+function buildSheet(ctx, plan, tg, c, disc, o, pChange, ntChanges) {
+  var name = ctx.gene + '_' + pChange.replace('p.', '');
+  var armA = { mut: rc(c.u.seg), wt: rc(c.u.wt) };      // 5' arm (5' phosphate), binds upstream target segment
+  var armB = { mut: rc(c.d.seg), wt: rc(c.d.wt) };      // 3' arm, binds downstream target segment
+  var tmA = tmNN(c.u.seg, o.na, o.oligo), tmB = tmNN(c.d.seg, o.na, o.oligo);
+  var tmAw = tmNN(c.u.wt, o.na, o.oligo), tmBw = tmNN(c.d.wt, o.na, o.oligo);
+  var L = [];
+  L.push('DESIGN STARTING POINT - NOT VALIDATED (no BLAST / SNP / structure / wet-lab check)');
+  L.push('Variant      : ' + ctx.gene + ' ' + pChange + '  (' + ntChanges + ', codon ' + tg.wt + '>' + tg.mt + ')');
+  L.push('Transcript   : ' + ctx.tid + '   Assembly: ' + (ctx.asm === '38' ? 'GRCh38' : 'GRCh37') + '   Gene strand: ' + (ctx.strand === 1 ? '+' : '-'));
+  if (tg.coords) L.push('Genomic pos  : chr' + ctx.chr + ':' + tg.coords.join(',') + ' (' + (ctx.asm === '38' ? 'GRCh38' : 'GRCh37') + ')');
+  L.push('Target strand: ' + tg.orient);
+  L.push('Junction     : variant base at the ' + (disc === '5p' ? "5'-phosphate end of the 5' arm" : "3' end of the 3' arm"));
+  L.push('Tm model     : SantaLucia 1998 NN, Na+ ' + o.na + ' mM, probe ' + o.oligo + ' nM, no formamide (target ' + o.tm + ' C)');
+  L.push('');
+  L.push('Padlock layout (5\'->3\'):  [5-P]-[5\' ARM]-[BACKBONE: anchor/barcode, project-specific]-[3\' ARM]-OH');
+  L.push('');
+  function row(label, seq, tm) { return label + ' ' + '5\'-' + seq + '-3\'   len ' + seq.length + '  GC ' + gcPct(seq).toFixed(0) + '%  Tm ' + tm.toFixed(1) + ' C'; }
+  L.push('MUTANT-specific probe (' + name + '_MUT)');
+  L.push(row('  5\' arm (5\'-P):', armA.mut, tmA));
+  L.push(row('  3\' arm       :', armB.mut, tmB));
+  L.push('  full         : 5\'-P-' + armA.mut + '-[BACKBONE]-' + armB.mut + '-3\'');
+  L.push('');
+  L.push('WILD-TYPE-specific probe (' + name + '_WT)');
+  L.push(row('  5\' arm (5\'-P):', armA.wt, tmAw));
+  L.push(row('  3\' arm       :', armB.wt, tmBw));
+  L.push('  full         : 5\'-P-' + armA.wt + '-[BACKBONE]-' + armB.wt + '-3\'');
+  L.push('');
+  L.push('Discriminating nucleotide on the probe: ' + (disc === '5p' ? "first base of the 5' arm" : "last base of the 3' arm") +
+    '  (MUT ' + (disc === '5p' ? armA.mut[0] : armB.mut[armB.mut.length - 1]) + ' vs WT ' + (disc === '5p' ? armA.wt[0] : armB.wt[armB.wt.length - 1]) + ')');
+  L.push('');
+  L.push('Target segments on ' + tg.orient + ':');
+  L.push("  bound by 5' arm: " + c.u.seg + '  (WT ' + c.u.wt + ')');
+  L.push("  bound by 3' arm: " + c.d.seg + '  (WT ' + c.d.wt + ')');
+  L.push('');
+  L.push('TODO before ordering: BLAST arms; check SNPs under arms; add backbone; one MUT probe per alt allele.');
+  L.push('Source: Ensembl REST (' + ensBase(ctx.asm) + '), generated by jeetayu.github.io hotspot lookup.');
+  return L.join('\n');
+}
+
+/* events for Part B */
+$('b-go').onclick = function () { H.chosenCodon = null; runHelper(); };
+$('b-out').addEventListener('click', function (e) {
+  var cb = e.target.closest ? e.target.closest('[data-codon]') : null;
+  if (cb) { H.chosenCodon = cb.getAttribute('data-codon'); H.chosenKey = H.key + (H.plan && H.plan.pv.alt ? H.plan.pv.alt : ''); runHelper(); return; }
+  var tr = e.target.closest ? e.target.closest('tr[data-cand]') : null;
+  if (tr && H.ctx && H.plan && H.plan.pv.type !== 'local') { H.sel = parseInt(tr.getAttribute('data-cand'), 10); renderDesign(); }
+});
+['b-tm', 'b-min', 'b-max', 'b-na', 'b-oligo', 'b-strand', 'b-disc'].forEach(function (id) {
+  $(id).addEventListener('change', function () {
+    H.sel = 0;
+    if (H.ctx && H.plan && H.plan.pv.type !== 'local') renderDesign();
+  });
+});
+['b-var', 'b-gene', 'b-asm', 'b-tx'].forEach(function (id) {
+  $(id).addEventListener('input', function () { HINT = null; HINTGP = null; H.chosenCodon = null; });
+});
+$('b-var').addEventListener('keydown', function (e) { if (e.key === 'Enter') { H.chosenCodon = null; runHelper(); } });
+Array.prototype.forEach.call(document.querySelectorAll('[data-ex]'), function (b) {
+  b.onclick = function () {
+    var a = b.getAttribute('data-ex').split('|');
+    HINT = null; HINTGP = null; H.chosenCodon = null;
+    $('b-gene').value = a[0]; $('b-var').value = a[1]; $('b-asm').value = '37';
+    runHelper();
+  };
+});
+
+/* ----------------------------------------------------------------- init */
+fetch(DATA + 'index.json').then(function (r) {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}).then(function (ix) {
+  INDEX = ix.genes;
+  $('pill').textContent = INDEX.length + ' genes \u00b7 GRCh37';
+  renderLists();
+  var g = (location.hash || '').replace('#', '').toUpperCase();
+  var known = INDEX.some(function (x) { return x.g === g; });
+  selectGene(known ? g : 'SF3B1');
+}).catch(function (e) {
+  $('pill').textContent = 'data not loaded';
+  $('gene-view').innerHTML = '<div class="banner warn">Could not load the hotspot data (' + esc(e.message) + '). If you opened this file directly from disk, serve the folder over http (e.g. <code>python3 -m http.server</code>).</div>';
+});
+window.addEventListener('load', function () {
+  var btn = document.querySelector('.app-hamburger');
+  if (btn) btn.innerHTML = '&#9776;&nbsp;Genes';
+});
+})();
+</script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>

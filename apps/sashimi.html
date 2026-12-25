@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sashimi / Junction Plotter — Jeet Biswas</title>
+<meta name="description" content="Draw ggsashimi-style splice-junction arc plots from STAR SJ.out.tab files in the browser. No upload, no install.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+.main{flex:1;padding:20px;max-width:1180px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
+.vcard{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:20px}
+.vcard-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.vcard-sub{font-size:12.5px;color:#56676f;margin-bottom:14px;line-height:1.5}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin:10px 0;line-height:1.5}
+.banner-info{background:#E8F2F4;border:1px solid #B8D8DE;color:#08444f}
+.banner-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.banner-err{background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.lbl{font-size:12px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.7px}
+.field input[type=text],.field input[type=number],.field select,.field textarea{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#0b5c6b}
+.field textarea{resize:vertical;min-height:70px;line-height:1.4;font-size:12px}
+.field .hint,.hint{font-size:11.5px;color:#6b7b84;line-height:1.4}
+.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer;padding:4px 0}
+.chk input{accent-color:#0b5c6b;width:16px;height:16px}
+.action-btn{background:#0b5c6b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-size:14.5px;font-weight:700;padding:9px 22px}
+.action-btn:hover{background:#08444f}
+.action-btn:disabled{background:#d9e0e4;color:#8c9ba4;cursor:default}
+.sec-btn{background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px;color:#34444f;cursor:pointer;font-size:13.5px;font-weight:600;padding:7px 14px}
+.sec-btn:hover:not(:disabled){background:#e9eef0}
+.sec-btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed #b8c7cd;border-radius:8px;padding:16px;text-align:center;background:#f9fafb;color:#56676f;font-size:13.5px}
+.drop.over{border-color:#0b5c6b;background:#E8F2F4}
+.drop strong{color:#0b5c6b}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{background:#f2f5f6;color:#56676f;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:6px 8px;text-align:left;border-bottom:2px solid #d9e0e4;white-space:nowrap}
+table.t td{padding:5px 8px;border-top:1px solid #e6ebee;vertical-align:middle;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+table.t td input[type=text]{width:100%;min-width:110px;background:#f9fafb;border:1px solid #d9e0e4;border-radius:4px;padding:4px 7px;font-size:12.5px;font-family:inherit}
+table.t td input[type=file]{font-size:11.5px;max-width:190px}
+.tw{overflow-x:auto;border:1px solid #d9e0e4;border-radius:6px}
+.tw.scroll{max-height:260px;overflow-y:auto}
+.ev-row{cursor:pointer}.ev-row:hover td{background:#E8F2F4}.ev-row.sel td{background:#d5e9ed}
+.svg-wrap{overflow-x:auto;border:1px solid #e6ebee;border-radius:6px;background:#fff}
+.gcols{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.gcols label{display:flex;align-items:center;gap:6px;font-size:13px}
+.gcols input[type=color]{width:30px;height:26px;border:1px solid #d9e0e4;border-radius:4px;padding:1px;background:#fff}
+details.adv>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#0b5c6b;margin:8px 0}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #d9e0e4;border-top-color:#0b5c6b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hl-swatch{display:inline-block;width:14px;height:10px;background:rgba(242,182,0,.35);border:1px dashed #C99700;vertical-align:middle;margin-right:4px}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+  <div>
+    <div class="topbar-logo"><em>Sashimi</em> Junction Plotter</div>
+    <div class="topbar-sub">STAR SJ.out.tab &middot; rMATS events &middot; GTF / Ensembl gene model &middot; SVG &amp; PNG</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- 1. Junction files -->
+  <div class="vcard">
+    <div class="vcard-title">1. Junction files</div>
+    <div class="vcard-sub">Drop one or more STAR <b>SJ.out.tab</b> files (plain or .gz). Each file is a sample; give replicates the same <i>group</i> name and tick &ldquo;combine replicates&rdquo; to sum them. Everything runs in your browser &mdash; files are never uploaded.</div>
+    <div class="drop" id="drop-sj">
+      <strong>Drop SJ.out.tab files here</strong> or
+      <input type="file" id="file-sj" multiple style="margin-left:6px;max-width:100%">
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button class="sec-btn" id="btn-example" type="button">Load example (SRSF2 locus, GPATCH8-KO vs control)</button>
+        <button class="sec-btn" id="btn-clear" type="button">Clear all</button>
+      </div>
+    </div>
+    <div class="tw" style="margin-top:12px;display:none" id="sample-wrap">
+      <table class="t"><thead><tr><th>Sample</th><th>Group</th><th>Coverage bedGraph (optional)</th><th></th></tr></thead>
+      <tbody id="sample-body"></tbody></table>
+    </div>
+    <div class="gcols" id="group-colors"></div>
+  </div>
+
+  <!-- 2. Gene model + rMATS -->
+  <div class="vcard">
+    <div class="vcard-title">2. Gene model &amp; rMATS event (optional)</div>
+    <div class="vcard-sub">The gene track needs exon structure. Paste or upload a small GTF/GFF3, or fetch a gene from Ensembl (needs internet; Ensembl REST is GRCh38 / GRCm39 &mdash; make sure your alignments use the same assembly).</div>
+    <div class="grid2">
+      <div class="field">
+        <label for="gtf-text">GTF / GFF3 text</label>
+        <textarea id="gtf-text" placeholder="chr17&#9;unknown&#9;exon&#9;76734115&#9;76735158&#9;.&#9;-&#9;.&#9;gene_id &quot;SRSF2&quot;; transcript_id &quot;NM_003016&quot;;"></textarea>
+        <div class="row"><input type="file" id="file-gtf" accept=".gtf,.gff,.gff3,.txt,.gz" style="max-width:100%;font-size:12px">
+        <button class="sec-btn" id="btn-gtf" type="button">Use pasted GTF</button></div>
+        <div class="hint">Only <code>exon</code> rows are needed. Whole-genome GTFs are fine but slow; trim to your locus with grep for best results.</div>
+      </div>
+      <div>
+        <div class="field">
+          <label for="ens-gene">Fetch from Ensembl</label>
+          <div class="row">
+            <input type="text" id="ens-gene" placeholder="e.g. SRSF2" style="flex:1;min-width:110px;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:13.5px">
+            <select id="ens-species" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:7px 8px;font-size:13px">
+              <option value="h38">Human (GRCh38)</option>
+              <option value="h37">Human (GRCh37 / hg19)</option>
+              <option value="m39">Mouse (GRCm39)</option>
+            </select>
+            <button class="sec-btn" id="btn-ens" type="button">Fetch</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="file-rmats">rMATS JC / JCEC file (SE, MXE, A3SS, A5SS or RI)</label>
+          <input type="file" id="file-rmats" accept=".txt,.tsv,.gz" style="max-width:100%;font-size:12px">
+          <div class="hint">Pick an event to zoom to it, highlight the alternative region and draw its exons and inclusion/skipping junctions in an extra track.</div>
+        </div>
+      </div>
+    </div>
+    <div id="gene-status"></div>
+    <div id="rm-wrap" style="display:none;margin-top:10px">
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="rm-search" placeholder="filter by gene symbol" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-size:13px;width:180px">
+        <span class="lbl">max FDR</span>
+        <input type="number" id="rm-fdr" value="1" min="0" max="1" step="0.01" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13px;width:80px">
+        <span class="hint" id="rm-count"></span>
+      </div>
+      <div class="tw scroll"><table class="t"><thead><tr><th>Gene</th><th>Type</th><th>Locus</th><th>FDR</th><th>&Delta;PSI</th></tr></thead><tbody id="rm-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- 3. Settings -->
+  <div class="vcard">
+    <div class="vcard-title">3. Region &amp; display</div>
+    <div class="grid">
+      <div class="field"><label for="region">Region or gene</label>
+        <input type="text" id="region" placeholder="chr17:76,733,000-76,738,000 or SRSF2">
+        <div class="hint">Gene names resolve from the loaded gene model. Chromosome prefix (chr1 vs 1) is ignored.</div></div>
+      <div class="field"><label for="hl"><span class="hl-swatch"></span>Highlight (gold box)</label>
+        <input type="text" id="hl" placeholder="chr17:76,735,772-76,735,875">
+        <div class="hint">Region or exon of interest, drawn in the gene track. Leave empty for none.</div></div>
+      <div class="field"><label for="minc">Min junction reads</label>
+        <input type="number" id="minc" value="3" min="1" step="1">
+        <div class="hint">Applied after replicates are combined.</div></div>
+      <div class="field"><label for="minov">Min max-overhang (nt)</label>
+        <input type="number" id="minov" value="0" min="0" step="1">
+        <div class="hint">STAR column 9. 0 = off.</div></div>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="strand">Junction strand</label>
+        <select id="strand"><option value="any">Any (merge strands)</option><option value="1">+ only (1)</option><option value="2">&minus; only (2)</option><option value="0">Undefined only (0)</option></select></div>
+      <div class="field"><label for="ann">Annotation</label>
+        <select id="ann"><option value="any">All junctions</option><option value="1">Annotated only</option><option value="0">Novel only</option></select></div>
+      <div class="field"><label for="scale">Thickness scale</label>
+        <select id="scale"><option value="sqrt">Square root</option><option value="linear">Linear</option><option value="log">Log</option></select></div>
+      <div class="field"><label for="width">Plot width (px)</label>
+        <input type="number" id="width" value="1000" min="500" max="2400" step="50"></div>
+      <div class="field"><label for="font">Font size</label>
+        <input type="number" id="font" value="15" min="9" max="30" step="1"></div>
+      <div class="field"><label for="panelh">Arc panel height</label>
+        <input type="number" id="panelh" value="140" min="60" max="400" step="10"></div>
+    </div>
+    <div class="row" style="gap:18px">
+      <label class="chk"><input type="checkbox" id="combine" checked> Combine replicates (sum by group)</label>
+      <label class="chk"><input type="checkbox" id="multi"> Count multi-mapped reads too</label>
+      <label class="chk"><input type="checkbox" id="shared" checked> Shared thickness scale across panels</label>
+      <label class="chk"><input type="checkbox" id="labels" checked> Read-count labels</label>
+      <label class="chk"><input type="checkbox" id="hlall"> Extend highlight through sample panels</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="action-btn" id="btn-plot" type="button">Plot</button>
+      <button class="sec-btn" id="btn-svg" type="button" disabled>Download SVG</button>
+      <button class="sec-btn" id="btn-png" type="button" disabled>Download PNG (2&times;)</button>
+      <button class="sec-btn" id="btn-tsv" type="button" disabled>Download junction table (TSV)</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <!-- 4. Plot -->
+  <div class="vcard" id="plot-card" style="display:none">
+    <div class="vcard-title">Sashimi plot</div>
+    <div class="vcard-sub" id="plot-note">Arc thickness encodes read count; SJ.out.tab has no per-base coverage, so no coverage track is drawn unless you attach a bedGraph.</div>
+    <div class="svg-wrap" id="plot"></div>
+    <div style="margin-top:14px" id="jt-wrap"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════════════════════
+// Sashimi / junction plotter — self-contained, no external dependencies.
+// ════════════════════════════════════════════════════════════════════════════
+var EXAMPLES = {"sj": [{"name": "AAVS1_erythroid_rep1.SJ.out.tab", "text": "chr17\t76733216\t76733292\t1\t1\t1\t323\t2\t73\nchr17\t76733378\t76733520\t1\t3\t1\t349\t0\t75\nchr17\t76734563\t76735060\t2\t2\t1\t543\t11\t74\nchr17\t76735159\t76735617\t2\t2\t1\t44\t53\t74\nchr17\t76735159\t76735771\t2\t2\t1\t183\t54\t72\nchr17\t76735159\t76736153\t2\t2\t1\t5121\t41\t75\nchr17\t76735580\t76735759\t0\t0\t1\t170\t0\t75\nchr17\t76735804\t76736153\t2\t2\t1\t41\t1\t32\nchr17\t76735876\t76736153\t2\t2\t1\t118\t0\t75\nchr17\t76736453\t76736872\t0\t0\t1\t16\t1\t70\nchr17\t76736465\t76736798\t2\t2\t1\t2681\t5\t75\nchr17\t76737087\t76738281\t1\t1\t1\t24\t11\t68\nchr17\t76737092\t76738281\t1\t1\t1\t27\t9\t67\nchr17\t76738166\t76738281\t1\t1\t1\t13\t0\t70\n"}, {"name": "AAVS1_erythroid_rep2.SJ.out.tab", "text": "chr17\t76733216\t76733292\t1\t1\t1\t330\t6\t75\nchr17\t76733378\t76733520\t1\t3\t1\t303\t3\t74\nchr17\t76733382\t76733520\t1\t1\t1\t9\t0\t66\nchr17\t76734563\t76734903\t2\t2\t1\t35\t44\t74\nchr17\t76734563\t76735060\t2\t2\t1\t315\t41\t74\nchr17\t76734814\t76734903\t2\t2\t1\t32\t10\t55\nchr17\t76734850\t76735060\t2\t2\t1\t30\t0\t69\nchr17\t76734950\t76735060\t2\t2\t1\t38\t0\t40\nchr17\t76735159\t76735617\t2\t2\t1\t25\t16\t75\nchr17\t76735159\t76735771\t2\t2\t1\t155\t16\t75\nchr17\t76735159\t76736153\t2\t2\t1\t2495\t44\t75\nchr17\t76735580\t76735759\t0\t0\t1\t57\t1\t74\nchr17\t76735804\t76736153\t2\t2\t1\t3\t0\t32\nchr17\t76735876\t76736153\t2\t2\t1\t155\t1\t75\nchr17\t76736393\t76736798\t2\t2\t1\t90\t66\t69\nchr17\t76736405\t76736855\t0\t0\t1\t5\t0\t57\nchr17\t76736465\t76736798\t2\t2\t1\t2190\t273\t75\nchr17\t76736465\t76736834\t2\t2\t1\t4\t198\t54\nchr17\t76736954\t76737068\t2\t4\t1\t139\t5\t8\nchr17\t76736989\t76737057\t0\t0\t1\t5\t0\t52\nchr17\t76737087\t76738281\t1\t1\t1\t18\t30\t73\nchr17\t76737087\t76738395\t1\t1\t1\t3\t26\t32\nchr17\t76737092\t76738281\t1\t1\t1\t27\t20\t72\nchr17\t76737884\t76738281\t1\t1\t1\t11\t2\t68\nchr17\t76737977\t76738281\t1\t1\t1\t5\t4\t75\nchr17\t76738166\t76738281\t1\t1\t1\t21\t2\t73\n"}, {"name": "GPATCH8KO_erythroid_rep1.SJ.out.tab", "text": "chr17\t76733216\t76733292\t1\t1\t1\t289\t2\t75\nchr17\t76733378\t76733520\t1\t3\t1\t239\t2\t75\nchr17\t76733382\t76733520\t1\t1\t1\t6\t0\t43\nchr17\t76734563\t76734903\t2\t2\t1\t111\t42\t73\nchr17\t76734563\t76735060\t2\t2\t1\t228\t31\t74\nchr17\t76734814\t76734903\t2\t2\t1\t52\t14\t72\nchr17\t76734950\t76735060\t2\t2\t1\t91\t0\t71\nchr17\t76735129\t76736189\t1\t1\t1\t5\t9\t15\nchr17\t76735159\t76735617\t2\t2\t1\t33\t22\t72\nchr17\t76735159\t76735771\t2\t2\t1\t135\t24\t74\nchr17\t76735159\t76736153\t2\t2\t1\t2631\t75\t75\nchr17\t76735580\t76735759\t0\t0\t1\t48\t1\t71\nchr17\t76735751\t76736153\t2\t2\t1\t4\t25\t59\nchr17\t76735804\t76736153\t2\t2\t1\t1\t0\t29\nchr17\t76735876\t76736153\t2\t2\t1\t115\t3\t75\nchr17\t76736444\t76736798\t2\t2\t1\t63\t78\t31\nchr17\t76736465\t76736798\t2\t2\t1\t2496\t279\t75\nchr17\t76736465\t76736834\t2\t2\t1\t5\t189\t50\nchr17\t76737087\t76738281\t1\t1\t1\t6\t22\t45\nchr17\t76737087\t76738395\t1\t1\t1\t2\t22\t53\nchr17\t76737092\t76737692\t1\t1\t1\t4\t0\t61\nchr17\t76737092\t76738281\t1\t1\t1\t18\t12\t65\nchr17\t76737884\t76738281\t1\t1\t1\t0\t1\t3\nchr17\t76737999\t76738281\t1\t1\t1\t2\t0\t72\nchr17\t76738166\t76738281\t1\t1\t1\t34\t0\t70\n"}, {"name": "GPATCH8KO_erythroid_rep2.SJ.out.tab", "text": "chr17\t76733199\t76733292\t1\t1\t1\t1\t0\t21\nchr17\t76733216\t76733292\t1\t1\t1\t282\t2\t75\nchr17\t76733378\t76733520\t1\t3\t1\t258\t0\t75\nchr17\t76733382\t76733520\t1\t1\t1\t9\t0\t63\nchr17\t76734563\t76734903\t2\t2\t1\t88\t31\t72\nchr17\t76734563\t76735060\t2\t2\t1\t278\t36\t75\nchr17\t76734850\t76735060\t2\t2\t1\t26\t0\t72\nchr17\t76734950\t76735060\t2\t2\t1\t58\t2\t62\nchr17\t76735159\t76735617\t2\t2\t1\t21\t18\t74\nchr17\t76735159\t76735771\t2\t2\t1\t101\t22\t73\nchr17\t76735159\t76736100\t2\t2\t1\t2\t16\t62\nchr17\t76735159\t76736153\t2\t2\t1\t2417\t52\t75\nchr17\t76735580\t76735759\t0\t0\t1\t52\t1\t74\nchr17\t76735876\t76736153\t2\t2\t1\t108\t4\t75\nchr17\t76736408\t76736798\t2\t2\t1\t46\t50\t30\nchr17\t76736444\t76736798\t2\t2\t1\t44\t49\t18\nchr17\t76736465\t76736798\t2\t2\t1\t1941\t216\t75\nchr17\t76736465\t76736834\t2\t2\t1\t8\t158\t63\nchr17\t76736989\t76737057\t0\t0\t1\t6\t0\t55\nchr17\t76737087\t76738281\t1\t1\t1\t18\t7\t72\nchr17\t76737092\t76738281\t1\t1\t1\t19\t11\t65\nchr17\t76737096\t76738281\t1\t1\t1\t7\t21\t37\nchr17\t76737195\t76737240\t1\t3\t1\t12\t0\t22\nchr17\t76737847\t76738337\t0\t0\t1\t3\t0\t59\nchr17\t76737884\t76738281\t1\t1\t1\t13\t1\t72\nchr17\t76737977\t76738281\t1\t1\t1\t2\t2\t36\nchr17\t76738166\t76738281\t1\t1\t1\t18\t1\t75\n"}], "gtf": "chr17\tunknown\texon\t76734115\t76735158\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; transcript_id \"NR_036608\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76734115\t76735158\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; p_id \"P12640\"; transcript_id \"NM_001195427\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76734115\t76736464\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; p_id \"P12640\"; transcript_id \"NM_003016\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76735772\t76735875\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; transcript_id \"NR_036608\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76736154\t76736464\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; transcript_id \"NR_036608\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76736154\t76736464\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; p_id \"P12640\"; transcript_id \"NM_001195427\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76736799\t76737411\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; transcript_id \"NR_036608\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76736799\t76737411\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; p_id \"P12640\"; transcript_id \"NM_003016\"; tss_id \"TSS13601\";\nchr17\tunknown\texon\t76736799\t76737411\t.\t-\t.\tgene_id \"SRSF2\"; gene_name \"SRSF2\"; p_id \"P12640\"; transcript_id \"NM_001195427\"; tss_id \"TSS13601\";\n", "rmats": "ID\tGeneID\tgeneSymbol\tchr\tstrand\texonStart_0base\texonEnd\tupstreamES\tupstreamEE\tdownstreamES\tdownstreamEE\tID\tIJC_SAMPLE_1\tSJC_SAMPLE_1\tIJC_SAMPLE_2\tSJC_SAMPLE_2\tIncFormLen\tSkipFormLen\tPValue\tFDR\tIncLevel1\tIncLevel2\tIncLevelDifference\n34790\t\"SRSF2\"\t\"SRSF2\"\tchr17\t-\t76735771\t76735875\t76734114\t76735158\t76736153\t76736464\t34790\t320,250\t3059,5586\t210,272\t2959,3184\t200\t100\t0.298997505389\t0.9297556789896539\t0.05,0.022\t0.034,0.041\t-0.002\n94247\t\"SRSF2\"\t\"SRSF2\"\tchr17\t-\t76735617\t76735750\t76734114\t76735158\t76736153\t76736464\t94247\t30,43\t3059,5586\t28,42\t2959,3184\t200\t100\t1\t1.0\t0.005,0.004\t0.005,0.007\t-0.001\n94248\t\"SRSF2\"\t\"SRSF2\"\tchr17\t-\t76735617\t76735803\t76734114\t76735158\t76736153\t76736464\t94248\t33,47\t3059,5586\t29,43\t2959,3184\t200\t100\t1\t1.0\t0.005,0.004\t0.005,0.007\t-0.001\n94249\t\"SRSF2\"\t\"SRSF2\"\tchr17\t-\t76735617\t76735875\t76734114\t76735158\t76736153\t76736464\t94249\t179,150\t3059,5586\t136,157\t2959,3184\t200\t100\t0.169961248655\t0.6132325781549545\t0.028,0.013\t0.022,0.024\t-0.002\n94250\t\"SRSF2\"\t\"SRSF2\"\tchr17\t-\t76735771\t76735803\t76734114\t76735158\t76736153\t76736464\t94250\t58,93\t3059,5586\t29,56\t2959,3184\t132\t100\t0.184733950204\t0.6528212735705202\t0.014,0.012\t0.007,0.013\t0.003\n"};
+
+var PALETTE = ['#0072B2','#D55E00','#009E73','#CC79A7','#7B3294','#56B4E9','#8C564B','#666666'];
+var GOLD = '#F2B600', GOLD_EDGE = '#C99700';
+var FONT = 'Arial, Helvetica, sans-serif';
+
+var S = {
+  samples: [], nextId: 1, groupColor: {},
+  tx: [], gtfSource: '',
+  events: [], evSel: null, rmFile: '',
+  lastSVG: '', lastW: 0, lastH: 0, lastTSV: '',
+  plotted: false, running: false, dirty: false
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function fmtInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function trunc(s, n) { s = String(s); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '\u2026' : s; }
+
+function setBanner(id, type, msg) {
+  var el = $(id);
+  el.innerHTML = msg ? '<div class="banner banner-' + type + '">' + msg + '</div>' : '';
+}
+
+// ── Coordinates / names ─────────────────────────────────────────────────────
+var chrCache = Object.create(null);
+function normChr(c) {
+  var v = chrCache[c];
+  if (v !== undefined) return v;
+  v = String(c).trim().replace(/^chr/i, '').toUpperCase();
+  if (v === 'M') v = 'MT';
+  chrCache[c] = v;
+  return v;
+}
+
+// "chr17:76,733,000-76,738,000", "17:100-200", "chr1 100 200" -> {chr (normalised), raw, s, e} or null
+function parseRegion(str) {
+  if (!str) return null;
+  var t = String(str).replace(/,/g, '').trim();
+  var m = t.match(/^(\S+?)\s*:\s*(\d+)\s*(?:-|\u2013|\.\.)\s*(\d+)$/) || t.match(/^(\S+)\s+(\d+)\s+(\d+)$/);
+  if (!m) return null;
+  var s = parseInt(m[2], 10), e = parseInt(m[3], 10);
+  if (s > e) { var x = s; s = e; e = x; }
+  if (s < 1) s = 1;
+  return { chr: normChr(m[1]), raw: m[1], s: s, e: e };
+}
+
+// highlight: "chr:s-e" or "s-e"
+function parseHighlight(str, region) {
+  if (!str || !str.trim()) return null;
+  var r = parseRegion(str);
+  if (r) return r;
+  var m = str.replace(/,/g, '').trim().match(/^(\d+)\s*(?:-|\u2013|\.\.|\s)\s*(\d+)$/);
+  if (!m) return null;
+  var s = parseInt(m[1], 10), e = parseInt(m[2], 10);
+  if (s > e) { var x = s; s = e; e = x; }
+  return { chr: region.chr, raw: region.raw, s: s, e: e };
+}
+
+// ── Line streaming (only what is needed is kept; supports .gz) ──────────────
+async function streamLines(src, cb) {
+  var i, ls;
+  if (src.text !== undefined) {
+    ls = src.text.split('\n');
+    for (i = 0; i < ls.length; i++) cb(ls[i]);
+    return;
+  }
+  var file = src.file;
+  var gz = /\.gz$/i.test(file.name);
+  if (!file.stream) {
+    if (gz) throw new Error('This browser cannot read .gz files; please gunzip first.');
+    ls = (await file.text()).split('\n');
+    for (i = 0; i < ls.length; i++) cb(ls[i]);
+    return;
+  }
+  var stream = file.stream();
+  if (gz) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot read .gz files; please gunzip first.');
+    stream = stream.pipeThrough(new DecompressionStream('gzip'));
+  }
+  var reader = stream.getReader();
+  var dec = new TextDecoder();
+  var rest = '';
+  for (;;) {
+    var r = await reader.read();
+    if (r.done) break;
+    rest += dec.decode(r.value, { stream: true });
+    var idx = rest.lastIndexOf('\n');
+    if (idx < 0) continue;
+    var chunk = rest.slice(0, idx);
+    rest = rest.slice(idx + 1);
+    ls = chunk.split('\n');
+    for (i = 0; i < ls.length; i++) cb(ls[i]);
+  }
+  rest += dec.decode();
+  if (rest) cb(rest);
+}
+
+// ── STAR SJ.out.tab ─────────────────────────────────────────────────────────
+// cols: 1 chr, 2 intron first base, 3 intron last base (1-based, inclusive),
+// 4 strand (0 undefined, 1 +, 2 -), 5 motif, 6 annotated, 7 unique, 8 multi, 9 max overhang
+function sjFields(line) {
+  if (!line || line.charCodeAt(0) === 35) return null;       // empty or '#'
+  if (line.charCodeAt(line.length - 1) === 13) line = line.slice(0, -1);
+  var f = line.indexOf('\t') >= 0 ? line.split('\t') : line.trim().split(/\s+/);
+  return f.length >= 7 ? f : null;
+}
+
+// opts: {strand:'any'|'0'|'1'|'2', ann:'any'|'0'|'1', minOv:number, multi:bool}
+async function collectJunctions(src, region, opts) {
+  var map = new Map();
+  var stat = { lines: 0, kept: 0, partial: 0, chrs: {}, nchrs: 0 };
+  await streamLines(src, function (line) {
+    var f = sjFields(line);
+    if (!f) return;
+    var s = +f[1], e = +f[2];
+    if (!(s >= 1) || !(e >= s)) return;                      // header / junk
+    stat.lines++;
+    var nc = normChr(f[0]);
+    if (!stat.chrs[nc] && stat.nchrs < 400) { stat.chrs[nc] = 1; stat.nchrs++; }
+    if (nc !== region.chr) return;
+    if (e < region.s || s > region.e) return;
+    if (s < region.s || e > region.e) { stat.partial++; return; }  // extends beyond view
+    if (opts.strand !== 'any' && f[3] !== opts.strand) return;
+    if (opts.ann !== 'any' && f[5] !== opts.ann) return;
+    var ov = +f[8] || 0;
+    if (ov < opts.minOv) return;
+    var c = (+f[6] || 0) + (opts.multi ? (+f[7] || 0) : 0);
+    var key = s + ':' + e;
+    var cur = map.get(key);
+    if (cur) {
+      cur.c += c; if (ov > cur.ov) cur.ov = ov;
+      if (f[5] === '1') cur.ann = true;
+    } else {
+      map.set(key, { s: s, e: e, c: c, ov: ov, ann: f[5] === '1' });
+    }
+    stat.kept++;
+  });
+  return { map: map, stat: stat };
+}
+
+// ── bedGraph coverage binned into nb columns across the region ──────────────
+async function collectCoverage(src, region, nb) {
+  var acc = new Float64Array(nb);
+  var Lr = region.e - region.s + 1, binbp = Lr / nb, any = false;
+  await streamLines(src, function (line) {
+    if (!line || line.charCodeAt(0) === 35 || /^(track|browser)/.test(line)) return;
+    var f = line.split(/\s+/);
+    if (f.length < 4 || normChr(f[0]) !== region.chr) return;
+    var bs = +f[1], be = +f[2], v = +f[3];
+    if (!(be > bs) || !isFinite(v)) return;
+    var a = Math.max(bs, region.s - 1) - (region.s - 1);
+    var b = Math.min(be, region.e) - (region.s - 1);
+    if (b <= a) return;
+    var i0 = Math.floor(a / binbp), i1 = Math.min(nb - 1, Math.floor((b - 1e-9) / binbp));
+    for (var i = i0; i <= i1; i++) {
+      var ov = Math.min(b, (i + 1) * binbp) - Math.max(a, i * binbp);
+      if (ov > 0) acc[i] += v * ov / binbp;
+    }
+    any = true;
+  });
+  return any ? acc : null;
+}
+
+// ── Combine replicates / min-count filter ───────────────────────────────────
+function mergeMaps(maps) {
+  var out = new Map();
+  maps.forEach(function (m) {
+    m.forEach(function (j, k) {
+      var cur = out.get(k);
+      if (cur) { cur.c += j.c; if (j.ov > cur.ov) cur.ov = j.ov; if (j.ann) cur.ann = true; }
+      else out.set(k, { s: j.s, e: j.e, c: j.c, ov: j.ov, ann: j.ann });
+    });
+  });
+  return out;
+}
+
+// results: [{sample, map, cov}] -> panels [{name, group, color, n, junc[], cov}]
+function buildPanels(results, combine, minCount) {
+  var panels = [], order = [], byGroup = {};
+  function finish(name, group, n, maps, covs) {
+    var merged = mergeMaps(maps), junc = [];
+    merged.forEach(function (j) { if (j.c >= minCount && j.c > 0) junc.push(j); });
+    junc.sort(function (a, b) { return b.c - a.c || a.s - b.s; });
+    var cov = null;
+    covs.forEach(function (c) {
+      if (!c) return;
+      if (!cov) cov = new Float64Array(c.length);
+      for (var i = 0; i < c.length; i++) cov[i] += c[i];
+    });
+    panels.push({ name: name, group: group, color: S.groupColor[group] || '#0072B2', n: n, junc: junc, cov: cov });
+  }
+  if (combine) {
+    results.forEach(function (r) {
+      var g = r.sample.group;
+      if (!byGroup[g]) { byGroup[g] = []; order.push(g); }
+      byGroup[g].push(r);
+    });
+    order.forEach(function (g) {
+      var rs = byGroup[g];
+      finish(g, g, rs.length, rs.map(function (r) { return r.map; }), rs.map(function (r) { return r.cov; }));
+    });
+  } else {
+    results.forEach(function (r) { finish(r.sample.name, r.sample.group, 1, [r.map], [r.cov]); });
+  }
+  return panels;
+}
+
+// ── GTF / GFF3 ──────────────────────────────────────────────────────────────
+function parseAttrs(str) {
+  var a = {}, m;
+  if (str.indexOf('=') >= 0 && str.indexOf('"') < 0) {        // GFF3
+    str.split(';').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) a[kv.slice(0, i).trim()] = decodeURIComponent(kv.slice(i + 1).trim().replace(/%(?![0-9A-Fa-f]{2})/g, '%25'));
+    });
+  } else {                                                    // GTF
+    var re = /\s*([^\s;]+)\s+(?:"([^"]*)"|([^;\s]+))/g;
+    while ((m = re.exec(str)) !== null) { if (a[m[1]] === undefined) a[m[1]] = m[2] !== undefined ? m[2] : m[3]; }
+  }
+  return a;
+}
+function stripPrefix(id) { return String(id || '').split(',')[0].replace(/^(transcript|gene|rna):/i, ''); }
+
+// -> array of {id, gene, chr (as in file), nchr, strand '+'|'-'|'.', exons[[s,e]], s, e}
+function parseAnnot(text) {
+  var tx = new Map(), geneNames = {}, txParent = {};
+  var lines = text.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (!line || line.charCodeAt(0) === 35) continue;
+    var f = line.replace(/\r$/, '').split('\t');
+    if (f.length < 9) continue;
+    var type = f[2], s = +f[3], e = +f[4];
+    if (!(s >= 1) || !(e >= s)) continue;
+    var at = parseAttrs(f[8]);
+    if (type === 'gene') {
+      var gid = stripPrefix(at.gene_id || at.ID);
+      geneNames[gid] = at.gene_name || at.Name || at.gene_id || gid;
+    } else if (/^(transcript|mRNA|ncRNA|lnc_RNA|miRNA|rRNA|tRNA|snRNA|snoRNA|pseudogenic_transcript|primary_transcript|processed_transcript)$/.test(type) || /RNA$/.test(type)) {
+      var tid0 = stripPrefix(at.transcript_id || at.ID);
+      if (tid0) txParent[tid0] = { parent: stripPrefix(at.Parent), name: at.transcript_name || at.Name || '' };
+    } else if (type === 'exon') {
+      var tid = stripPrefix(at.transcript_id || at.Parent);
+      if (!tid) continue;
+      var t = tx.get(tid);
+      if (!t) {
+        t = { id: tid, gene: at.gene_name || at.gene || at.gene_id || '', chr: f[0], nchr: normChr(f[0]), strand: f[6] === '+' || f[6] === '-' ? f[6] : '.', exons: [], s: s, e: e };
+        tx.set(tid, t);
+      }
+      t.exons.push([s, e]);
+      if (s < t.s) t.s = s;
+      if (e > t.e) t.e = e;
+    }
+  }
+  var out = [];
+  tx.forEach(function (t) {
+    var p = txParent[t.id];
+    if (p && (!t.gene || t.gene === p.parent) && geneNames[p.parent]) t.gene = geneNames[p.parent];
+    if (!t.gene) t.gene = t.id;
+    t.exons.sort(function (a, b) { return a[0] - b[0]; });
+    out.push(t);
+  });
+  return out;
+}
+
+function findGene(name) {
+  var q = name.trim().toUpperCase(), hit = null;
+  S.tx.forEach(function (t) {
+    if (t.gene.toUpperCase() === q || t.id.toUpperCase() === q) {
+      if (!hit) hit = { chr: t.chr, nchr: t.nchr, s: t.s, e: t.e, name: t.gene };
+      else if (t.nchr === hit.nchr) { hit.s = Math.min(hit.s, t.s); hit.e = Math.max(hit.e, t.e); }
+    }
+  });
+  return hit;
+}
+
+// ── Ensembl REST ────────────────────────────────────────────────────────────
+var ENS = { h38: ['https://rest.ensembl.org', 'homo_sapiens'], h37: ['https://grch37.rest.ensembl.org', 'homo_sapiens'], m39: ['https://rest.ensembl.org', 'mus_musculus'] };
+async function fetchEnsembl(symbol, key) {
+  var cfg = ENS[key];
+  var url = cfg[0] + '/lookup/symbol/' + cfg[1] + '/' + encodeURIComponent(symbol) + '?expand=1;content-type=application/json';
+  var r = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!r.ok) {
+    var txt = '';
+    try { txt = (await r.text()).slice(0, 140); } catch (e) { txt = r.statusText; }
+    throw new Error('Ensembl error ' + r.status + ': ' + txt);
+  }
+  var g = await r.json();
+  var out = [];
+  (g.Transcript || []).forEach(function (t) {
+    var ex = (t.Exon || []).map(function (x) { return [x.start, x.end]; }).sort(function (a, b) { return a[0] - b[0]; });
+    if (!ex.length) return;
+    out.push({ id: t.display_name || t.id, gene: g.display_name || symbol, chr: g.seq_region_name, nchr: normChr(g.seq_region_name),
+      strand: t.strand === 1 ? '+' : (t.strand === -1 ? '-' : '.'), exons: ex, s: t.start, e: t.end, biotype: t.biotype || '' });
+  });
+  return out;
+}
+
+// ── rMATS ───────────────────────────────────────────────────────────────────
+function unq(x) { return String(x === undefined ? '' : x).replace(/^"|"$/g, ''); }
+
+// Convert 0-based-start rMATS exon coordinates to 1-based inclusive [s,e].
+function rmExon(a, b) { return [parseInt(a, 10) + 1, parseInt(b, 10)]; }
+
+function parseRmatsLine(f, h, typeHint) {
+  function g(name) { return f[h[name]]; }
+  var ev = { id: g('ID'), gene: unq(g('geneSymbol')) || unq(g('GeneID')), chr: g('chr'), strand: g('strand'), fdr: parseFloat(g('FDR')), dpsi: parseFloat(g('IncLevelDifference')),
+    ijc1: g('IJC_SAMPLE_1'), sjc1: g('SJC_SAMPLE_1'), ijc2: g('IJC_SAMPLE_2'), sjc2: g('SJC_SAMPLE_2'),
+    type: '', exons: [], alt: null, paths: [] };
+  var up, dn, mid;
+  if (h['exonStart_0base'] !== undefined && h['upstreamES'] !== undefined) {
+    ev.type = 'SE';
+    mid = rmExon(g('exonStart_0base'), g('exonEnd')); up = rmExon(g('upstreamES'), g('upstreamEE')); dn = rmExon(g('downstreamES'), g('downstreamEE'));
+    ev.exons = [{ r: up, k: 'flank' }, { r: mid, k: 'alt' }, { r: dn, k: 'flank' }];
+    ev.alt = mid;
+    ev.paths = [{ kind: 'inc', introns: [[up[1] + 1, mid[0] - 1], [mid[1] + 1, dn[0] - 1]] }, { kind: 'skip', introns: [[up[1] + 1, dn[0] - 1]] }];
+  } else if (h['1stExonStart_0base'] !== undefined) {
+    ev.type = 'MXE';
+    var a = rmExon(g('1stExonStart_0base'), g('1stExonEnd')), b = rmExon(g('2ndExonStart_0base'), g('2ndExonEnd'));
+    up = rmExon(g('upstreamES'), g('upstreamEE')); dn = rmExon(g('downstreamES'), g('downstreamEE'));
+    ev.exons = [{ r: up, k: 'flank' }, { r: a, k: 'alt' }, { r: b, k: 'alt' }, { r: dn, k: 'flank' }];
+    ev.alt = [Math.min(a[0], b[0]), Math.max(a[1], b[1])];
+    ev.paths = [{ kind: 'inc', introns: [[up[1] + 1, a[0] - 1], [a[1] + 1, dn[0] - 1]] }, { kind: 'skip', introns: [[up[1] + 1, b[0] - 1], [b[1] + 1, dn[0] - 1]] }];
+  } else if (h['longExonStart_0base'] !== undefined) {
+    ev.type = typeHint || 'A3SS/A5SS';
+    var lg = rmExon(g('longExonStart_0base'), g('longExonEnd')), sh = rmExon(g('shortES'), g('shortEE')), fl = rmExon(g('flankingES'), g('flankingEE'));
+    ev.exons = [{ r: fl, k: 'flank' }, { r: lg, k: 'alt' }, { r: sh, k: 'alt' }];
+    ev.alt = (sh[0] === lg[0]) ? [sh[1] + 1, lg[1]] : [lg[0], sh[0] - 1];   // the differing stretch
+  } else if (h['riExonStart_0base'] !== undefined) {
+    ev.type = 'RI';
+    var ri = rmExon(g('riExonStart_0base'), g('riExonEnd'));
+    up = rmExon(g('upstreamES'), g('upstreamEE')); dn = rmExon(g('downstreamES'), g('downstreamEE'));
+    ev.exons = [{ r: up, k: 'flank' }, { r: dn, k: 'flank' }];
+    ev.alt = [up[1] + 1, dn[0] - 1];                                          // the retained intron
+    ev.paths = [{ kind: 'skip', introns: [[up[1] + 1, dn[0] - 1]] }];
+    ev.ri = ri;
+  } else return null;
+  var lo = Infinity, hi = 0;
+  ev.exons.forEach(function (x) { lo = Math.min(lo, x.r[0]); hi = Math.max(hi, x.r[1]); });
+  ev.lo = lo; ev.hi = hi;
+  if (!(lo < hi) || !isFinite(lo)) return null;
+  return ev;
+}
+
+async function parseRmats(src, fname) {
+  var h = null, events = [], hint = /A5SS/i.test(fname) ? 'A5SS' : (/A3SS/i.test(fname) ? 'A3SS' : '');
+  await streamLines(src, function (line) {
+    if (!line) return;
+    if (line.charCodeAt(line.length - 1) === 13) line = line.slice(0, -1);
+    var f = line.split('\t');
+    if (!h) {
+      if (f.indexOf('chr') >= 0 && f.indexOf('FDR') >= 0) { h = {}; f.forEach(function (n, i) { if (h[n] === undefined) h[n] = i; }); }
+      return;
+    }
+    if (f.length < 15) return;
+    var ev = parseRmatsLine(f, h, hint);
+    if (ev) events.push(ev);
+  });
+  if (!h) throw new Error('No rMATS header row found (needs chr and FDR columns).');
+  return events;
+}
+
+// ── Drawing helpers ─────────────────────────────────────────────────────────
+function niceStep(range, target) {
+  var raw = range / target, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+
+function widthFn(scale) {
+  if (scale === 'linear') return function (c) { return c; };
+  if (scale === 'log') return function (c) { return Math.log(1 + c) / Math.LN2; };
+  return function (c) { return Math.sqrt(c); };
+}
+
+// o: {W, font, panelH, scale, shared, labels, hlAll}
+// ctx: {region, panels, tx[], event, hl}
+function renderSVG(ctx, o) {
+  var region = ctx.region, f = o.font, W = o.width;
+  var L = Math.max(130, Math.round(f * 10.5)), R = 26, pw = W - L - R;
+  var rs = region.s, re = region.e, Lr = re - rs + 1;
+  function X(p) { return L + (p - rs) / Lr * pw; }
+  var hasCov = ctx.panels.some(function (p) { return p.cov; });
+  var covH = hasCov ? 70 : 0;
+  var Z = o.panelH;
+  var wf = widthFn(o.scale);
+  var P = [];                         // body parts
+  var y = 10;
+
+  // title
+  var title = 'chr' + region.chr.replace(/^CHR/, '') + ':' + fmtInt(region.s) + '-' + fmtInt(region.e) + '  (' + fmtInt(Lr) + ' bp)';
+  if (ctx.geneName) title = ctx.geneName + '   ' + title;
+  P.push('<text x="' + L + '" y="' + (y + f + 2) + '" font-size="' + (f + 3) + '" font-weight="700" fill="#16222b">' + esc(title) + '</text>');
+  y += f + 16;
+  var panelsTop = y;
+
+  // global max for shared scales
+  var gmaxC = 1, gmaxCov = 0;
+  ctx.panels.forEach(function (p) {
+    p.junc.forEach(function (j) { if (j.c > gmaxC) gmaxC = j.c; });
+    if (p.cov) for (var i = 0; i < p.cov.length; i++) if (p.cov[i] > gmaxCov) gmaxCov = p.cov[i];
+  });
+
+  ctx.panels.forEach(function (p) {
+    var top = y, y0 = top + Z;                       // y0: baseline of arcs (top of coverage)
+    var maxC = 1, maxCov = 0, i;
+    if (o.shared) { maxC = gmaxC; maxCov = gmaxCov; }
+    else {
+      p.junc.forEach(function (j) { if (j.c > maxC) maxC = j.c; });
+      if (p.cov) for (i = 0; i < p.cov.length; i++) if (p.cov[i] > maxCov) maxCov = p.cov[i];
+    }
+    var denom = wf(maxC) || 1;
+    var wmax = Math.max(7, f * 0.8);
+    // sample label + swatch
+    var nchar = Math.max(6, Math.floor((L - 30) / (f * 0.55)));
+    P.push('<rect x="4" y="' + (top + Z / 2 - f * 0.55) + '" width="10" height="' + (f * 1.1) + '" fill="' + p.color + '"/>');
+    P.push('<text x="20" y="' + (top + Z / 2 + f * 0.1) + '" font-size="' + f + '" font-weight="700" fill="#16222b"><title>' + esc(p.name) + '</title>' + esc(trunc(p.name, nchar)) + '</text>');
+    var sub = (p.n > 1 ? p.n + ' files summed, ' : '') + p.junc.length + ' junctions';
+    P.push('<text x="20" y="' + (top + Z / 2 + f * 1.3) + '" font-size="' + (f - 3) + '" fill="#56676f">' + esc(trunc(sub, nchar + 4)) + '</text>');
+
+    // coverage under baseline
+    if (p.cov) {
+      var nb = p.cov.length, bw = pw / nb, d = 'M' + L + ' ' + (y0 + covH);
+      for (i = 0; i < nb; i++) {
+        var h = maxCov > 0 ? p.cov[i] / maxCov * (covH - 4) : 0;
+        d += 'L' + (L + i * bw).toFixed(1) + ' ' + (y0 + covH - h).toFixed(1) + 'L' + (L + (i + 1) * bw).toFixed(1) + ' ' + (y0 + covH - h).toFixed(1);
+      }
+      d += 'L' + (L + pw) + ' ' + (y0 + covH) + 'Z';
+      P.push('<path d="' + d + '" fill="' + p.color + '" fill-opacity="0.35" stroke="' + p.color + '" stroke-width="0.8"/>');
+      P.push('<text x="' + (L + pw - 2) + '" y="' + (y0 + f) + '" font-size="' + (f - 3) + '" fill="#56676f" text-anchor="end">coverage max ' + (maxCov >= 10 ? Math.round(maxCov) : maxCov.toFixed(2)) + '</text>');
+    }
+    // baseline
+    P.push('<line x1="' + L + '" y1="' + y0 + '" x2="' + (L + pw) + '" y2="' + y0 + '" stroke="#8c9ba4" stroke-width="1"/>');
+
+    // arcs, thickest first so thin ones stay visible on top
+    var hmax = Z - f - 14, labels = [];
+    p.junc.forEach(function (j) {
+      var x1 = X(j.s), x2 = X(j.e + 1), span = (j.e - j.s + 1) / Lr;
+      var h = 16 + (hmax - 16) * Math.sqrt(Math.min(1, span));
+      var sw = 1.2 + (wmax - 1.2) * wf(j.c) / denom;
+      var H = h * 4 / 3;
+      P.push('<path d="M' + x1.toFixed(1) + ' ' + y0 + 'C' + x1.toFixed(1) + ' ' + (y0 - H).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + (y0 - H).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y0 +
+        '" fill="none" stroke="' + p.color + '" stroke-width="' + sw.toFixed(2) + '" stroke-opacity="0.55"' + (j.ann ? '' : ' stroke-dasharray="5 3"') + '><title>' + fmtInt(j.s) + '-' + fmtInt(j.e) + ': ' + j.c + ' reads' + (j.ann ? ' (annotated)' : ' (novel)') + '</title></path>');
+      if (o.labels) labels.push({ x: (x1 + x2) / 2, y: y0 - h - sw / 2 - 3, t: j.c });
+    });
+    labels.forEach(function (lb) {
+      P.push('<text x="' + lb.x.toFixed(1) + '" y="' + lb.y.toFixed(1) + '" font-size="' + (f - 1) + '" font-weight="700" text-anchor="middle" fill="#16222b" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">' + lb.t + '</text>');
+    });
+    if (!p.junc.length) P.push('<text x="' + (L + pw / 2) + '" y="' + (y0 - Z / 2) + '" font-size="' + f + '" text-anchor="middle" fill="#8c9ba4">no junctions in view (min reads filter)</text>');
+    y = y0 + covH + 16;
+  });
+
+  // gene track
+  var gt0 = y;
+  var rh = f + 14, eh = Math.round(f * 0.85);
+  function exonRow(yc, exons, strand, colorFn, label, labelTitle) {
+    var n = Math.max(6, Math.floor((L - 14) / (f * 0.55)));
+    P.push('<text x="' + (L - 10) + '" y="' + (yc + f * 0.35) + '" font-size="' + (f - 1) + '" text-anchor="end" fill="#34444f"><title>' + esc(labelTitle || label) + '</title>' + esc(trunc(label, n)) + '</text>');
+    if (!exons.length) return;
+    var a = Math.max(rs, exons[0][0]), b = Math.min(re, exons[exons.length - 1][1]);
+    if (b < a) return;
+    var xa = X(a), xb = X(b + 1);
+    P.push('<line x1="' + xa.toFixed(1) + '" y1="' + yc + '" x2="' + xb.toFixed(1) + '" y2="' + yc + '" stroke="#56676f" stroke-width="1.2"/>');
+    if (strand === '+' || strand === '-') {
+      var dir = strand === '+' ? 1 : -1;
+      for (var cx = xa + 14; cx < xb - 6; cx += 34) {
+        P.push('<path d="M' + (cx - 2 * dir).toFixed(1) + ' ' + (yc - 3.5) + 'L' + (cx + 2 * dir).toFixed(1) + ' ' + yc + 'L' + (cx - 2 * dir).toFixed(1) + ' ' + (yc + 3.5) + '" fill="none" stroke="#56676f" stroke-width="1"/>');
+      }
+    }
+    exons.forEach(function (ex, idx) {
+      if (ex[1] < rs || ex[0] > re) return;
+      var x1 = X(Math.max(ex[0], rs)), x2 = X(Math.min(ex[1], re) + 1);
+      P.push('<rect x="' + x1.toFixed(1) + '" y="' + (yc - eh / 2) + '" width="' + Math.max(1.5, x2 - x1).toFixed(1) + '" height="' + eh + '" fill="' + colorFn(idx, ex) + '"/>');
+    });
+  }
+
+  var shown = 0, hidden = 0, ytx = y;
+  if (ctx.event) {
+    var ev = ctx.event, yc = ytx + rh / 2;
+    var evEx = ev.exons.map(function (x) { return x.r; }).concat(ev.ri ? [] : []).sort(function (a, b) { return a[0] - b[0]; });
+    // introns for the event (inc solid teal, skip dashed red) drawn as arcs below the row
+    P.push('<text x="' + (L - 10) + '" y="' + (yc + f * 0.35) + '" font-size="' + (f - 1) + '" text-anchor="end" font-weight="700" fill="#34444f">' + esc(trunc('rMATS ' + ev.type + ' ' + ev.gene, Math.floor((L - 14) / (f * 0.55)))) + '</text>');
+    ev.paths.forEach(function (pa) {
+      pa.introns.forEach(function (it) {
+        if (it[1] < it[0]) return;
+        var x1 = X(it[0] - 1 + 1), x2 = X(it[1] + 1);
+        var up = pa.kind === 'inc' ? 1 : -1, hh = 11 * up;
+        P.push('<path d="M' + x1.toFixed(1) + ' ' + yc + 'Q' + ((x1 + x2) / 2).toFixed(1) + ' ' + (yc - 2 * hh).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + yc + '" fill="none" stroke="' + (pa.kind === 'inc' ? '#0b5c6b' : '#B23A48') + '" stroke-width="1.6"' + (pa.kind === 'inc' ? '' : ' stroke-dasharray="5 3"') + '/>');
+      });
+    });
+    ev.exons.forEach(function (x) {
+      if (x.r[1] < rs || x.r[0] > re) return;
+      var x1 = X(Math.max(x.r[0], rs)), x2 = X(Math.min(x.r[1], re) + 1);
+      P.push('<rect x="' + x1.toFixed(1) + '" y="' + (yc - eh / 2) + '" width="' + Math.max(1.5, x2 - x1).toFixed(1) + '" height="' + eh + '" fill="' + (x.k === 'alt' ? '#16222b' : '#8c9ba4') + '"/>');
+    });
+    ytx += rh + 14;
+  }
+  var list = ctx.tx.filter(function (t) { return t.nchr === region.chr && t.e >= rs && t.s <= re; });
+  list.sort(function (a, b) { return a.gene < b.gene ? -1 : a.gene > b.gene ? 1 : a.s - b.s; });
+  list.forEach(function (t) {
+    if (shown >= o.maxTx) { hidden++; return; }
+    exonRow(ytx + rh / 2, t.exons, t.strand, function () { return '#34444f'; }, t.id, t.gene + ' ' + t.id + (t.biotype ? ' (' + t.biotype + ')' : ''));
+    ytx += rh; shown++;
+  });
+  if (!shown && !ctx.event) {
+    P.push('<text x="' + L + '" y="' + (ytx + rh / 2 + f * 0.35) + '" font-size="' + (f - 1) + '" fill="#8c9ba4">no gene model loaded for this region (paste a GTF or fetch from Ensembl)</text>');
+    ytx += rh;
+  }
+  if (hidden) {
+    P.push('<text x="' + L + '" y="' + (ytx + f) + '" font-size="' + (f - 3) + '" fill="#56676f">+' + hidden + ' more transcripts not shown</text>');
+    ytx += f + 4;
+  }
+  var gt1 = ytx + 4;
+  y = gt1 + 6;
+
+  // axis
+  var yA = y, step = niceStep(Lr, Math.max(3, Math.min(9, Math.round(pw / 110))));
+  P.push('<line x1="' + L + '" y1="' + yA + '" x2="' + (L + pw) + '" y2="' + yA + '" stroke="#16222b" stroke-width="1.2"/>');
+  for (var tck = Math.ceil(rs / step) * step; tck <= re; tck += step) {
+    var tx = X(tck);
+    P.push('<line x1="' + tx.toFixed(1) + '" y1="' + yA + '" x2="' + tx.toFixed(1) + '" y2="' + (yA + 6) + '" stroke="#16222b" stroke-width="1.2"/>');
+    P.push('<text x="' + tx.toFixed(1) + '" y="' + (yA + 7 + f) + '" font-size="' + (f - 1) + '" text-anchor="middle" fill="#16222b">' + fmtInt(tck) + '</text>');
+  }
+  P.push('<text x="' + (L + pw / 2) + '" y="' + (yA + 10 + 2 * f + 4) + '" font-size="' + f + '" text-anchor="middle" fill="#16222b">Genomic position on chr' + esc(region.chr.replace(/^CHR/, '')) + ' (bp, 1-based)</text>');
+  y = yA + 10 + 2 * f + 14;
+
+  // footnote
+  var scaleName = o.scale === 'linear' ? 'linear' : (o.scale === 'log' ? 'log' : 'square-root');
+  P.push('<text x="' + L + '" y="' + (y + f - 3) + '" font-size="' + (f - 3) + '" fill="#56676f">Arcs: thickness ' + scaleName + ' in read count' + (o.shared ? ' (shared scale)' : ' (per-panel scale)') + '; label = reads (' + (o.multi ? 'unique + multi' : 'unique') + '); dashed arc = novel junction; min ' + o.minCount + ' reads.</text>');
+  if (ctx.event) { P.push('<text x="' + L + '" y="' + (y + f + 1) + '" font-size="' + (f - 3) + '" fill="#56676f">rMATS track: dark = alternative exon, grey = flanking; solid teal arcs = inclusion junctions, dashed red = skipping.</text>'); y += f + 4; }
+  y += f + 8;
+  var H = Math.ceil(y + 4);
+
+  // highlight (gold translucent box, axvspan-like)
+  var HL = '';
+  if (ctx.hl && ctx.hl.chr === region.chr && ctx.hl.e >= rs && ctx.hl.s <= re) {
+    var hx1 = X(Math.max(ctx.hl.s, rs)), hx2 = X(Math.min(ctx.hl.e, re) + 1);
+    var hw = Math.max(2, hx2 - hx1);
+    HL += '<rect x="' + hx1.toFixed(1) + '" y="' + (gt0 - 4) + '" width="' + hw.toFixed(1) + '" height="' + (gt1 - gt0 + 8) + '" fill="' + GOLD + '" fill-opacity="0.32" stroke="' + GOLD_EDGE + '" stroke-width="1" stroke-dasharray="4 2"/>';
+    if (o.hlAll) HL += '<rect x="' + hx1.toFixed(1) + '" y="' + panelsTop + '" width="' + hw.toFixed(1) + '" height="' + (gt0 - 4 - panelsTop) + '" fill="' + GOLD + '" fill-opacity="0.16"/>';
+  }
+
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="' + FONT + '">' +
+    '<rect width="' + W + '" height="' + H + '" fill="#ffffff"/>' + HL + P.join('') + '</svg>';
+  return { svg: svg, W: W, H: H };
+}
+
+// ── Junction table ──────────────────────────────────────────────────────────
+function junctionTable(panels, region) {
+  var rows = new Map();
+  panels.forEach(function (p, pi) {
+    p.junc.forEach(function (j) {
+      var k = j.s + ':' + j.e, r = rows.get(k);
+      if (!r) { r = { s: j.s, e: j.e, ann: j.ann, c: panels.map(function () { return 0; }), tot: 0 }; rows.set(k, r); }
+      r.c[pi] = j.c; r.tot += j.c; if (j.ann) r.ann = true;
+    });
+  });
+  var arr = [];
+  rows.forEach(function (r) { arr.push(r); });
+  arr.sort(function (a, b) { return b.tot - a.tot || a.s - b.s; });
+  var tsv = ['chr\tintron_start\tintron_end\tlength\tannotated\t' + panels.map(function (p) { return p.name; }).join('\t')];
+  var html = '<div class="lbl" style="margin-bottom:6px">Junctions in view (' + arr.length + (arr.length > 300 ? ', first 300 shown' : '') + ')</div><div class="tw scroll"><table class="t"><thead><tr><th>Intron (1-based)</th><th>Len</th><th>Ann.</th>' +
+    panels.map(function (p) { return '<th style="color:' + p.color + '">' + esc(trunc(p.name, 22)) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  arr.forEach(function (r, i) {
+    tsv.push([region.raw, r.s, r.e, r.e - r.s + 1, r.ann ? 1 : 0].concat(r.c).join('\t'));
+    if (i < 300) html += '<tr><td>' + fmtInt(r.s) + '-' + fmtInt(r.e) + '</td><td>' + fmtInt(r.e - r.s + 1) + '</td><td>' + (r.ann ? 'yes' : 'no') + '</td>' + r.c.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return { html: arr.length ? html : '', tsv: tsv.join('\n') + '\n' };
+}
+
+// ── UI: samples ─────────────────────────────────────────────────────────────
+function ensureColors() {
+  S.samples.forEach(function (s) {
+    if (!S.groupColor[s.group]) S.groupColor[s.group] = PALETTE[Object.keys(S.groupColor).length % PALETTE.length];
+  });
+}
+function renderGroupColors() {
+  var seen = {}, h = '';
+  S.samples.forEach(function (s) {
+    if (seen[s.group]) return;
+    seen[s.group] = 1;
+    h += '<label><input type="color" data-g="' + esc(s.group) + '" value="' + (S.groupColor[s.group] || '#0072B2') + '"> ' + esc(s.group) + '</label>';
+  });
+  $('group-colors').innerHTML = h ? '<span class="lbl" style="align-self:center">Group colours</span>' + h : '';
+}
+function renderSamples() {
+  $('sample-wrap').style.display = S.samples.length ? '' : 'none';
+  $('sample-body').innerHTML = S.samples.map(function (s, i) {
+    return '<tr><td><input type="text" data-k="name" data-i="' + i + '" value="' + esc(s.name) + '"></td>' +
+      '<td><input type="text" data-k="group" data-i="' + i + '" value="' + esc(s.group) + '"></td>' +
+      '<td><input type="file" data-bg="' + i + '">' + (s.bg ? '<div class="hint">' + esc(s.bg.name) + '</div>' : '') + '</td>' +
+      '<td><button class="sec-btn" data-rm="' + i + '" type="button" title="Remove">&times;</button></td></tr>';
+  }).join('');
+  ensureColors();
+  renderGroupColors();
+}
+function addSample(name, src) {
+  var base = name.replace(/\.gz$/i, '').replace(/\.?SJ\.out\.tab$/i, '').replace(/\.(tab|txt|tsv)$/i, '') || name;
+  S.samples.push({ id: S.nextId++, name: base, group: base, src: src, bg: null });
+}
+async function addFiles(files) {
+  for (var i = 0; i < files.length; i++) addSample(files[i].name, { file: files[i] });
+  renderSamples();
+  setBanner('status', 'info', 'Added ' + files.length + ' file(s). Set the region and press Plot.');
+}
+
+// ── UI: plotting ────────────────────────────────────────────────────────────
+function readOpts() {
+  return {
+    width: Math.max(500, Math.min(2400, +$('width').value || 1000)),
+    font: Math.max(9, Math.min(30, +$('font').value || 15)),
+    panelH: Math.max(60, Math.min(400, +$('panelh').value || 140)),
+    scale: $('scale').value, shared: $('shared').checked, labels: $('labels').checked,
+    hlAll: $('hlall').checked, multi: $('multi').checked, maxTx: 10,
+    minCount: Math.max(1, Math.round(+$('minc').value || 1))
+  };
+}
+
+function resolveRegion(txt) {
+  var r = parseRegion(txt);
+  if (r) return { region: r, geneName: '' };
+  if (!txt.trim()) return { error: 'Enter a region (chr:start-end) or a gene symbol.' };
+  var g = findGene(txt);
+  if (!g) return { error: 'Could not read “' + esc(txt) + '” as chr:start-end, and no gene of that name is in the loaded gene model. Load a GTF or fetch the gene from Ensembl.' };
+  var pad = Math.max(200, Math.round((g.e - g.s) * 0.1));
+  var reg = { chr: g.nchr, raw: g.chr, s: Math.max(1, g.s - pad), e: g.e + pad };
+  return { region: reg, geneName: g.name, text: g.chr + ':' + fmtInt(reg.s) + '-' + fmtInt(reg.e) };
+}
+
+async function plot() {
+  if (S.running) { S.dirty = true; return; }
+  S.running = true; S.dirty = false;
+  $('btn-plot').disabled = true;
+  try {
+    if (!S.samples.length) { setBanner('status', 'err', 'Add at least one SJ.out.tab file (or load the example).'); return; }
+    var rr = resolveRegion($('region').value);
+    if (rr.error) { setBanner('status', 'err', rr.error); return; }
+    var region = rr.region;
+    if (rr.text) $('region').value = rr.text;
+    if (region.e - region.s > 5e6) setBanner('status', 'warn', 'Region is over 5 Mb — arcs will be tiny; zoom in for readable plots.');
+    var o = readOpts();
+    var jopts = { strand: $('strand').value, ann: $('ann').value, minOv: Math.max(0, +$('minov').value || 0), multi: o.multi };
+    var nb = Math.max(50, Math.round(o.width - Math.max(130, Math.round(o.font * 10.5)) - 26));
+    var results = [], warns = [], total = 0;
+    $('status').innerHTML = '<div class="banner banner-info"><span class="spinner"></span>Reading junctions…</div>';
+    for (var i = 0; i < S.samples.length; i++) {
+      var s = S.samples[i];
+      var key = [region.chr, region.s, region.e, jopts.strand, jopts.ann, jopts.minOv, jopts.multi, nb, s.bg ? s.bg.name + s.bg.src.file.size : ''].join('|');
+      if (!s._cache || s._cache.key !== key) {
+        var res = await collectJunctions(s.src, region, jopts);
+        var cov = s.bg ? await collectCoverage(s.bg.src, region, nb) : null;
+        s._cache = { key: key, res: res, cov: cov };
+      }
+      var c = s._cache;
+      results.push({ sample: s, map: c.res.map, cov: c.cov });
+      total += c.res.stat.kept;
+      if (!c.res.stat.lines) warns.push(esc(s.name) + ': no junction lines could be parsed (is it a STAR SJ.out.tab?).');
+      else if (!c.res.stat.chrs[region.chr]) warns.push(esc(s.name) + ': chromosome “' + esc(region.raw) + '” not found; file has ' + esc(Object.keys(c.res.stat.chrs).slice(0, 8).join(', ')) + (c.res.stat.nchrs > 8 ? '…' : '') + '.');
+      else if (c.res.stat.partial) warns.push(esc(s.name) + ': ' + c.res.stat.partial + ' junction(s) extend beyond the view and are hidden.');
+    }
+    var panels = buildPanels(results, $('combine').checked, o.minCount);
+    var hl = parseHighlight($('hl').value, region);
+    var out = renderSVG({ region: region, panels: panels, tx: S.tx, event: S.evSel, hl: hl, geneName: rr.geneName }, o);
+    S.lastSVG = out.svg; S.lastW = out.W; S.lastH = out.H;
+    $('plot').innerHTML = out.svg;
+    var svgEl = $('plot').firstChild;
+    svgEl.removeAttribute('height'); svgEl.style.width = '100%'; svgEl.style.minWidth = '760px'; svgEl.style.height = 'auto'; svgEl.style.display = 'block';
+    $('plot-card').style.display = '';
+    var jt = junctionTable(panels, region);
+    S.lastTSV = jt.tsv;
+    $('jt-wrap').innerHTML = jt.html;
+    ['btn-svg', 'btn-png', 'btn-tsv'].forEach(function (id) { $(id).disabled = false; });
+    S.plotted = true;
+    var msg = panels.length + ' panel(s); ' + fmtInt(total) + ' junction records in view before the min-read filter.';
+    if (!total) warns.push('No junctions found in this region. Check the region and the chr naming/assembly.');
+    if (S.evSel) msg += ' rMATS event: ' + esc(S.evSel.type + ' ' + S.evSel.gene) + ' (IJC ' + esc(S.evSel.ijc1) + ' / SJC ' + esc(S.evSel.sjc1) + ' vs IJC ' + esc(S.evSel.ijc2) + ' / SJC ' + esc(S.evSel.sjc2) + ').';
+    setBanner('status', warns.length ? 'warn' : 'ok', msg + (warns.length ? '<br>' + warns.join('<br>') : ''));
+  } catch (err) {
+    setBanner('status', 'err', 'Error: ' + esc(err && err.message ? err.message : err));
+  } finally {
+    S.running = false;
+    $('btn-plot').disabled = false;
+    if (S.dirty) plot();
+  }
+}
+
+// ── UI: downloads ───────────────────────────────────────────────────────────
+function saveBlob(blob, name) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function fileStem() {
+  var r = parseRegion($('region').value);
+  return 'sashimi_' + (r ? 'chr' + r.chr + '_' + r.s + '-' + r.e : 'plot');
+}
+function downloadSVG() {
+  if (S.lastSVG) saveBlob(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + S.lastSVG], { type: 'image/svg+xml' }), fileStem() + '.svg');
+}
+function downloadPNG() {
+  if (!S.lastSVG) return;
+  var k = 2;
+  while (S.lastW * k > 12000 || S.lastH * k > 12000) k--;
+  var img = new Image();
+  img.onload = function () {
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(S.lastW * k); cv.height = Math.round(S.lastH * k);
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(function (b) { if (b) saveBlob(b, fileStem() + '.png'); else setBanner('status', 'err', 'PNG export failed (canvas too large?). Use SVG or reduce width.'); }, 'image/png');
+  };
+  img.onerror = function () { setBanner('status', 'err', 'PNG export failed in this browser. Use the SVG download.'); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S.lastSVG);
+}
+function downloadTSV() { if (S.lastTSV) saveBlob(new Blob([S.lastTSV], { type: 'text/tab-separated-values' }), fileStem() + '_junctions.tsv'); }
+
+// ── UI: gene model ──────────────────────────────────────────────────────────
+function useGtfText(text, label) {
+  var tx = parseAnnot(text);
+  if (!tx.length) { setBanner('gene-status', 'err', 'No exon features found. Expected GTF/GFF3 with <code>exon</code> rows (9 tab-separated columns).'); return false; }
+  S.tx = tx; S.gtfSource = label;
+  var genes = {}; tx.forEach(function (t) { genes[t.gene] = 1; });
+  setBanner('gene-status', 'ok', 'Gene model: ' + tx.length + ' transcript(s), ' + Object.keys(genes).length + ' gene(s) (' + esc(label) + ').');
+  if (S.plotted) plot();
+  return true;
+}
+
+// ── UI: rMATS table ─────────────────────────────────────────────────────────
+function renderEvents() {
+  var q = $('rm-search').value.trim().toUpperCase(), maxF = parseFloat($('rm-fdr').value);
+  if (!isFinite(maxF)) maxF = 1;
+  var rows = S.events.filter(function (e) { return (!q || e.gene.toUpperCase().indexOf(q) >= 0) && (!(e.fdr > maxF)); });
+  rows.sort(function (a, b) { return (isNaN(a.fdr) ? 2 : a.fdr) - (isNaN(b.fdr) ? 2 : b.fdr); });
+  $('rm-count').textContent = rows.length + ' of ' + S.events.length + ' events' + (rows.length > 150 ? ' (first 150 shown)' : '');
+  var shown = rows.slice(0, 150);
+  S._shown = shown;
+  $('rm-body').innerHTML = shown.map(function (e, i) {
+    return '<tr class="ev-row' + (S.evSel === e ? ' sel' : '') + '" data-ev="' + i + '"><td>' + esc(e.gene) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.chr) + ':' + fmtInt(e.lo) + '-' + fmtInt(e.hi) + '</td><td>' +
+      (isNaN(e.fdr) ? 'NA' : (e.fdr < 0.001 ? e.fdr.toExponential(1) : e.fdr.toFixed(3))) + '</td><td>' + (isNaN(e.dpsi) ? 'NA' : e.dpsi.toFixed(3)) + '</td></tr>';
+  }).join('');
+}
+function selectEvent(ev) {
+  S.evSel = ev;
+  var pad = Math.max(200, Math.round((ev.hi - ev.lo) * 0.15));
+  $('region').value = ev.chr + ':' + fmtInt(Math.max(1, ev.lo - pad)) + '-' + fmtInt(ev.hi + pad);
+  if (ev.alt) $('hl').value = ev.chr + ':' + fmtInt(ev.alt[0]) + '-' + fmtInt(ev.alt[1]);
+  renderEvents();
+  plot();
+}
+
+// ── Example ─────────────────────────────────────────────────────────────────
+function loadExample() {
+  if (!EXAMPLES.sj) { setBanner('status', 'err', 'Example data not embedded.'); return; }
+  S.samples = []; S.groupColor = {};
+  EXAMPLES.sj.forEach(function (x) {
+    var m = x.name.replace(/\.SJ\.out\.tab$/, '');
+    S.samples.push({ id: S.nextId++, name: m, group: m.replace(/_rep\d+$/, ''), src: { text: x.text }, bg: null });
+  });
+  S.groupColor = {};
+  renderSamples();
+  useGtfText(EXAMPLES.gtf, 'example: SRSF2 RefSeq exons, hg38');
+  $('gtf-text').value = EXAMPLES.gtf;
+  S.events = []; S.evSel = null;
+  parseRmats({ text: EXAMPLES.rmats }, 'SE.MATS.JC.txt').then(function (ev) {
+    S.events = ev; $('rm-wrap').style.display = ''; renderEvents();
+  });
+  $('region').value = 'chr17:76,733,000-76,738,000';
+  $('hl').value = 'chr17:76,735,772-76,735,875';
+  $('combine').checked = true; $('minc').value = 3;
+  plot();
+}
+
+// ── Wiring ──────────────────────────────────────────────────────────────────
+function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+document.addEventListener('DOMContentLoaded', function () {
+  $('btn-plot').addEventListener('click', plot);
+  $('btn-svg').addEventListener('click', downloadSVG);
+  $('btn-png').addEventListener('click', downloadPNG);
+  $('btn-tsv').addEventListener('click', downloadTSV);
+  $('btn-example').addEventListener('click', loadExample);
+  $('btn-clear').addEventListener('click', function () {
+    S.samples = []; S.groupColor = {}; S.plotted = false; S.evSel = null; S.events = [];
+    renderSamples(); $('plot-card').style.display = 'none'; $('rm-wrap').style.display = 'none';
+    setBanner('status', '', ''); ['btn-svg', 'btn-png', 'btn-tsv'].forEach(function (id) { $(id).disabled = true; });
+  });
+
+  $('file-sj').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+  var drop = $('drop-sj');
+  ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+  $('sample-body').addEventListener('input', function (e) {
+    var t = e.target, i = t.getAttribute('data-i');
+    if (i === null) return;
+    var s = S.samples[+i], k = t.getAttribute('data-k');
+    s[k] = t.value || (k === 'name' ? 'sample' : 'group');
+    if (k === 'group') { ensureColors(); renderGroupColors(); }
+    if (S.plotted) replotSoon();
+  });
+  $('sample-body').addEventListener('change', function (e) {
+    var t = e.target, bg = t.getAttribute('data-bg');
+    if (bg !== null && t.files && t.files[0]) {
+      S.samples[+bg].bg = { name: t.files[0].name, src: { file: t.files[0] } };
+      renderSamples();
+      if (S.plotted) plot();
+    }
+  });
+  $('sample-body').addEventListener('click', function (e) {
+    var rm = e.target.getAttribute && e.target.getAttribute('data-rm');
+    if (rm !== null && rm !== undefined) { S.samples.splice(+rm, 1); renderSamples(); if (S.plotted && S.samples.length) plot(); }
+  });
+  $('group-colors').addEventListener('input', function (e) {
+    var g = e.target.getAttribute('data-g');
+    if (g !== null) { S.groupColor[g] = e.target.value; if (S.plotted) replotSoon(); }
+  });
+
+  $('btn-gtf').addEventListener('click', function () { useGtfText($('gtf-text').value, 'pasted'); });
+  $('file-gtf').addEventListener('change', async function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    setBanner('gene-status', 'info', '<span class="spinner"></span>Reading ' + esc(file.name) + '…');
+    try {
+      // keep only exon/gene/transcript rows to stay light on big annotation files
+      var keep = [];
+      await streamLines({ file: file }, function (line) {
+        if (!line || line.charCodeAt(0) === 35) return;
+        var a = line.split('\t', 4);
+        if (a.length >= 3 && (a[2] === 'exon' || a[2] === 'gene' || /transcript|RNA$/.test(a[2]))) keep.push(line);
+      });
+      var txt = keep.join('\n');
+      $('gtf-text').value = keep.length <= 3000 ? txt : '(' + keep.length + ' feature lines loaded from ' + file.name + ')';
+      useGtfText(txt, file.name);
+    } catch (err) { setBanner('gene-status', 'err', esc(err.message)); }
+    e.target.value = '';
+  });
+  $('btn-ens').addEventListener('click', async function () {
+    var sym = $('ens-gene').value.trim();
+    if (!sym) return;
+    setBanner('gene-status', 'info', '<span class="spinner"></span>Fetching ' + esc(sym) + ' from Ensembl…');
+    try {
+      var tx = await fetchEnsembl(sym, $('ens-species').value);
+      if (!tx.length) throw new Error('No transcripts returned for ' + sym + '.');
+      S.tx = tx; S.gtfSource = 'Ensembl';
+      var t0 = tx[0];
+      var lo = Math.min.apply(null, tx.map(function (t) { return t.s; })), hi = Math.max.apply(null, tx.map(function (t) { return t.e; }));
+      var pad = Math.max(200, Math.round((hi - lo) * 0.1));
+      $('region').value = t0.chr + ':' + fmtInt(Math.max(1, lo - pad)) + '-' + fmtInt(hi + pad);
+      setBanner('gene-status', 'ok', 'Ensembl: ' + tx.length + ' transcripts for ' + esc(t0.gene) + ' on chr' + esc(t0.chr) + ' (' + esc($('ens-species').selectedOptions[0].text) + '). Region set to the gene locus.');
+      if (S.samples.length) plot();
+    } catch (err) {
+      setBanner('gene-status', 'err', esc(err.message) + ' — Ensembl needs an internet connection; you can also paste a GTF.');
+    }
+  });
+
+  $('file-rmats').addEventListener('change', async function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    setBanner('gene-status', 'info', '<span class="spinner"></span>Reading rMATS file…');
+    try {
+      S.events = await parseRmats({ file: file }, file.name);
+      S.evSel = null; S.rmFile = file.name;
+      $('rm-wrap').style.display = '';
+      renderEvents();
+      setBanner('gene-status', S.events.length ? 'ok' : 'warn', S.events.length + ' events read from ' + esc(file.name) + '. Click one to plot it.');
+    } catch (err) { setBanner('gene-status', 'err', esc(err.message)); }
+    e.target.value = '';
+  });
+  $('rm-search').addEventListener('input', debounce(renderEvents, 200));
+  $('rm-fdr').addEventListener('input', debounce(renderEvents, 200));
+  $('rm-body').addEventListener('click', function (e) {
+    var tr = e.target.closest ? e.target.closest('tr[data-ev]') : null;
+    if (tr) selectEvent(S._shown[+tr.getAttribute('data-ev')]);
+  });
+
+  var replotSoon = debounce(function () { if (S.plotted) plot(); }, 250);
+  ['minc', 'minov', 'strand', 'ann', 'scale', 'width', 'font', 'panelh', 'combine', 'multi', 'shared', 'labels', 'hlall', 'hl', 'region'].forEach(function (id) {
+    $(id).addEventListener('change', replotSoon);
+  });
+  $('region').addEventListener('keydown', function (e) { if (e.key === 'Enter') plot(); });
+  $('hl').addEventListener('keydown', function (e) { if (e.key === 'Enter') plot(); });
+});
+</script>
+<script src="/js/site.js"></script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>

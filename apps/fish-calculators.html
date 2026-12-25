@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>smFISH / Imaging Calculators — Jeet Biswas</title>
+<meta name="description" content="Client-side calculators for smiFISH probe pooling, FLAP annealing, hybridisation buffer, Nyquist sampling, expected signal and oligo length checks.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:"Source Sans 3",sans-serif;font-size:15px;background:#f2f5f6;color:#16222b;margin:0}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:56px;position:sticky;top:0;z-index:50}
+.topbar-back{font-size:13.5px;color:#0b5c6b;text-decoration:none;font-weight:600;white-space:nowrap}
+.topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+.page{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
+.intro{font-size:13.5px;color:#56676f;margin:0 0 14px;line-height:1.5}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.jump a{font-size:12.5px;color:#0b5c6b;background:#fff;border:1px solid #cfe0e3;border-radius:14px;padding:3px 10px;text-decoration:none}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
+
+/* Box look copied from calculators.html (.calc-box), recoloured teal */
+.calc-box{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:1.1rem 1.25rem;min-width:0}
+.calc-box h3{margin:0 0 .75rem;font-size:1.05rem;border-bottom:2px solid #0b5c6b;padding-bottom:.4rem;color:#16222b}
+.calc-box label{display:block;font-size:.85rem;color:#555;margin:.5rem 0 .2rem}
+.calc-box input,.calc-box select,.calc-box textarea{width:100%;padding:.35rem .5rem;border:1px solid #ccc;border-radius:4px;font-size:.9rem;font-family:inherit;background:#fff}
+.calc-box input:focus,.calc-box select:focus,.calc-box textarea:focus{outline:none;border-color:#0b5c6b}
+.calc-box textarea{font-family:"IBM Plex Mono",monospace;font-size:.8rem;min-height:84px;resize:vertical}
+.calc-box button{margin-top:.85rem;margin-right:.4rem;padding:.4rem 1.1rem;background:#0b5c6b;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:.9rem;font-family:inherit}
+.calc-box button.alt{background:#fff;color:#0b5c6b;border:1px solid #0b5c6b}
+.calc-box button:hover{opacity:.88}
+.calc-box .chk{display:flex;align-items:center;gap:6px;font-size:.85rem;color:#555;margin:.55rem 0 0}
+.calc-box .chk input{width:auto}
+.calc-result{margin-top:.75rem;padding:.6rem .85rem;background:#eef6f7;border-left:3px solid #0b5c6b;border-radius:3px;font-size:.88rem;display:none;overflow-x:auto}
+.calc-result.show{display:block}
+.calc-result table{width:100%;border-collapse:collapse;margin-top:.4rem}
+.calc-result td,.calc-result th{padding:.2rem .4rem;font-size:.85rem;text-align:left;vertical-align:top}
+.calc-result td:first-child{font-weight:600;color:#333}
+.calc-result.tbl td:first-child{font-weight:400}
+.calc-result th{border-bottom:1px solid #b9d3d7;color:#0b5c6b}
+.calc-result .mono{font-family:"IBM Plex Mono",monospace;font-size:.78rem;word-break:break-all}
+.warn{color:#a4361c;font-weight:600}
+.ok{color:#0b6b3a;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+.foot{margin:.7rem 0 0;font-size:.74rem;color:#6a7b84;line-height:1.4}
+.typ{font-size:.72rem;color:#8a6d00;font-weight:400}
+.sheet{width:100%;font-family:"IBM Plex Mono",monospace;font-size:.76rem;min-height:110px}
+pre.prog{margin:.4rem 0 0;font-family:"IBM Plex Mono",monospace;font-size:.8rem;background:#fff;border:1px solid #cfe0e3;border-radius:4px;padding:.4rem .6rem;white-space:pre-wrap}
+@media (max-width:640px){
+  .topbar{padding:0 12px;height:48px}.topbar-sub{display:none}.topbar-logo{font-size:14px}
+  .calc-box{padding:.9rem .85rem}
+  .calc-box input,.calc-box select,.calc-box textarea{font-size:16px}
+  .row2,.row3{grid-template-columns:1fr 1fr}
+}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+  <div>
+    <div class="topbar-logo"><em>smFISH</em> / imaging calculators</div>
+    <div class="topbar-sub">smiFISH pooling &middot; FLAP annealing &middot; optics &middot; oligo check &middot; runs in your browser</div>
+  </div>
+</div>
+
+<div class="page">
+<p class="intro">Bench arithmetic for smiFISH (Tsanov et al. 2016, <em>Nucleic Acids Res</em> 44:e165, doi:10.1093/nar/gkw784). Values marked <span class="typ">typical, edit</span> are conventions or placeholders, not protocol requirements &mdash; check them against your own protocol. Nothing is sent anywhere.</p>
+<div class="jump">
+  <a href="#pool">1 Probe pool</a><a href="#anneal">2 FLAP annealing</a><a href="#nyquist">3 Nyquist / pixel</a>
+  <a href="#hybbuf">4 Hyb buffer</a><a href="#signal">5 Signal</a><a href="#oligo">6 Oligo length</a>
+</div>
+
+<div class="calc-grid">
+
+<!-- 1 POOL -->
+<div class="calc-box" id="pool">
+<h3>1 &middot; Primary probe pool (equimolar)</h3>
+<div class="row3">
+  <div><label>Number of probes N</label><input id="p-n" type="number" min="1" step="1" value="24"></div>
+  <div><label>Stock each (&micro;M)</label><input id="p-stock" type="number" min="0" step="any" value="100"></div>
+  <div><label>Final volume (&micro;L)</label><input id="p-vol" type="number" min="0" step="any" value="100"></div>
+</div>
+<div class="row2">
+  <div><label>Target</label>
+    <select id="p-mode"><option value="total">Total pool (&micro;M)</option><option value="each">Each probe (&micro;M)</option></select></div>
+  <div><label>Target concentration (&micro;M) <span class="typ">typical, edit</span></label><input id="p-target" type="number" min="0" step="any" value="40"></div>
+</div>
+<label>Optional: per-probe stocks, one per line &ldquo;name, &micro;M&rdquo; (overrides N and stock)</label>
+<textarea id="p-list" placeholder="probe_01, 100&#10;probe_02, 85.5"></textarea>
+<button onclick="calcPool()">Calculate</button>
+<div class="calc-result" id="p-out"></div>
+<p class="foot">Each probe volume = C<sub>each</sub> &times; V<sub>final</sub> / stock<sub>i</sub>; C<sub>each</sub> = total/N (or direct); water = V<sub>final</sub> &minus; &Sigma;volumes. Assumes volumes are additive and stocks are accurately quantified.</p>
+</div>
+
+<!-- 2 ANNEAL -->
+<div class="calc-box" id="anneal">
+<h3>2 &middot; FLAP annealing &amp; hybridisation volumes</h3>
+<div class="row3">
+  <div><label>Reaction vol (&micro;L) <span class="typ">typical, edit</span></label><input id="a-rv" type="number" min="0" step="any" value="10"></div>
+  <div><label>Pool total (&micro;M)</label><input id="a-pc" type="number" min="0" step="any" value="40"></div>
+  <div><label>Pool vol (&micro;L) <span class="typ">typical, edit</span></label><input id="a-pv" type="number" min="0" step="any" value="2"></div>
+</div>
+<div class="row3">
+  <div><label>FLAP-Y stock (&micro;M) <span class="typ">typical, edit</span></label><input id="a-fy" type="number" min="0" step="any" value="100"></div>
+  <div><label>FLAP-Y vol (&micro;L)</label><input id="a-fyv" type="number" min="0" step="any" value="1"></div>
+  <div><label>Or FLAP:site ratio</label><input id="a-ratio" type="number" min="0" step="any" placeholder="blank = use vol"></div>
+</div>
+<label class="chk" style="margin-top:.4rem"><input type="checkbox" id="a-dbl" onchange="document.getElementById('a-xrow').style.display=this.checked?'grid':'none'"> Double-flap probes (flap on both ends; lab convention)</label>
+<div class="row2" id="a-xrow" style="display:none"><div><label>FLAP-X stock (&micro;M)</label><input id="a-fx" type="number" min="0" step="any" value="100"></div>
+<div><label>FLAP-X vol (&micro;L)</label><input id="a-fxv" type="number" min="0" step="any" value="1"></div></div>
+<div class="row2">
+  <div><label>Buffer</label><select id="a-buf"><option>NEBuffer 3 (10&times; stock)</option><option>Other 10&times; buffer</option><option>1&times; buffer already (no dilution)</option></select></div>
+  <div><label>Annealing reactions (master mix)</label><input id="a-nr" type="number" min="1" step="1" value="1"></div>
+</div>
+<div class="row3">
+  <div><label>Coverslips</label><input id="a-ncs" type="number" min="1" step="1" value="4"></div>
+  <div><label>Annealed mix / cs (&micro;L) <span class="typ">typical, edit</span></label><input id="a-mcs" type="number" min="0" step="any" value="2"></div>
+  <div><label>Hyb vol / cs (&micro;L) <span class="typ">typical, edit</span></label><input id="a-hcs" type="number" min="0" step="any" value="50"></div>
+</div>
+<div class="row2"><div><label>Overage (%) <span class="typ">typical, edit</span></label><input id="a-ov" type="number" min="0" step="any" value="10"></div><div></div></div>
+<button onclick="calcAnneal()">Calculate</button>
+<div class="calc-result" id="a-out"></div>
+<p class="foot">Primary pmol = pool &micro;M &times; &micro;L; FLAP pmol = stock &times; &micro;L. &ldquo;FLAP:site&rdquo; = FLAP pmol / (primary pmol &times; flaps per probe) &mdash; 1 flap/probe, 2 for double-flap (assumes each flap site on each probe is addressed by its own FLAP). 10&times; buffer = V/10. Programme 85&nbsp;&deg;C 3&nbsp;min, 65&nbsp;&deg;C 3&nbsp;min, 25&nbsp;&deg;C 5&nbsp;min is the usual smiFISH pre-hybridisation; the Tsanov 2016 main text describes pre-hybridisation of primary and FLAP, with the exact programme in its Supplementary Protocol (not reproduced here &mdash; confirm against it). Per-coverslip volumes are placeholders.</p>
+</div>
+
+<!-- 3 NYQUIST -->
+<div class="calc-box" id="nyquist">
+<h3>3 &middot; Resolution &amp; Nyquist sampling</h3>
+<div class="row3">
+  <div><label>Objective NA</label><input id="n-na" type="number" min="0.1" step="any" value="1.4"></div>
+  <div><label>Emission &lambda; (nm)</label><input id="n-wl" type="number" min="100" step="any" value="570"></div>
+  <div><label>Immersion n</label><select id="n-n"><option value="1.515">Oil 1.515</option><option value="1.33">Water 1.33</option><option value="1.40">Silicone 1.40</option><option value="1.0">Air 1.00</option></select></div>
+</div>
+<div class="row3">
+  <div><label>Magnification (to camera)</label><input id="n-mag" type="number" min="0.1" step="any" value="100"></div>
+  <div><label>Camera pixel (&micro;m)</label><input id="n-px" type="number" min="0.1" step="any" value="6.5"></div>
+  <div><label>Criterion</label><select id="n-crit"><option value="rayleigh">Rayleigh</option><option value="abbe">Abbe</option></select></div>
+</div>
+<button onclick="calcNyquist()">Calculate</button>
+<div class="calc-result" id="n-out"></div>
+<p class="foot">Abbe d = &lambda;/(2NA); Rayleigh = 0.61&lambda;/NA; axial &asymp; 2&lambda;n/NA&sup2; (widefield approximation); effective pixel = camera pixel / magnification; Nyquist-OK if effective pixel &le; resolution/2 (some use /2.3); suggested z-step = axial/2 (upper bound &mdash; 0.2&ndash;0.3 &micro;m is commonly used, <span class="typ">typical, edit</span>). Ideal-PSF numbers; real spots are broader.</p>
+</div>
+
+<!-- 4 HYB BUFFER -->
+<div class="calc-box" id="hybbuf">
+<h3>4 &middot; Hybridisation buffer from stocks</h3>
+<div class="row3">
+  <div><label>Coverslips</label><input id="h-ncs" type="number" min="1" step="1" value="4"></div>
+  <div><label>Buffer / cs (&micro;L) <span class="typ">typical, edit</span></label><input id="h-vcs" type="number" min="0" step="any" value="50"></div>
+  <div><label>Overage (%) <span class="typ">typical, edit</span></label><input id="h-ov" type="number" min="0" step="any" value="10"></div>
+</div>
+<div class="row2">
+  <div><label>Formamide final (%) <span class="typ">15% in Tsanov 2016 text; edit</span></label><input id="h-fa" type="number" min="0" step="any" value="15"></div>
+  <div><label>Formamide stock (%)</label><input id="h-fas" type="number" min="1" step="any" value="100"></div>
+</div>
+<div class="row2">
+  <div><label>SSC final (&times;)</label><input id="h-ssc" type="number" min="0" step="any" value="1"></div>
+  <div><label>SSC stock (&times;)</label><input id="h-sscs" type="number" min="1" step="any" value="20"></div>
+</div>
+<div class="row2">
+  <div><label>Dextran sulfate final (% w/v) <span class="typ">typical, edit</span></label><input id="h-ds" type="number" min="0" step="any" value="10"></div>
+  <div><label>Dextran stock (% w/v) <span class="typ">typical, edit</span></label><input id="h-dss" type="number" min="1" step="any" value="50"></div>
+</div>
+<div class="row3">
+  <div><label>Extra component</label><input id="h-xn" type="text" placeholder="e.g. tRNA"></div>
+  <div><label>Stock</label><input id="h-xs" type="number" min="0" step="any"></div>
+  <div><label>Final (same units)</label><input id="h-xf" type="number" min="0" step="any"></div>
+</div>
+<button onclick="calcHyb()">Calculate</button>
+<div class="calc-result" id="h-out"></div>
+<p class="foot">V<sub>total</sub> = coverslips &times; &micro;L/cs &times; (1 + overage); each component V = V<sub>total</sub> &times; final/stock; water = remainder. Assumes ideal volume additivity (concentrated dextran sulfate is viscous &mdash; pipette slowly or by weight). Probe mix volume is not subtracted; add it from box 2 and reduce water accordingly.</p>
+</div>
+
+<!-- 5 SIGNAL -->
+<div class="calc-box" id="signal">
+<h3>5 &middot; Expected signal &amp; detection efficiency</h3>
+<div class="row3">
+  <div><label>Probes per transcript</label><input id="s-n" type="number" min="0" step="1" value="24"></div>
+  <div><label>Expected transcripts / cell</label><input id="s-e" type="number" min="0" step="any" value="50"></div>
+  <div><label>Spots detected / cell</label><input id="s-d" type="number" min="0" step="any" value="40"></div>
+</div>
+<div class="row3">
+  <div><label>Probe occupancy (0&ndash;1) <span class="typ">assumption</span></label><input id="s-f" type="number" min="0" max="1" step="any" value="1"></div>
+  <div><label>FLAPs per probe</label><select id="s-fl"><option value="1">1 (single flap)</option><option value="2" selected>2 (double flap)</option></select></div>
+  <div><label>Fluors per FLAP</label><input id="s-fx" type="number" min="0" step="1" value="2"></div>
+</div>
+<label>Reference probes / transcript (optional, for relative brightness)</label>
+<input id="s-ref" type="number" min="0" step="1" placeholder="e.g. 12">
+<button onclick="calcSignal()">Calculate</button>
+<div class="calc-result" id="s-out"></div>
+<p class="foot">Efficiency = detected / expected (expected must come from an independent estimate you supply, e.g. a reference method or a mean from another assay). Fluors per spot = probes &times; occupancy &times; FLAPs/probe &times; fluors/FLAP (assumes each flap site is fully annealed; 2 fluors/FLAP follows Tsanov 2016). Relative brightness assumes signal &prop; probes bound &mdash; a simplification (the paper shows amplitude rising with probe number, not that it is linear).</p>
+</div>
+
+<!-- 6 OLIGO -->
+<div class="calc-box" id="oligo">
+<h3>6 &middot; Oligo length check &amp; order sheet</h3>
+<label>Target-binding probe sequences (5&prime;&rarr;3&prime;; bare, &ldquo;name, seq&rdquo; or FASTA)</label>
+<textarea id="o-seqs" placeholder="ACGTACGTACGTACGTACGT&#10;probe_02, TTGACCAGTTGACCAGTTGA"></textarea>
+<div class="row2">
+  <div><label>5&prime; flap sequence (as it appears in the oligo)</label><input id="o-f5" type="text" class="mono" placeholder="flap sequence"></div>
+  <div><label>3&prime; flap sequence (double flap)</label><input id="o-f3" type="text" class="mono" placeholder="flap sequence"></div>
+</div>
+<div class="row3">
+  <div><label>Name prefix</label><input id="o-pre" type="text" value="probe"></div>
+  <div><label>Length limit (nt) <span class="typ">Thermo plate ~100</span></label><input id="o-lim" type="number" min="1" step="1" value="100"></div>
+  <div><label>Oligo = </label><select id="o-mode"><option value="dbl">flap + target + flap</option><option value="5">flap5 + target</option><option value="3">target + flap3</option><option value="none">target only</option></select></div>
+</div>
+<button onclick="calcOligo()">Check</button>
+<button class="alt" onclick="copySheet('tsv')">Copy name&#9;sequence</button>
+<button class="alt" onclick="copySheet('csv')">Copy CSV</button>
+<button class="alt" onclick="dlSheet()">Download CSV</button>
+<div class="calc-result tbl" id="o-out"></div>
+<p class="foot">Total = flap(s) + target length; GC% = (G+C)/length; flags: &gt; limit, non-ACGT characters (U &rarr; T converted). Tsanov 2016 notes that primary probes &le; 60 nt can be ordered at the cheaper 25&nbsp;nmol scale (IDT) &mdash; shown as an info flag only. Thermo ~100 nt is the lab&rsquo;s practical plate limit, not a vendor-verified figure. Check flap orientation (the primary carries the sequence complementary to the fluorescent FLAP oligo) before ordering.</p>
+</div>
+
+</div><!-- grid -->
+</div><!-- page -->
+
+<script>
+function $(id){return document.getElementById(id);}
+function v(id){return parseFloat($(id).value);}
+function show(id, html){var el=$(id);el.innerHTML=html;el.classList.add('show');}
+function r(n,d){if(d===undefined)d=2;var m=Math.pow(10,d);return Math.round(n*m)/m;}
+function f(n,d){if(!isFinite(n))return '–';return String(r(n,d===undefined?2:d));}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function bad(id,msg){show(id,'<span class="warn">'+msg+'</span>');}
+function tr(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>';}
+
+/* 1 pool */
+function calcPool(){
+  var V=v('p-vol'),T=v('p-target'),mode=$('p-mode').value;
+  var stocks=[],names=[];
+  var lines=$('p-list').value.split(/\n/);
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i].trim(); if(!s)continue;
+    var parts=s.split(/[,\t;]+/);
+    var val=parseFloat(parts[parts.length-1]);
+    if(parts.length<2||!isFinite(val)||val<=0){return bad('p-out','Line '+(i+1)+': use "name, stock µM".');}
+    names.push(parts.slice(0,-1).join(' ').trim()); stocks.push(val);
+  }
+  if(!stocks.length){
+    var N=Math.round(v('p-n')),S=v('p-stock');
+    if(!(N>=1)||!(S>0))return bad('p-out','Enter N ≥ 1 and a stock > 0.');
+    for(var k=0;k<N;k++){stocks.push(S);names.push('probe_'+(k+1<10?'0':'')+(k+1));}
+  }
+  if(!(V>0)||!(T>0))return bad('p-out','Enter final volume and target concentration > 0.');
+  var n=stocks.length, each=(mode==='total')?T/n:T, total=each*n;
+  var sum=0,rows='',under=false;
+  for(var j=0;j<n;j++){
+    var vol=each*V/stocks[j]; sum+=vol;
+    if(each>stocks[j])under=true;
+    rows+='<tr><td>'+esc(names[j])+'</td><td>'+f(stocks[j],2)+' µM</td><td>'+f(vol,3)+' µL</td></tr>';
+  }
+  var water=V-sum;
+  var h='<table><tr><th>Probe</th><th>Stock</th><th>Add</th></tr>'+rows+'</table><table>'+
+    tr('Each probe final',f(each,3)+' µM')+tr('Total pool',f(total,2)+' µM ('+n+' probes)')+
+    tr('Sum probe volume',f(sum,2)+' µL')+tr('Water',water>=0?f(water,2)+' µL':'<span class="warn">'+f(water,2)+' µL (negative)</span>')+'</table>';
+  if(water<0)h+='<div class="warn">Probes exceed final volume: lower the target, raise the volume, or use more concentrated stocks.</div>';
+  if(under)h+='<div class="warn">Target per-probe conc exceeds a stock conc.</div>';
+  show('p-out',h);
+}
+
+/* 2 anneal */
+function calcAnneal(){
+  var rv=v('a-rv'),pc=v('a-pc'),pv=v('a-pv'),fy=v('a-fy'),fyv=v('a-fyv'),ratio=parseFloat($('a-ratio').value);
+  var dbl=$('a-dbl').checked,fx=v('a-fx'),fxv=v('a-fxv');
+  var nr=Math.max(1,Math.round(v('a-nr'))),ncs=v('a-ncs'),mcs=v('a-mcs'),hcs=v('a-hcs'),ov=v('a-ov')/100;
+  if(!(rv>0&&pc>0&&pv>0&&fy>0))return bad('a-out','Enter reaction volume, pool conc/volume and FLAP stock.');
+  if(!isFinite(ov)||ov<0)ov=0;
+  var sites=dbl?2:1, pmolP=pc*pv, pmolSites=pmolP*sites;
+  var flaps=dbl?2:1;
+  if(isFinite(ratio)&&ratio>0){
+    /* ratio is FLAP:site; with double flap split equally between X and Y */
+    var pmolEach=ratio*pmolP; /* per flap type: one site per probe each */
+    fyv=pmolEach/fy;
+    if(dbl){if(!(fx>0))return bad('a-out','Enter FLAP-X stock.');fxv=pmolEach/fx;}
+  }
+  if(!isFinite(fyv))fyv=0;
+  if(!dbl){fxv=0;}
+  else if(!isFinite(fxv)||!(fx>0)){return bad('a-out','Enter FLAP-X stock and volume.');}
+  var bufv=($('a-buf').selectedIndex===2)?0:rv/10;
+  var water=rv-pv-fyv-fxv-bufv;
+  var pmolY=fy*fyv, pmolX=dbl?fx*fxv:0;
+  var rY=pmolP>0?pmolY/pmolP:NaN, rX=dbl&&pmolP>0?pmolX/pmolP:NaN;
+  var scale=nr*(1+ov);
+  var h='<table>'+
+    tr('Primary pool',f(pv,2)+' µL @ '+f(pc,2)+' µM = '+f(pmolP,1)+' pmol')+
+    tr('FLAP-Y',f(fyv,3)+' µL @ '+f(fy,1)+' µM = '+f(pmolY,1)+' pmol')+
+    (dbl?tr('FLAP-X',f(fxv,3)+' µL @ '+f(fx,1)+' µM = '+f(pmolX,1)+' pmol'):'')+
+    tr('Buffer (10× → 1×)',bufv>0?f(bufv,2)+' µL':'none (1× already)')+
+    tr('Water',water>=0?f(water,2)+' µL':'<span class="warn">'+f(water,2)+' µL (negative)</span>')+
+    tr('Total',f(rv,2)+' µL')+
+    tr('FLAP-Y : primary (per probe)',f(rY,2)+' : 1')+
+    (dbl?tr('FLAP-X : primary (per probe)',f(rX,2)+' : 1'):'')+
+    tr('FLAP : flap-site ratio',f((pmolY+pmolX)/pmolSites,2)+' : 1  ('+sites+' site'+(sites>1?'s':'')+'/probe)')+
+    '</table>';
+  if(water<0)h+='<div class="warn">Components exceed reaction volume.</div>';
+  h+='<div style="margin-top:.5rem"><b>Master mix ×'+nr+' (+'+f(ov*100,0)+'%)</b></div><table>'+
+    tr('Primary pool',f(pv*scale,2)+' µL')+tr('FLAP-Y',f(fyv*scale,2)+' µL')+(dbl?tr('FLAP-X',f(fxv*scale,2)+' µL'):'')+
+    tr('Buffer',f(bufv*scale,2)+' µL')+tr('Water',f(Math.max(0,water)*scale,2)+' µL')+'</table>';
+  h+='<div style="margin-top:.5rem"><b>Thermocycler</b> (usual smiFISH pre-hybridisation; verify vs Tsanov 2016 Supplementary Protocol)</div>'+
+     '<pre class="prog">85 °C  3 min\n65 °C  3 min\n25 °C  5 min\nhold 4 °C / keep on ice, protect from light</pre>';
+  /* coverslips */
+  if(ncs>0&&mcs>=0&&hcs>0){
+    var mixNeed=ncs*mcs*(1+ov), hybNeed=ncs*hcs*(1+ov);
+    var rxn=Math.ceil(mixNeed/rv-1e-9);
+    var conc=pc*(pv/rv)*(mcs/hcs); /* total primary µM in hyb */
+    h+='<div style="margin-top:.5rem"><b>Per-coverslip hybridisation ('+ncs+' cs, +'+f(ov*100,0)+'%)</b></div><table>'+
+      tr('Hyb solution total',f(hybNeed,1)+' µL ('+f(hcs,1)+' µL/cs)')+
+      tr('Annealed mix needed',f(mixNeed,1)+' µL ('+f(mcs,1)+' µL/cs)')+
+      tr('Annealing reactions to make',rxn+' × '+f(rv,1)+' µL')+
+      tr('Total primary probe in hyb',f(conc*1000,1)+' nM (divide by N for per-probe)')+'</table>';
+  }
+  show('a-out',h);
+}
+
+/* 3 nyquist */
+function calcNyquist(){
+  var NA=v('n-na'),wl=v('n-wl'),n=parseFloat($('n-n').value),mag=v('n-mag'),px=v('n-px'),crit=$('n-crit').value;
+  if(!(NA>0&&wl>0&&mag>0&&px>0))return bad('n-out','Enter positive values for all fields.');
+  if(NA>n)return bad('n-out','NA ('+NA+') cannot exceed the immersion index ('+n+').');
+  var abbe=wl/(2*NA), ray=0.61*wl/NA, ax=2*wl*n/(NA*NA);
+  var res=(crit==='abbe')?abbe:ray, eff=px*1000/mag, maxpx=res/2, magNeeded=px*1000/maxpx;
+  var okN=eff<=maxpx+1e-9, over=eff<res/5;
+  var verdict=okN?'<span class="ok">Nyquist OK</span>'+(over?' (oversampled — fine, but smaller field/lower signal per pixel)':''):
+    '<span class="warn">Undersampled</span> — need ≥ '+f(magNeeded,0)+'× total magnification (or smaller camera pixel / binning off)';
+  show('n-out','<table>'+
+    tr('Abbe lateral',f(abbe,0)+' nm')+tr('Rayleigh lateral',f(ray,0)+' nm')+
+    tr('Axial (≈2λn/NA²)',f(ax,0)+' nm')+
+    tr('Effective pixel',f(eff,1)+' nm')+tr('Max pixel for Nyquist ('+crit+'/2)',f(maxpx,1)+' nm')+
+    tr('Sampling',verdict)+
+    tr('z-step (Nyquist, axial/2)','≤ '+f(ax/2/1000,2)+' µm')+
+    tr('z-step in practice','0.2–0.3 µm common (typical, edit)')+'</table>');
+}
+
+/* 4 hyb buffer */
+function calcHyb(){
+  var ncs=v('h-ncs'),vcs=v('h-vcs'),ov=v('h-ov')/100;
+  if(!(ncs>0&&vcs>0))return bad('h-out','Enter coverslips and µL per coverslip.');
+  if(!isFinite(ov)||ov<0)ov=0;
+  var V=ncs*vcs*(1+ov);
+  var comps=[['Formamide',v('h-fa'),v('h-fas'),'%'],['SSC',v('h-ssc'),v('h-sscs'),'×'],['Dextran sulfate',v('h-ds'),v('h-dss'),'% w/v']];
+  var xn=$('h-xn').value.trim(),xs=v('h-xs'),xf=v('h-xf');
+  if(isFinite(xs)&&isFinite(xf)&&xs>0&&xf>0)comps.push([xn||'Extra',xf,xs,'']);
+  var sum=0,rows='';
+  for(var i=0;i<comps.length;i++){
+    var c=comps[i];
+    if(!isFinite(c[1])||c[1]<0||!(c[2]>0))return bad('h-out','Check '+c[0]+' final/stock.');
+    if(c[1]>c[2])return bad('h-out',c[0]+': final exceeds stock.');
+    var vol=V*c[1]/c[2]; sum+=vol;
+    rows+=tr(esc(c[0])+' ('+f(c[1],2)+' '+c[3]+' from '+f(c[2],2)+')',f(vol,2)+' µL');
+  }
+  var w=V-sum;
+  show('h-out','<table>'+tr('Total buffer',f(V,1)+' µL ('+ncs+' cs × '+f(vcs,1)+' µL, +'+f(ov*100,0)+'%)')+rows+
+    tr('Water',w>=0?f(w,2)+' µL':'<span class="warn">'+f(w,2)+' µL (negative)</span>')+'</table>'+
+    (w<0?'<div class="warn">Components exceed the total volume.</div>':''));
+}
+
+/* 5 signal */
+function calcSignal(){
+  var N=v('s-n'),E=v('s-e'),D=v('s-d'),fo=v('s-f'),fl=parseFloat($('s-fl').value),fx=v('s-fx'),ref=parseFloat($('s-ref').value);
+  if(!(N>=0&&fo>=0&&fo<=1&&fx>=0))return bad('s-out','Check probes, occupancy (0–1) and fluors.');
+  var per=N*fo*fl*fx;
+  var h='<table>'+tr('Probes bound / transcript',f(N*fo,1)+' of '+f(N,0))+tr('Max fluors / spot',f(per,1)+' ('+f(N*fo,1)+' × '+fl+' FLAP × '+fx+')');
+  if(E>0&&D>=0){
+    var eff=D/E;
+    h+=tr('Detection efficiency',f(eff*100,1)+' % ('+f(D,1)+' / '+f(E,1)+')')+tr('Missed / cell',f(E-D,1));
+    if(eff>1.2)h+=tr('Note','<span class="warn">Efficiency &gt; 100%: expected count may be underestimated, or false-positive spots.</span>');
+  }
+  if(ref>0)h+=tr('Brightness vs '+f(ref,0)+'-probe set',f(N/ref,2)+'× (assumes ∝ probes)');
+  show('s-out',h+'</table>');
+}
+
+/* 6 oligo */
+var lastRows=[];
+function cleanSeq(s){return s.toUpperCase().replace(/U/g,'T').replace(/[^A-Z]/g,'');}
+function parseSeqs(txt,pre){
+  var out=[],lines=txt.split(/\n/),pendingName=null,idx=0;
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i].trim(); if(!s)continue;
+    if(s.charAt(0)==='>'){pendingName=s.slice(1).trim().replace(/\s+/g,'_')||null;continue;}
+    var name=null,seq=s;
+    var m=s.match(/^(\S+)[\s,;]+([A-Za-z\s]+)$/);
+    if(m&&!/^[ACGTUacgtu]+$/.test(m[1])&&m[2]){name=m[1];seq=m[2];}
+    else if(pendingName){name=pendingName;}
+    pendingName=null; idx++;
+    if(!name)name=pre+'_'+(idx<10?'0':'')+idx;
+    out.push({name:name,seq:cleanSeq(seq)});
+  }
+  return out;
+}
+function calcOligo(){
+  var pre=($('o-pre').value.trim()||'probe').replace(/\s+/g,'_'),lim=v('o-lim'),mode=$('o-mode').value;
+  var f5=cleanSeq($('o-f5').value),f3=cleanSeq($('o-f3').value);
+  var items=parseSeqs($('o-seqs').value,pre);
+  if(!items.length)return bad('o-out','Paste at least one sequence.');
+  if((mode==='dbl'||mode==='5')&&!f5)return bad('o-out','Mode needs a 5′ flap sequence.');
+  if((mode==='dbl'||mode==='3')&&!f3)return bad('o-out','Mode needs a 3′ flap sequence.');
+  if(!(lim>0))lim=100;
+  lastRows=[];var rows='',nbad=0;
+  for(var i=0;i<items.length;i++){
+    var t=items[i].seq,full=((mode==='dbl'||mode==='5')?f5:'')+t+((mode==='dbl'||mode==='3')?f3:'');
+    var gc=0,nonACGT=false;
+    for(var k=0;k<full.length;k++){var c=full.charAt(k);if(c==='G'||c==='C')gc++;else if(c!=='A'&&c!=='T')nonACGT=true;}
+    var flags=[];
+    if(full.length>lim){flags.push('<span class="warn">&gt;'+lim+' nt</span>');nbad++;}
+    else if(full.length>60)flags.push('&gt;60 nt (info)');
+    if(nonACGT){flags.push('<span class="warn">non-ACGT</span>');nbad++;}
+    if(!t){flags.push('<span class="warn">empty target</span>');nbad++;}
+    lastRows.push([items[i].name,full]);
+    rows+='<tr><td>'+esc(items[i].name)+'</td><td>'+t.length+'</td><td>'+full.length+'</td><td>'+(full.length?f(gc/full.length*100,1):'–')+'</td><td>'+(flags.join(', ')||'<span class="ok">OK</span>')+'</td></tr>';
+  }
+  show('o-out','<table><tr><th>Name</th><th>Target</th><th>Total nt</th><th>GC%</th><th>Flag</th></tr>'+rows+'</table>'+
+    '<div style="margin-top:.4rem">'+items.length+' oligos; '+(nbad?'<span class="warn">'+nbad+' flagged</span>':'<span class="ok">none flagged</span>')+'.</div>'+
+    '<label style="margin-top:.5rem">Order sheet (name&#9;sequence)</label><textarea class="sheet" id="o-sheet" readonly>'+esc(sheetText('tsv'))+'</textarea>');
+}
+function sheetText(kind){
+  var sep=(kind==='csv')?',':'\t',out=[];
+  if(kind==='csv')out.push('name,sequence');
+  for(var i=0;i<lastRows.length;i++)out.push(lastRows[i][0].replace(/[,\t]/g,'_')+sep+lastRows[i][1]);
+  return out.join('\n');
+}
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){fallbackCopy(txt);});}
+  else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+}
+function copySheet(kind){
+  if(!lastRows.length){calcOligo();if(!lastRows.length)return;}
+  copyText(sheetText(kind));
+}
+function dlSheet(){
+  if(!lastRows.length){calcOligo();if(!lastRows.length)return;}
+  var b=new Blob([sheetText('csv')+'\n'],{type:'text/csv'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='oligo_order_sheet.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+</script>
+<script src="/js/site.js"></script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>

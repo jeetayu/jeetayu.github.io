@@ -1,0 +1,1 @@
+{"g":"JAK2","s":[],"lit":[{"p":617,"label":"V617F","kind":"snv","ref":"V","alt":"F","hgvs":"c.1849G>T","note":"JH2 pseudokinase; the canonical MPN driver"},{"p":"537-543","label":"exon 12 region (K539L, N542_E543del ...)","kind":"region","note":"Exon 12 indels/missense, mostly in JAK2 V617F-negative PV"}],"len":1132,"lenApprox":0,"up":"O60674","myeloid":1}

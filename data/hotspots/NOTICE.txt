@@ -1,0 +1,11 @@
+Per-gene hotspot JSON derived from cancerhotspots.org (hotspots_v2.xls; retrieved 2026-12-24,
+file last-modified 2026-09-19). GRCh37/hg19 positions.
+
+Source: Memorial Sloan Kettering Cancer Center, https://www.cancerhotspots.org/
+Cite:   Chang MT et al., Nat Biotechnol 2016;34:155-163; Chang MT et al., Cancer Discov 2018;8:174-183.
+Licence: ODC Open Database License (ODbL) v1.0. This derived database is offered under the same
+         licence; attribute the source in any public use and keep derived data open.
+
+Extra layers (labelled in the app): residues from the MSK-IMPACT "union v1+v2" hotspot list that are not
+in the v2 sheets (no counts), and hand-entered literature lesions for genes absent from the catalogue
+(JAK2, CALR, MPL, NPM1, ASXL1, ZRSR2, SETBP1, CSF3R). Protein lengths: UniProt (CC BY 4.0).

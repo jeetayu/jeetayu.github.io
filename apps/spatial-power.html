@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spatial Transcriptomics Power Calculator — Jeet Biswas</title>
+<meta name="description" content="Power and sample-size calculator for spatial transcriptomics studies that accounts for cells being nested within patients (pseudo-replication, ICC, design effect).">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Source Sans 3",sans-serif;font-size:15px;background:#f2f5f6;color:#16222b;line-height:1.45}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-logo{font-size:18px;font-weight:700;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+
+.sp-wrap{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+.sp-lede{background:#e6f1f3;border:1px solid #bcd9de;border-left:4px solid #0b5c6b;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:14.5px}
+.sp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sp-tab{font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border:1px solid #bcd9de;background:#fff;color:#0b5c6b;border-radius:6px;cursor:pointer;min-height:40px}
+.sp-tab[aria-selected="true"]{background:#0b5c6b;color:#fff;border-color:#0b5c6b}
+.sp-grid{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+.sp-panel{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.sp-panel h2{font-family:"Source Serif 4",Georgia,serif;font-size:17px;font-weight:600;margin:0 0 8px;color:#0b5c6b}
+.sp-panel h3{font-size:14px;margin:12px 0 4px;color:#16222b}
+.sp-f{margin:9px 0}
+.sp-f label{display:block;font-size:13px;font-weight:600;color:#33454e;margin-bottom:2px}
+.sp-f input[type=number],.sp-f select{width:100%;padding:7px 8px;border:1px solid #c3ced4;border-radius:5px;font:inherit;font-size:15px;background:#fff;min-height:38px}
+.sp-f input:focus,.sp-f select:focus{outline:2px solid #0b5c6b;outline-offset:1px}
+.sp-hint{font-size:12.2px;color:#56676f;margin-top:2px}
+.sp-chk{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0}
+.sp-err{background:#fdf1ef;border:1px solid #e2a79f;color:#8a2a1c;border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.sp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.sp-tile{background:#f5fafb;border:1px solid #cfe3e7;border-radius:8px;padding:9px 12px}
+.sp-tile .v{font-size:24px;font-weight:700;color:#0b5c6b;line-height:1.15}
+.sp-tile .k{font-size:12.2px;color:#56676f}
+.sp-tile.warn .v{color:#a15c00}
+.sp-read{font-size:15px;background:#fff;border-left:4px solid #0b5c6b;padding:8px 12px;margin:0 0 12px;background:#f5fafb;border-radius:0 6px 6px 0}
+.sp-read p{margin:0 0 6px}
+.sp-read p:last-child{margin:0}
+.sp-plot svg{width:100%;height:auto;display:block}
+.sp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:#33454e;margin-top:2px}
+.sp-legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+table.sp-t{border-collapse:collapse;width:100%;font-size:14px}
+.sp-t th,.sp-t td{border-bottom:1px solid #e3e9ec;padding:6px 8px;text-align:right}
+.sp-t th:first-child,.sp-t td:first-child{text-align:left}
+.sp-t th{font-size:12.5px;color:#56676f;font-weight:600}
+.sp-t tr.cur td{background:#e6f1f3;font-weight:600}
+textarea.sp-ta{width:100%;min-height:210px;padding:10px;border:1px solid #c3ced4;border-radius:6px;font:inherit;font-size:14px;line-height:1.5}
+.sp-btn{font:inherit;font-weight:600;font-size:14px;padding:7px 14px;border:1px solid #0b5c6b;background:#0b5c6b;color:#fff;border-radius:6px;cursor:pointer;margin-top:6px;min-height:38px}
+details.sp-methods summary{cursor:pointer;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:17px;color:#0b5c6b}
+details.sp-methods{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:12px 16px;margin-bottom:14px}
+.sp-methods code,.sp-methods pre{font-family:"IBM Plex Mono",monospace;font-size:12.8px}
+.sp-methods pre{background:#f2f5f6;border:1px solid #e3e9ec;border-radius:5px;padding:8px 10px;overflow-x:auto;margin:6px 0}
+.sp-methods ol,.sp-methods ul{padding-left:20px}
+.sp-methods li{margin:3px 0}
+.sp-foot{font-size:12.5px;color:#56676f}
+@media (max-width:860px){
+  .sp-grid{grid-template-columns:1fr}
+  .topbar{padding:0 12px}
+}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+    <div>
+      <div class="topbar-logo"><em>Spatial</em> Power Calculator</div>
+      <div class="topbar-sub">patients, not cells, are the replicates &middot; runs in your browser</div>
+    </div>
+  </div>
+
+  <div class="sp-wrap">
+    <div class="sp-lede"><strong>Cells within a patient are not independent.</strong> A biopsy with 100,000 cells is still one patient. This calculator treats the patient as the unit of replication and uses the intra-class correlation (ICC) to show how many <em>effective</em> independent cells your design really contains. All numbers are computed locally; nothing is uploaded.</div>
+
+    <div class="sp-tabs" role="tablist" aria-label="Calculator mode">
+      <button class="sp-tab" role="tab" id="tab-prop" data-mode="prop" aria-selected="true">1 &middot; Cell-type proportion</button>
+      <button class="sp-tab" role="tab" id="tab-cont" data-mode="cont" aria-selected="false">2 &middot; Continuous score</button>
+      <button class="sp-tab" role="tab" id="tab-size" data-mode="size" aria-selected="false">3 &middot; Sample-size solver</button>
+      <button class="sp-tab" role="tab" id="tab-det" data-mode="det" aria-selected="false">4 &middot; Detection rate (sparse panel)</button>
+    </div>
+
+    <div class="sp-grid">
+      <!-- INPUTS -->
+      <div>
+        <div class="sp-panel">
+          <h2 id="modeTitle">Inputs</h2>
+          <div class="sp-f" data-for="size" hidden>
+            <label for="sizeModel">Outcome to size</label>
+            <select id="sizeModel">
+              <option value="prop">Cell-type proportion</option>
+              <option value="cont">Continuous per-cell score</option>
+              <option value="det">Detection rate (sparse gene)</option>
+            </select>
+          </div>
+
+          <div class="sp-f" data-for="prop cont det">
+            <label for="n">Patients per group</label>
+            <input id="n" type="number" min="2" step="1" value="10" inputmode="numeric">
+          </div>
+          <div class="sp-f" data-for="prop cont det">
+            <label for="m">Cells (or niches / fields) per patient</label>
+            <input id="m" type="number" min="1" step="1" value="1000" inputmode="numeric">
+            <div class="sp-hint">Cells of the relevant type or compartment that are actually analysed per patient.</div>
+          </div>
+
+          <!-- proportion -->
+          <div data-for="prop">
+            <div class="sp-f"><label for="p1">Proportion in group 1</label>
+              <input id="p1" type="number" min="0.0001" max="0.9999" step="0.01" value="0.10" inputmode="decimal"></div>
+            <div class="sp-f"><label for="p2">Proportion in group 2</label>
+              <input id="p2" type="number" min="0.0001" max="0.9999" step="0.01" value="0.15" inputmode="decimal"></div>
+          </div>
+
+          <!-- continuous -->
+          <div data-for="cont">
+            <div class="sp-f"><label for="contParam">Parameterise variance by</label>
+              <select id="contParam">
+                <option value="icc">ICC + standardised effect size (d)</option>
+                <option value="var">Between- and within-patient SDs + raw difference</option>
+              </select></div>
+            <div class="sp-f" id="dWrap"><label for="d">Effect size d (group difference in total-SD units)</label>
+              <input id="d" type="number" step="0.05" value="0.5" inputmode="decimal">
+              <div class="sp-hint">d = difference in means / sqrt(between + within variance), per cell.</div></div>
+            <div id="varWrap" hidden>
+              <div class="sp-f"><label for="sb">SD between patients</label><input id="sb" type="number" min="0" step="0.05" value="0.3" inputmode="decimal"></div>
+              <div class="sp-f"><label for="sw">SD between cells within a patient</label><input id="sw" type="number" min="0.0001" step="0.05" value="1" inputmode="decimal"></div>
+              <div class="sp-f"><label for="dl">Difference in group means (same units)</label><input id="dl" type="number" step="0.05" value="0.3" inputmode="decimal"></div>
+            </div>
+          </div>
+
+          <!-- detection -->
+          <div data-for="det">
+            <div class="sp-f"><label for="r1">Baseline detection rate (fraction of cells with &ge;1 transcript)</label>
+              <input id="r1" type="number" min="0.0001" max="0.9999" step="0.01" value="0.05" inputmode="decimal"></div>
+            <div class="sp-chk"><input type="checkbox" id="r2direct"><label for="r2direct" style="margin:0;font-weight:400">Enter group-2 detection rate directly</label></div>
+            <div class="sp-f" id="foldWrap"><label for="fold">True fold change in transcript abundance (group 2 / group 1)</label>
+              <input id="fold" type="number" min="0.01" step="0.1" value="2" inputmode="decimal">
+              <div class="sp-hint">Poisson model: rate = 1 &minus; exp(&minus;&mu;), so a 2-fold change in a sparse gene gives roughly a 2-fold change in rate only when the rate is low.</div></div>
+            <div class="sp-f" id="r2Wrap" hidden><label for="r2">Detection rate in group 2</label>
+              <input id="r2" type="number" min="0.0001" max="0.9999" step="0.01" value="0.10" inputmode="decimal"></div>
+          </div>
+
+          <div class="sp-f" id="rhoWrap" data-for="prop cont det">
+            <label for="rho">ICC (between-patient share of variance)</label>
+            <input id="rho" type="number" min="0" max="0.99" step="0.01" value="0.05" inputmode="decimal">
+            <div class="sp-hint">0 = cells independent; 0.05&ndash;0.3 is typical for tissue-composition or expression endpoints. Estimate it from pilot data if you can; vary it here to see the risk.</div>
+          </div>
+          <div class="sp-f" data-for="prop cont det">
+            <label for="alpha">Two-sided &alpha;</label>
+            <input id="alpha" type="number" min="0.0001" max="0.5" step="0.005" value="0.05" inputmode="decimal">
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div>
+        <div id="err" class="sp-err" hidden></div>
+        <div id="results">
+          <div class="sp-panel">
+            <h2>Result</h2>
+            <div class="sp-tiles" id="tiles"></div>
+            <div class="sp-read" id="readout" aria-live="polite"></div>
+          </div>
+          <div class="sp-panel">
+            <h2>Power vs patients per group</h2>
+            <div class="sp-plot" id="plotN"></div>
+            <div class="sp-legend" id="legN"></div>
+          </div>
+          <div class="sp-panel">
+            <h2>Power vs cells per patient &mdash; &ldquo;more cells does not rescue you&rdquo;</h2>
+            <div class="sp-plot" id="plotM"></div>
+            <div class="sp-legend" id="legM"></div>
+          </div>
+          <div class="sp-panel">
+            <h2>Patients per group needed</h2>
+            <div class="sp-hint" style="margin-bottom:6px">For your effect size, ICC and &alpha;. The last row is the limit with unlimited cells per patient.</div>
+            <div style="overflow-x:auto"><table class="sp-t" id="sizeTable"></table></div>
+          </div>
+          <div class="sp-panel">
+            <h2>Power-justification paragraph</h2>
+            <div class="sp-hint" style="margin-bottom:6px">Generic text filled with your current inputs. Edit the bracketed placeholders before use.</div>
+            <textarea class="sp-ta" id="grant" aria-label="Power justification paragraph"></textarea>
+            <button class="sp-btn" id="copyBtn" type="button">Copy paragraph</button>
+            <span class="sp-hint" id="copyMsg" role="status"></span>
+          </div>
+        </div>
+
+        <details class="sp-methods">
+          <summary>Methods: formulas and references</summary>
+          <h3>Notation</h3>
+          <p><code>n</code> patients per group, <code>m</code> cells per patient, <code>&rho;</code> ICC, <code>&alpha;</code> two-sided significance level. Groups are balanced and patients are analysed as a two-level hierarchy (patients &rarr; cells).</p>
+          <h3>Design effect and effective sample size</h3>
+<pre>DEFF   = 1 + (m - 1) * rho                    (Kish 1965)
+m_eff  = m / DEFF   (&rarr; 1/rho as m &rarr; infinity)  effective independent cells per patient
+N_eff  = n * m / DEFF                          per group</pre>
+          <h3>Mode 1 &amp; 4: proportions and detection rates (beta-binomial)</h3>
+          <p>Each patient has a true proportion <code>p_i ~ Beta(a,b)</code> with mean <code>p</code> and <code>rho = 1/(a+b+1)</code>; the <code>k_i ~ Binomial(m, p_i)</code> cells counted in the patient give an observed proportion with</p>
+<pre>Var(k_i/m) = p(1-p) * [1 + (m-1)*rho] / m  =  p(1-p) * DEFF / m
+V_g = p_g(1-p_g) * DEFF / m          (group g = 1, 2)
+SE  = sqrt( (V_1 + V_2) / n )
+lambda = |p_1 - p_2| / SE
+df  = (V_1+V_2)^2 (n-1) / (V_1^2 + V_2^2)       (Welch-Satterthwaite, equal n)</pre>
+          <p>The test is a Welch two-sample t-test on the patient-level proportions.</p>
+          <h3>Mode 2: continuous per-cell score (two-level variance components)</h3>
+<pre>y_ij = mu_g + b_i + e_ij ,  b_i ~ N(0, s_b^2),  e_ij ~ N(0, s_w^2)
+rho  = s_b^2 / (s_b^2 + s_w^2) ,   d = (mu_1 - mu_2) / sqrt(s_b^2 + s_w^2)
+Var(patient mean) = s_b^2 + s_w^2/m = (s_b^2+s_w^2) * DEFF / m
+SE = sqrt( 2 * Var(patient mean) / n ),  lambda = |d| * sqrt(tot var) / SE,  df = 2(n-1)</pre>
+          <p>As <code>m &rarr; infinity</code>, SE &rarr; <code>sqrt(2 s_b^2 / n)</code>: power then depends only on patient number, the plateau shown in the cells-per-patient plot.</p>
+          <h3>Power (both models)</h3>
+<pre>t_c   = t_{1-alpha/2, df}
+Power = P(T'(df,lambda) > t_c) + P(T'(df,lambda) < -t_c)
+P(T'(df,lambda) &le; t) &asymp; Phi( [ t(1 - 1/(4 df)) - lambda ] / sqrt(1 + t^2/(2 df)) )   (Abramowitz &amp; Stegun 26.7.10)</pre>
+          <h3>Mode 3: sample-size solver</h3>
+          <p>The smallest integer <code>n &ge; 2</code> with power &ge; 80% (or 90%), found by doubling then bisection on <code>n</code>. The table repeats this for several values of <code>m</code>; the last row uses <code>m = 10<sup>12</sup></code> to show the cells-unlimited limit.</p>
+          <h3>Mode 4: detection rate for sparse panels</h3>
+          <p>A cell is &ldquo;detected&rdquo; if it has &ge;1 transcript, so the outcome is binary and Mode 1 applies to the detection rates. To turn an abundance change into a rate change, counts are assumed Poisson with mean <code>&mu;</code>: <code>r = 1 - exp(-&mu;)</code>, so <code>&mu;_1 = -ln(1 - r_1)</code> and <code>r_2 = 1 - exp(-f &mu;_1)</code> for fold change <code>f</code>. For genes with low counts the rate difference is small in absolute terms, which is why power is low even for large fold changes. Efficiency differences between patients/slides are absorbed into the ICC.</p>
+          <h3>Naive (pseudo-replicated) test shown for contrast</h3>
+<pre>power_naive: z-test treating all n*m cells per group as independent, SE_naive = sqrt( (s_1 + s_2) / (n m) )  (s_g = p_g(1-p_g), or 1)
+false-positive rate of that test under H0 &asymp; 2 * (1 - Phi( z_{1-alpha/2} / sqrt(DEFF) ))</pre>
+          <h3>Assumptions and limits</h3>
+          <ul>
+            <li>Equal group sizes, equal ICC and equal cells per patient in both groups; same ICC in both groups.</li>
+            <li>Analysis is at the patient level (pseudobulk / patient proportion / mixed model, which is equivalent for balanced designs). Unequal cells per patient increase the design effect (Eldridge 2006); use the mean m with margin.</li>
+            <li>Normal-theory approximations are least accurate for very small n (&lt;4 per group) or proportions very near 0 or 1; see the validation in the README.</li>
+            <li>Spatial autocorrelation within a patient, batch/slide effects and multiple testing across genes or cell types are not modelled; fold them into the ICC and a Bonferroni/FDR-adjusted &alpha; if needed.</li>
+          </ul>
+          <h3>References</h3>
+          <ol>
+            <li>Kish L. <em>Survey Sampling</em>. Wiley, 1965 (design effect).</li>
+            <li>Donner A, Klar N. <em>Design and Analysis of Cluster Randomization Trials in Health Research</em>. Arnold, 2000.</li>
+            <li>Eldridge SM, Ashby D, Kerry S. Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. <em>Int J Epidemiol</em> 2006;35:1292&ndash;1300.</li>
+            <li>Snijders TAB, Bosker RJ. <em>Multilevel Analysis</em>, 2nd ed. Sage, 2012 (power in two-level designs).</li>
+            <li>Ridout MS, Dem&eacute;trio CGB, Firth D. Estimating intraclass correlation for binary data. <em>Biometrics</em> 1999;55:137&ndash;148 (beta-binomial ICC).</li>
+            <li>Abramowitz M, Stegun IA. <em>Handbook of Mathematical Functions</em>, 1964, eq. 26.7.10 (noncentral t approximation).</li>
+            <li>Welch BL. <em>Biometrika</em> 1947;34:28&ndash;35; Satterthwaite FE. <em>Biometrics Bulletin</em> 1946;2:110&ndash;114.</li>
+            <li>Zimmerman KD, Espeland MA, Langefeld CD. A practical solution to pseudoreplication bias in single-cell studies. <em>Nat Commun</em> 2021;12:738.</li>
+            <li>Squair JW et al. Confronting false discoveries in single-cell differential expression. <em>Nat Commun</em> 2021;12:5692.</li>
+            <li>Crowell HL et al. muscat detects subpopulation-specific state transitions from multi-sample multi-condition single-cell transcriptomics data. <em>Nat Commun</em> 2020;11:6077.</li>
+          </ol>
+        </details>
+        <div class="sp-foot">Validated by Monte-Carlo simulation (see README). Planning tool, not a substitute for a statistician&rsquo;s review of the final design.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ==== STATS CORE BEGIN ====
+function lgamma(x){
+  var g=7, c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5) return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);
+  x-=1;
+  var a=c[0], t=x+g+0.5;
+  for(var i=1;i<g+2;i++) a+=c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);
+}
+function betacf(a,b,x){
+  var MAXIT=300, EPS=3e-14, FPMIN=1e-300;
+  var qab=a+b, qap=a+1, qam=a-1, c=1, d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN) d=FPMIN;
+  d=1/d;
+  var h=d;
+  for(var k=1;k<=MAXIT;k++){
+    var k2=2*k;
+    var aa=k*(b-k)*x/((qam+k2)*(a+k2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+k)*(qab+k)*x/((a+k2)*(qap+k2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d;
+    var del=d*c;
+    h*=del;
+    if(Math.abs(del-1)<EPS) break;
+  }
+  return h;
+}
+function ibeta(x,a,b){
+  if(x<=0) return 0;
+  if(x>=1) return 1;
+  var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  if(x<(a+1)/(a+b+2)) return bt*betacf(a,b,x)/a;
+  return 1-bt*betacf(b,a,1-x)/b;
+}
+function normCdf(x){
+  var xa=Math.abs(x), r;
+  if(xa>37){ r=0; }
+  else {
+    var e=Math.exp(-xa*xa/2), b, c;
+    if(xa<7.07106781186547){
+      b=3.52624965998911e-02*xa+0.700383064443688;
+      b=b*xa+6.37396220353165;
+      b=b*xa+33.912866078383;
+      b=b*xa+112.079291497871;
+      b=b*xa+221.213596169931;
+      b=b*xa+220.206867912376;
+      c=e*b;
+      b=8.83883476483184e-02*xa+1.75566716318264;
+      b=b*xa+16.064177579207;
+      b=b*xa+86.7807322029461;
+      b=b*xa+296.564248779674;
+      b=b*xa+637.333633378831;
+      b=b*xa+793.826512519948;
+      b=b*xa+440.413735824752;
+      r=c/b;
+    } else {
+      b=xa+0.65;
+      b=xa+4/b;
+      b=xa+3/b;
+      b=xa+2/b;
+      b=xa+1/b;
+      r=e/b/2.506628274631;
+    }
+  }
+  return x>0 ? 1-r : r;
+}
+function normInv(p){
+  if(p<=0) return -Infinity;
+  if(p>=1) return Infinity;
+  var a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  var b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  var c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  var d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  var plow=0.02425, phigh=1-plow, x, q, r;
+  if(p<plow){
+    q=Math.sqrt(-2*Math.log(p));
+    x=(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  } else if(p<=phigh){
+    q=p-0.5; r=q*q;
+    x=(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  } else {
+    q=Math.sqrt(-2*Math.log(1-p));
+    x=-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  }
+  // one Halley refinement step
+  var e=normCdf(x)-p, u=e*2.5066282746310002*Math.exp(x*x/2);
+  x=x-u/(1+x*u/2);
+  return x;
+}
+function tCdf(t,df){
+  if(df>1e5) return normCdf(t);
+  var x=df/(df+t*t);
+  var p=0.5*ibeta(x,df/2,0.5);
+  return t>0 ? 1-p : p;
+}
+// upper-tail quantile: returns t with P(T<=t)=p, for 0.5<p<1
+function tInv(p,df){
+  if(df>1e5) return normInv(p);
+  var lo=0, hi=1;
+  while(tCdf(hi,df)<p && hi<1e9) hi*=2;
+  for(var i=0;i<100;i++){
+    var mid=0.5*(lo+hi);
+    if(tCdf(mid,df)<p) lo=mid; else hi=mid;
+  }
+  return 0.5*(lo+hi);
+}
+// two-sided power of a t-test with noncentrality lam and df (A&S 26.7.10)
+function tPower(lam,df,alpha){
+  var tc=tInv(1-alpha/2,df);
+  var s=Math.sqrt(1+tc*tc/(2*df)), f=1-1/(4*df);
+  var up=1-normCdf((tc*f-lam)/s);
+  var lowt=normCdf((-tc*f-lam)/s);
+  return up+lowt;
+}
+// design: V_g = s_g * DEFF / m   (s_g = p(1-p) for proportions, 1 for standardised continuous)
+function design(P){
+  var deff=1+(P.m-1)*P.rho, s1, s2, delta;
+  if(P.model==='prop'){
+    s1=P.p1*(1-P.p1); s2=P.p2*(1-P.p2); delta=Math.abs(P.p1-P.p2);
+  } else { s1=1; s2=1; delta=Math.abs(P.d); }
+  return {deff:deff, s1:s1, s2:s2, delta:delta, V1:s1*deff/P.m, V2:s2*deff/P.m};
+}
+function power(P){
+  var D=design(P), n=P.n;
+  var a=D.V1/n, b=D.V2/n;
+  var se=Math.sqrt(a+b), lam=D.delta/se;
+  var df=(a+b)*(a+b)/((a*a+b*b)/(n-1));
+  return tPower(lam,df,P.alpha);
+}
+function powerNaive(P){
+  var D=design(P), n=P.n;
+  var se=Math.sqrt((D.s1+D.s2)/(n*P.m)), lam=D.delta/se;
+  var z=normInv(1-P.alpha/2);
+  return normCdf(lam-z)+normCdf(-lam-z);
+}
+function falsePosNaive(P){
+  var deff=1+(P.m-1)*P.rho, z=normInv(1-P.alpha/2);
+  return 2*(1-normCdf(z/Math.sqrt(deff)));
+}
+function nRequired(P,target){
+  var Q={}, k;
+  for(k in P) Q[k]=P[k];
+  function pw(n){ Q.n=n; return power(Q); }
+  if(pw(2)>=target) return 2;
+  var hi=4;
+  while(pw(hi)<target){ hi*=2; if(hi>1e6) return Infinity; }
+  var lo=Math.floor(hi/2);
+  while(hi-lo>1){
+    var mid=Math.floor((lo+hi)/2);
+    if(pw(mid)>=target) hi=mid; else lo=mid;
+  }
+  return hi;
+}
+function detRate2(r1,fold){
+  var mu1=-Math.log(1-r1);
+  return 1-Math.exp(-fold*mu1);
+}
+// ==== STATS CORE END ====
+
+// ---------- UI ----------
+function $(id){ return document.getElementById(id); }
+var state={mode:'prop'};
+var TEAL='#0b5c6b', GREY='#8c9ba4', AMBER='#b86b00';
+
+function effModel(){ return state.mode==='size' ? $('sizeModel').value : state.mode; }
+function fmtPct(x){ return (100*x).toFixed(1)+'%'; }
+function fmtNum(x,dp){ return Number(x).toLocaleString('en-US',{maximumFractionDigits:dp===undefined?0:dp}); }
+function fmtSig(x){ return x>=100 ? fmtNum(x,0) : (x>=10 ? x.toFixed(1) : x.toFixed(2)); }
+function fmtN(n){ return isFinite(n) ? fmtNum(n) : '>1,000,000'; }
+function fmtFrac(x){ return (+x.toFixed(4)).toString(); }
+
+function showFields(){
+  var em=effModel();
+  document.querySelectorAll('[data-for]').forEach(function(el){
+    var list=el.getAttribute('data-for').split(' ');
+    var tgt = state.mode==='size' ? (list.indexOf('size')>=0 || list.indexOf(em)>=0) : list.indexOf(em)>=0;
+    el.hidden=!tgt;
+  });
+  var vc=(em==='cont' && $('contParam').value==='var');
+  $('dWrap').hidden=vc; $('varWrap').hidden=!vc;
+  $('rhoWrap').hidden=vc;
+  var direct=$('r2direct').checked;
+  $('foldWrap').hidden=direct; $('r2Wrap').hidden=!direct;
+  var titles={prop:'Inputs: cell-type proportion',cont:'Inputs: continuous score',size:'Inputs: sample-size solver',det:'Inputs: detection rate'};
+  $('modeTitle').textContent=titles[state.mode];
+  // data-for="prop cont det" fields stay visible in size mode via em; the size selector via 'size'
+}
+
+function readParams(){
+  var em=effModel(), P={}, e=[];
+  P.model = em==='cont' ? 'cont' : 'prop';
+  P.kind = em;
+  P.n=Math.round(parseFloat($('n').value));
+  P.m=Math.round(parseFloat($('m').value));
+  P.alpha=parseFloat($('alpha').value);
+  if(!(P.n>=2)) e.push('Patients per group must be at least 2.');
+  if(P.n>100000) e.push('Patients per group must be at most 100,000.');
+  if(!(P.m>=1)) e.push('Cells per patient must be at least 1.');
+  if(P.m>1e9) e.push('Cells per patient must be at most 1e9.');
+  if(!(P.alpha>0 && P.alpha<0.5)) e.push('Alpha must be between 0 and 0.5.');
+  if(em==='cont' && $('contParam').value==='var'){
+    var sb=parseFloat($('sb').value), sw=parseFloat($('sw').value), dl=parseFloat($('dl').value);
+    if(!(sb>=0) || !(sw>0) || !isFinite(dl)) e.push('Enter SDs (between \u2265 0, within > 0) and a difference in means.');
+    else {
+      P.rho=sb*sb/(sb*sb+sw*sw); P.d=dl/Math.sqrt(sb*sb+sw*sw);
+      if(P.d===0) e.push('The difference in means is zero, so there is no effect to detect.');
+    }
+  } else {
+    P.rho=parseFloat($('rho').value);
+    if(!(P.rho>=0 && P.rho<=0.99)) e.push('ICC must be between 0 and 0.99.');
+  }
+  if(em==='prop'){
+    P.p1=parseFloat($('p1').value); P.p2=parseFloat($('p2').value);
+    if(!(P.p1>0 && P.p1<1 && P.p2>0 && P.p2<1)) e.push('Proportions must be strictly between 0 and 1.');
+    else if(P.p1===P.p2) e.push('The two proportions are equal, so there is no effect to detect.');
+  } else if(em==='cont'){
+    if($('contParam').value==='icc'){
+      P.d=parseFloat($('d').value);
+      if(!isFinite(P.d) || P.d===0) e.push('Effect size d must be non-zero.');
+    }
+  } else {
+    P.p1=parseFloat($('r1').value);
+    if(!(P.p1>0 && P.p1<1)) e.push('Baseline detection rate must be strictly between 0 and 1.');
+    else if($('r2direct').checked){
+      P.p2=parseFloat($('r2').value);
+      if(!(P.p2>0 && P.p2<1)) e.push('Group-2 detection rate must be strictly between 0 and 1.');
+      else if(P.p2===P.p1) e.push('The two detection rates are equal.');
+    } else {
+      var f=parseFloat($('fold').value);
+      if(!(f>0) || f===1) e.push('Fold change must be positive and different from 1.');
+      else {
+        P.fold=f; P.p2=detRate2(P.p1,f);
+        if(!(P.p2>0 && P.p2<1) || P.p2===P.p1) e.push('That fold change gives no usable rate difference.');
+      }
+    }
+  }
+  return {P:P, err:e};
+}
+
+// ---------- plotting ----------
+var SVGNS='http://www.w3.org/2000/svg';
+function svgEl(name,attrs,text){
+  var el=document.createElementNS(SVGNS,name);
+  for(var k in attrs) el.setAttribute(k,attrs[k]);
+  if(text!==undefined) el.textContent=text;
+  return el;
+}
+function drawPlot(host,o){
+  var W=520,H=320,L=48,R=14,T=14,B=48;
+  var svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':o.aria,preserveAspectRatio:'xMidYMid meet'});
+  svg.appendChild(svgEl('title',{},o.aria));
+  var x0=o.xmin, x1=o.xmax;
+  function sx(x){
+    var t=o.xlog ? (Math.log(x)-Math.log(x0))/(Math.log(x1)-Math.log(x0)) : (x-x0)/(x1-x0);
+    return L+t*(W-L-R);
+  }
+  function sy(y){ return T+(1-y)*(H-T-B); }
+  var i;
+  for(i=0;i<=5;i++){
+    var y=i/5;
+    svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:sy(y),y2:sy(y),stroke:'#e3e9ec','stroke-width':1}));
+    svg.appendChild(svgEl('text',{x:L-6,y:sy(y)+4,'text-anchor':'end','font-size':13,fill:'#56676f'},Math.round(y*100)+'%'));
+  }
+  o.xticks.forEach(function(t){
+    svg.appendChild(svgEl('line',{x1:sx(t[0]),x2:sx(t[0]),y1:T,y2:H-B,stroke:'#eef2f4','stroke-width':1}));
+    svg.appendChild(svgEl('text',{x:sx(t[0]),y:H-B+17,'text-anchor':'middle','font-size':13,fill:'#56676f'},t[1]));
+  });
+  svg.appendChild(svgEl('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'#8c9ba4'}));
+  svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'#8c9ba4'}));
+  svg.appendChild(svgEl('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle','font-size':14,fill:'#33454e'},o.xlab));
+  var yl=svgEl('text',{transform:'translate(13,'+((T+H-B)/2)+') rotate(-90)','text-anchor':'middle','font-size':14,fill:'#33454e'},'Power');
+  svg.appendChild(yl);
+  (o.hlines||[]).forEach(function(h){
+    svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:sy(h.y),y2:sy(h.y),stroke:h.color,'stroke-width':1.5,'stroke-dasharray':h.dash||'5 4'}));
+  });
+  o.series.forEach(function(s){
+    var d='';
+    s.pts.forEach(function(p,j){ d+=(j?'L':'M')+sx(p[0]).toFixed(1)+' '+sy(Math.min(1,Math.max(0,p[1]))).toFixed(1); });
+    var a={d:d,fill:'none',stroke:s.color,'stroke-width':s.w||2.5,'stroke-linejoin':'round'};
+    if(s.dash) a['stroke-dasharray']=s.dash;
+    svg.appendChild(svgEl('path',a));
+  });
+  (o.marks||[]).forEach(function(mk){
+    var cx=sx(mk.x), cy=sy(mk.y);
+    svg.appendChild(svgEl('line',{x1:cx,x2:cx,y1:cy,y2:H-B,stroke:TEAL,'stroke-width':1,'stroke-dasharray':'2 3'}));
+    svg.appendChild(svgEl('circle',{cx:cx,cy:cy,r:6,fill:'#fff',stroke:TEAL,'stroke-width':3}));
+    var right=cx>W*0.62, below=cy<60;
+    svg.appendChild(svgEl('text',{x:right?cx-10:cx+10,y:below?cy+20:cy-10,'text-anchor':right?'end':'start','font-size':13,'font-weight':700,fill:TEAL},mk.label));
+  });
+  host.innerHTML='';
+  host.appendChild(svg);
+}
+function legend(host,items){
+  host.innerHTML='';
+  items.forEach(function(it){
+    var sp=document.createElement('span');
+    var i=document.createElement('i');
+    i.style.borderTopColor=it.color; i.style.borderTopStyle=it.dash?'dashed':'solid';
+    sp.appendChild(i); sp.appendChild(document.createTextNode(it.text));
+    host.appendChild(sp);
+  });
+}
+function clone(P,ch){ var Q={},k; for(k in P) Q[k]=P[k]; for(k in ch) Q[k]=ch[k]; return Q; }
+
+// ---------- render ----------
+var MLIST=[10,50,100,500,1000,5000,20000];
+function render(){
+  showFields();
+  var R=readParams(), P=R.P;
+  var errEl=$('err');
+  if(R.err.length){
+    errEl.hidden=false; errEl.textContent=R.err.join(' ');
+    $('results').hidden=true; return;
+  }
+  errEl.hidden=true; $('results').hidden=false;
+
+  var D=design(P), pw=power(P), pn=powerNaive(P), fp=falsePosNaive(P);
+  var n80=nRequired(P,0.8), n90=nRequired(P,0.9);
+  var Pinf=clone(P,{m:1e12});
+  var pwInf=power(Pinf), ceil=P.rho>0 ? 1/P.rho : Infinity;
+  var meff=P.m/D.deff, Neff=P.n*P.m/D.deff;
+
+  // tiles
+  var tiles=[
+    {v:fmtPct(pw), k:'power at '+P.n+' patients/group', cls:pw<0.8?'warn':''},
+    {v:fmtSig(D.deff), k:'design effect (DEFF)'},
+    {v:fmtSig(meff), k:'effective cells per patient (of '+fmtNum(P.m)+')'},
+    {v:fmtN(n80), k:'patients/group for 80% power', cls:''},
+    {v:fmtN(n90), k:'patients/group for 90% power'}
+  ];
+  var th=$('tiles'); th.innerHTML='';
+  tiles.forEach(function(t){
+    var d=document.createElement('div'); d.className='sp-tile'+(t.cls?' '+t.cls:'');
+    var v=document.createElement('div'); v.className='v'; v.textContent=t.v;
+    var k=document.createElement('div'); k.className='k'; k.textContent=t.k;
+    d.appendChild(v); d.appendChild(k); th.appendChild(d);
+  });
+
+  // readout
+  var rd=$('readout'); rd.innerHTML='';
+  function para(t){ var p=document.createElement('p'); p.textContent=t; rd.appendChild(p); }
+  var rhoTxt=fmtFrac(P.rho);
+  var effTxt = P.rho>0
+    ? 'With ICC '+rhoTxt+' and '+fmtNum(P.m)+' cells per patient, the design effect is '+fmtSig(D.deff)+', so '+fmtNum(P.m)+' cells from one patient behave like ~'+fmtSig(meff)+' effective independent cells. Adding more cells can never exceed ~'+fmtSig(ceil)+' effective cells per patient (1/ICC).'
+    : 'With ICC 0 the cells are independent, so every cell counts and the design effect is 1.';
+  para(effTxt+' Across '+fmtNum(2*P.n)+' patients ('+fmtNum(2*P.n*P.m)+' cells) the effective sample is ~'+fmtNum(2*Neff)+' independent cells.');
+  var what;
+  if(P.kind==='prop') what='to detect '+fmtFrac(P.p1)+' vs '+fmtFrac(P.p2)+' (proportion)';
+  else if(P.kind==='det') what='to detect detection rates '+fmtPct(P.p1)+' vs '+fmtPct(P.p2)+(P.fold?' (fold change '+fmtFrac(P.fold)+')':'');
+  else what='to detect d = '+fmtFrac(P.d);
+  para('Power '+what+' with '+P.n+' patients per group at \u03b1 = '+fmtFrac(P.alpha)+': '+fmtPct(pw)+'. With unlimited cells per patient it would be at best '+fmtPct(pwInf)+(pwInf<0.8?' \u2014 below 80%, so only more patients can help.':'.'));
+  para('A naive test that treats every cell as independent would claim '+fmtPct(pn)+' power and, under no true difference, would call a false positive '+fmtPct(fp)+' of the time instead of '+fmtPct(P.alpha)+'.');
+  if(P.kind==='det' && P.p2) para('Sparse-panel note: the abundance change maps to a detection-rate difference of only '+fmtPct(Math.abs(P.p2-P.p1))+' ('+fmtPct(P.p1)+' \u2192 '+fmtPct(P.p2)+').');
+  if(P.kind!=='cont' && P.m*Math.min(P.p1,P.p2)<5) para('Caution: fewer than ~5 expected positive cells per patient in the smaller group (m\u00b7p = '+fmtSig(P.m*Math.min(P.p1,P.p2))+'); the normal approximation is rough here.');
+  if(P.n<4) para('Caution: with fewer than 4 patients per group the t-based approximation is coarse; treat the result as indicative.');
+  if(P.kind!=='cont') para('Implied between-patient SD of the true proportion in group 1: '+(Math.sqrt(P.rho*P.p1*(1-P.p1))*100).toFixed(1)+' percentage points.');
+
+  // plot N
+  var n97=nRequired(P,0.97);
+  var nmax=Math.max(10,Math.min(400,Math.ceil(Math.max(1.5*P.n,1.2*(isFinite(n97)?n97:0)))));
+  var step=Math.max(1,Math.ceil((nmax-1)/150));
+  var sN=[], sNn=[], q=clone(P,{}), nn;
+  for(nn=2;nn<=nmax;nn+=step){ q.n=nn; sN.push([nn,power(q)]); sNn.push([nn,powerNaive(q)]); }
+  var tN=[], tstep=nmax<=20?2:(nmax<=60?10:(nmax<=150?25:50));
+  tN.push([2,'2']);
+  for(nn=tstep;nn<=nmax;nn+=tstep){ if(nn>2) tN.push([nn,String(nn)]); }
+  drawPlot($('plotN'),{
+    aria:'Power as a function of patients per group; your design is '+fmtPct(pw)+' at '+P.n+' patients.',
+    xmin:2,xmax:nmax,xlog:false,xlab:'Patients per group',xticks:tN,
+    hlines:[{y:0.8,color:'#c9d3d8'}],
+    series:[{pts:sNn,color:GREY,dash:'6 4',w:2},{pts:sN,color:TEAL}],
+    marks:[{x:Math.min(P.n,nmax),y:pw,label:P.n+' pts: '+fmtPct(pw)}]
+  });
+  legend($('legN'),[{color:TEAL,text:'patient-level analysis (valid)'},{color:GREY,dash:true,text:'naive, cells as independent (invalid)'},{color:'#c9d3d8',dash:true,text:'80% power'}]);
+
+  // plot M
+  var mmax=1e5, mmin=1, sM=[], sMn=[], ms=[], j, lm0=Math.log(mmin), lm1=Math.log(mmax);
+  for(j=0;j<=60;j++) ms.push(Math.exp(lm0+(lm1-lm0)*j/60));
+  var qm=clone(P,{});
+  ms.forEach(function(mm){ qm.m=mm; sM.push([mm,power(qm)]); sMn.push([mm,powerNaive(qm)]); });
+  var tM=[[1,'1'],[10,'10'],[100,'100'],[1000,'1k'],[10000,'10k'],[100000,'100k']];
+  drawPlot($('plotM'),{
+    aria:'Power as a function of cells per patient; plateaus at '+fmtPct(pwInf)+'; your design is '+fmtPct(pw)+' at '+P.m+' cells.',
+    xmin:mmin,xmax:mmax,xlog:true,xlab:'Cells per patient (log scale), '+P.n+' patients per group',xticks:tM,
+    hlines:[{y:Math.min(1,pwInf),color:AMBER,dash:'3 3'},{y:0.8,color:'#c9d3d8'}],
+    series:[{pts:sMn,color:GREY,dash:'6 4',w:2},{pts:sM,color:TEAL}],
+    marks:[{x:Math.min(Math.max(P.m,mmin),mmax),y:pw,label:fmtNum(P.m)+' cells: '+fmtPct(pw)}]
+  });
+  legend($('legM'),[{color:TEAL,text:'patient-level analysis (valid)'},{color:GREY,dash:true,text:'naive, cells as independent (invalid)'},{color:AMBER,dash:true,text:'ceiling with unlimited cells ('+fmtPct(pwInf)+')'}]);
+
+  // size table
+  var tb=$('sizeTable'); tb.innerHTML='';
+  var hr=document.createElement('tr');
+  ['Cells per patient','Effective cells / patient','Patients/group for 80%','Patients/group for 90%'].forEach(function(h){
+    var th2=document.createElement('th'); th2.textContent=h; hr.appendChild(th2);
+  });
+  tb.appendChild(hr);
+  var rows=MLIST.slice(), cur=false;
+  if(rows.indexOf(P.m)<0){ rows.push(P.m); rows.sort(function(a,b){return a-b;}); }
+  rows.push(Infinity);
+  rows.forEach(function(mm){
+    var inf=(mm===Infinity), Q=clone(P,{m:inf?1e12:mm});
+    var tr=document.createElement('tr'); if(mm===P.m) tr.className='cur';
+    var qd=1+(Q.m-1)*Q.rho;
+    var cells=[inf?'unlimited':fmtNum(mm)+(mm===P.m?' (yours)':''), inf?(P.rho>0?'\u2192 '+fmtSig(1/P.rho):'unlimited'):fmtSig(Q.m/qd), fmtN(nRequired(Q,0.8)), fmtN(nRequired(Q,0.9))];
+    cells.forEach(function(c){ var td=document.createElement('td'); td.textContent=c; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+
+  // grant paragraph
+  $('grant').value=grantText(P,D,pw,n80,n90,meff,ceil,pwInf);
+  $('copyMsg').textContent='';
+}
+
+function grantText(P,D,pw,n80,n90,meff,ceil,pwInf){
+  var s='';
+  var unit='cells (or niches/fields)';
+  s+='Power and sample-size justification. Because cells (or niches/fields) sampled from the same patient are not independent observations, the patient is treated as the unit of replication and the analysis is performed at the patient level (patient-level summaries or an equivalent patient-level random-effects model) to avoid pseudo-replication. ';
+  var cnt=fmtNum(P.m)+' '+unit+' per patient';
+  var icc = P.rho>0 ? 'an intra-class correlation (ICC) of '+fmtFrac(P.rho)+' between patients' : 'an ICC of 0';
+  var deffTxt='the design effect is DEFF = 1 + (m \u2212 1) \u00d7 ICC = '+fmtSig(D.deff)+', so '+fmtNum(P.m)+' cells per patient are equivalent to approximately '+fmtSig(meff)+' effective independent cells'+(P.rho>0?' (upper limit 1/ICC \u2248 '+fmtSig(ceil)+')':'')+'. ';
+  if(P.kind==='prop'){
+    s+='We will compare the proportion of [cell type] among [all cells / cells in the niche of interest] between [group 1] and [group 2] using '+cnt+' profiled by spatial transcriptomics. Assuming '+icc+' (beta-binomial model) and a true proportion of '+fmtFrac(P.p1)+' in group 1 versus '+fmtFrac(P.p2)+' in group 2, '+deffTxt;
+    s+='With '+P.n+' patients per group, a two-sided Welch t-test on patient-level proportions at \u03b1 = '+fmtFrac(P.alpha)+' has '+fmtPct(pw)+' power; '+fmtN(n80)+' and '+fmtN(n90)+' patients per group would be required for 80% and 90% power, respectively. ';
+  } else if(P.kind==='cont'){
+    s+='We will compare [gene/score] expression per cell between [group 1] and [group 2] using '+cnt+' profiled by spatial transcriptomics. Assuming '+icc+' (two-level patients \u00d7 cells variance decomposition) and a standardised group difference of d = '+fmtFrac(P.d)+' (difference in means divided by the total per-cell SD), '+deffTxt;
+    s+='With '+P.n+' patients per group, a two-sided t-test on patient-level means at \u03b1 = '+fmtFrac(P.alpha)+' has '+fmtPct(pw)+' power; even with unlimited cells per patient power could not exceed '+fmtPct(pwInf)+', so power is governed by patient number. '+fmtN(n80)+' and '+fmtN(n90)+' patients per group would be required for 80% and 90% power, respectively. ';
+  } else {
+    s+='Because the imaging panel is sparse, we will compare the detection rate (fraction of cells with at least one transcript) of [gene] rather than expression magnitude, between [group 1] and [group 2], using '+cnt+'. Assuming a baseline detection rate of '+fmtPct(P.p1)+(P.fold?', a '+fmtFrac(P.fold)+'-fold difference in transcript abundance (Poisson model, giving a detection rate of '+fmtPct(P.p2)+' in group 2)':' versus '+fmtPct(P.p2)+' in group 2')+', and '+icc+', '+deffTxt;
+    s+='With '+P.n+' patients per group, a two-sided Welch t-test on patient-level detection rates at \u03b1 = '+fmtFrac(P.alpha)+' has '+fmtPct(pw)+' power; '+fmtN(n80)+' and '+fmtN(n90)+' patients per group would be required for 80% and 90% power, respectively. ';
+  }
+  s+='A test that treated all cells as independent would overstate power and inflate the false-positive rate (to about '+fmtPct(falsePosNaive(P))+' at a nominal '+fmtPct(P.alpha)+'), and was therefore not used. Calculations used the Spatial Power Calculator (jeetayu.github.io/apps/spatial-power.html), which implements the design-effect and two-level variance formulas described by Kish (1965), Donner & Klar (2000) and Snijders & Bosker (2012), and which we verified against Monte-Carlo simulation. The ICC and effect size are assumptions based on [pilot data / literature]; sensitivity to the ICC is shown in [supplementary figure/table].';
+  return s;
+}
+
+// ---------- wiring ----------
+function setMode(mode){
+  state.mode=mode;
+  document.querySelectorAll('.sp-tab').forEach(function(b){
+    b.setAttribute('aria-selected', b.getAttribute('data-mode')===mode ? 'true':'false');
+  });
+  render();
+}
+document.querySelectorAll('.sp-tab').forEach(function(b){
+  b.addEventListener('click',function(){ setMode(b.getAttribute('data-mode')); });
+});
+['n','m','rho','alpha','p1','p2','d','sb','sw','dl','r1','fold','r2','sizeModel','contParam','r2direct'].forEach(function(id){
+  var el=$(id);
+  el.addEventListener('input',render);
+  el.addEventListener('change',render);
+});
+$('copyBtn').addEventListener('click',function(){
+  var ta=$('grant'), msg=$('copyMsg');
+  function ok(){ msg.textContent=' Copied.'; }
+  function fallback(){ ta.focus(); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ msg.textContent=' Select the text and copy manually.'; } }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(ok,fallback);
+  } else fallback();
+});
+render();
+})();
+</script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>
