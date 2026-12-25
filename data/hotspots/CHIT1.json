@@ -1,1 +1,1 @@
-{"g":"CHIT1","s":[],"u":[{"c":["W358*"],"gp":["1",203186950,"C","T"]}],"len":466,"lenApprox":0,"up":"Q13231","myeloid":0}
+{"g":"CHIT1","s":[],"u":[{"c":["W358*"],"gp":["1",203186950,"C","T"]}],"len":466,"lenApprox":0,"up":"Q13231","myeloid":0,"dom":[["Signal","Signal",1,21],["Domain","GH18",22,388],["Domain","Chitin-binding type-2",417,466]],"domSrc":"UniProt Q13231"}

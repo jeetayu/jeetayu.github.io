@@ -1,1 +1,1 @@
-{"g":"TROAP","s":[],"u":[{"c":["S562I"],"gp":["12",49724313,"G","T"]}],"len":778,"lenApprox":0,"up":"Q12815","myeloid":0}
+{"g":"TROAP","s":[],"u":[{"c":["S562I"],"gp":["12",49724313,"G","T"]}],"len":778,"lenApprox":0,"up":"Q12815","myeloid":0,"dom":[["Region","4 X 33 AA approximate tandem repeats",516,647],["Repeat","1",516,548],["Repeat","2",549,581],["Repeat","3",582,614],["Repeat","4",615,647]],"domSrc":"UniProt Q12815"}

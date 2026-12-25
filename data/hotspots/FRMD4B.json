@@ -1,1 +1,1 @@
-{"g":"FRMD4B","s":[],"u":[{"c":["P368L"],"gp":["3",69245537,"G","A"]},{"c":["P368F"],"gp":["3",69245537,"GG","AA"]},{"c":["P368S"],"gp":["3",69245538,"G","A"]}],"len":1034,"lenApprox":0,"up":"Q9Y2L6","myeloid":0}
+{"g":"FRMD4B","s":[],"u":[{"c":["P368L"],"gp":["3",69245537,"G","A"]},{"c":["P368F"],"gp":["3",69245537,"GG","AA"]},{"c":["P368S"],"gp":["3",69245538,"G","A"]}],"len":1034,"lenApprox":0,"up":"Q9Y2L6","myeloid":0,"dom":[["Domain","FERM",59,361],["Region","Necessary for adherens junction and tight junction localization",542,971]],"domSrc":"UniProt Q9Y2L6"}

@@ -1,1 +1,1 @@
-{"g":"TMEM131","s":[],"u":[{"c":["E1319*","E1319K","E1319Q"],"gp":["2",98409038,"C","A;G;T"]}],"len":1883,"lenApprox":0,"up":"Q92545","myeloid":0}
+{"g":"TMEM131","s":[],"u":[{"c":["E1319*","E1319K","E1319Q"],"gp":["2",98409038,"C","A;G;T"]}],"len":1883,"lenApprox":0,"up":"Q92545","myeloid":0,"dom":[["Signal","Signal",1,22],["Region","PapD-L domain",109,283],["Transmembrane","Helical",1118,1138]],"domSrc":"UniProt Q92545"}

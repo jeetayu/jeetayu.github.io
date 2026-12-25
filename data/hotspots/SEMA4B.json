@@ -1,1 +1,1 @@
-{"g":"SEMA4B","s":[],"u":[{"c":["S231F"],"gp":["15",90764695,"C","T"]}],"len":837,"lenApprox":0,"up":"Q9NPR2","myeloid":0}
+{"g":"SEMA4B","s":[],"u":[{"c":["S231F"],"gp":["15",90764695,"C","T"]}],"len":837,"lenApprox":0,"up":"Q9NPR2","myeloid":0,"dom":[["Signal","Signal",1,43],["Domain","Sema",47,523],["Domain","PSI",525,579],["Domain","Ig-like C2-type",604,663],["Transmembrane","Helical",718,738]],"domSrc":"UniProt Q9NPR2"}

@@ -1,1 +1,1 @@
-{"g":"RIPPLY2","s":[],"u":[{"c":["S110*","S110L"],"gp":["6",84567050,"C","G;T"]}],"len":128,"lenApprox":0,"up":"Q5TAB7","myeloid":0}
+{"g":"RIPPLY2","s":[],"u":[{"c":["S110*","S110L"],"gp":["6",84567050,"C","G;T"]}],"len":128,"lenApprox":0,"up":"Q5TAB7","myeloid":0,"dom":[["Motif","WRPW motif",37,40],["Region","Ripply homology domain",77,112]],"domSrc":"UniProt Q5TAB7"}

@@ -1,1 +1,1 @@
-{"g":"PCBP1","s":[],"u":[{"c":["L102P","L102Q","L102R"],"gp":["2",70315180,"T","A;C;G"]}],"len":356,"lenApprox":0,"up":"Q15365","myeloid":0}
+{"g":"PCBP1","s":[],"u":[{"c":["L102P","L102Q","L102R"],"gp":["2",70315180,"T","A;C;G"]}],"len":356,"lenApprox":0,"up":"Q15365","myeloid":0,"dom":[["Domain","KH 1",13,75],["Domain","KH 2",97,162],["Domain","KH 3",279,343]],"domSrc":"UniProt Q15365"}

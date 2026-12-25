@@ -1,1 +1,1 @@
-{"g":"TRIM65","s":[],"u":[{"c":["H383L"],"gp":["17",73887266,"T","A"]},{"c":["H383N"],"gp":["17",73887267,"G","T"]}],"len":517,"lenApprox":0,"up":"Q6PJ69","myeloid":0}
+{"g":"TRIM65","s":[],"u":[{"c":["H383L"],"gp":["17",73887266,"T","A"]},{"c":["H383N"],"gp":["17",73887267,"G","T"]}],"len":517,"lenApprox":0,"up":"Q6PJ69","myeloid":0,"dom":[["Zinc finger","RING-type",12,51],["Zinc finger","B box-type",90,137],["Domain","B30.2/SPRY",313,506]],"domSrc":"UniProt Q6PJ69"}

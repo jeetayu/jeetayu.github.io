@@ -1,1 +1,1 @@
-{"g":"ARHGAP28","s":[],"u":[{"c":["L277P","L277R"],"gp":["18",6882152,"T","C;G"]}],"len":729,"lenApprox":0,"up":"Q9P2N2","myeloid":0}
+{"g":"ARHGAP28","s":[],"u":[{"c":["L277P","L277R"],"gp":["18",6882152,"T","C;G"]}],"len":729,"lenApprox":0,"up":"Q9P2N2","myeloid":0,"dom":[["Domain","Rho-GAP",380,577]],"domSrc":"UniProt Q9P2N2"}

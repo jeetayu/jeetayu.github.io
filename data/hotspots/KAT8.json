@@ -1,1 +1,1 @@
-{"g":"KAT8","s":[],"u":[{"c":["R98W"],"gp":["16",31131665,"C","T"]},{"c":["R98Q"],"gp":["16",31131666,"G","A"]}],"len":458,"lenApprox":0,"up":"Q9H7Z6","myeloid":0}
+{"g":"KAT8","s":[],"u":[{"c":["R98W"],"gp":["16",31131665,"C","T"]},{"c":["R98Q"],"gp":["16",31131666,"G","A"]}],"len":458,"lenApprox":0,"up":"Q9H7Z6","myeloid":0,"dom":[["Domain","Tudor-knot",55,110],["Motif","Nuclear localization signal",140,149],["Region","Sufficient for interaction with KANSL1",174,458],["Domain","MYST-type HAT",174,447],["Zinc finger","C2HC MYST-type",207,232]],"domSrc":"UniProt Q9H7Z6"}

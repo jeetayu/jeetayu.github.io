@@ -1,1 +1,1 @@
-{"g":"RBM39","s":[],"u":[{"c":["T353I"],"gp":["20",34302145,"G","A"]}],"len":530,"lenApprox":0,"up":"Q14498","myeloid":0}
+{"g":"RBM39","s":[],"u":[{"c":["T353I"],"gp":["20",34302145,"G","A"]}],"len":530,"lenApprox":0,"up":"Q14498","myeloid":0,"dom":[["Domain","RRM 1",153,230],["Domain","RRM 2",250,328],["Region","Interaction with JUN",291,406],["Region","Activating domain",291,355],["Region","Interaction with ESR1 and ESR2",355,406],["Region","Interaction with NCOA6",406,530],["Domain","RRM 3",445,508]],"domSrc":"UniProt Q14498"}

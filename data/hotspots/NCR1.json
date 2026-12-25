@@ -1,1 +1,1 @@
-{"g":"NCR1","s":[],"u":[{"c":["E42K"],"gp":["19",55417934,"G","A"]},{"c":["E42G"],"gp":["19",55417935,"A","G"]}],"len":304,"lenApprox":0,"up":"O76036","myeloid":0}
+{"g":"NCR1","s":[],"u":[{"c":["E42K"],"gp":["19",55417934,"G","A"]},{"c":["E42G"],"gp":["19",55417935,"A","G"]}],"len":304,"lenApprox":0,"up":"O76036","myeloid":0,"dom":[["Signal","Signal",1,21],["Domain","Ig-like 1",34,118],["Domain","Ig-like 2",129,211],["Transmembrane","Helical",259,279]],"domSrc":"UniProt O76036"}

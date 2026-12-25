@@ -1,1 +1,1 @@
-{"g":"KIF26B","s":[],"u":[{"c":["R2024C","R2024S"],"gp":["1",245862231,"C","A;T"]},{"c":["R2024H"],"gp":["1",245862232,"G","A"]}],"len":2108,"lenApprox":0,"up":"Q2KJY2","myeloid":0}
+{"g":"KIF26B","s":[],"u":[{"c":["R2024C","R2024S"],"gp":["1",245862231,"C","A;T"]},{"c":["R2024H"],"gp":["1",245862232,"G","A"]}],"len":2108,"lenApprox":0,"up":"Q2KJY2","myeloid":0,"dom":[["Domain","Kinesin motor",450,801]],"domSrc":"UniProt Q2KJY2"}

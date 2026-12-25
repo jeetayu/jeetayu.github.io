@@ -1,1 +1,1 @@
-{"g":"MSH2","s":[{"p":580,"r":"E","n":6,"q":0.0249,"v":[["*",6]],"syn":0,"c":[["Gaa/Taa",6]],"gp":[["2",47698180,6]],"o":[["bowel",5],["uterus",1]],"t":[["coadread",3],["coad",2],["uec",1]]}],"len":934,"lenApprox":0,"up":"P43246","myeloid":0}
+{"g":"MSH2","s":[{"p":580,"r":"E","n":6,"q":0.0249,"v":[["*",6]],"syn":0,"c":[["Gaa/Taa",6]],"gp":[["2",47698180,6]],"o":[["bowel",5],["uterus",1]],"t":[["coadread",3],["coad",2],["uec",1]]}],"len":934,"lenApprox":0,"up":"P43246","myeloid":0,"dom":[["Region","Interaction with EXO1",601,671]],"domSrc":"UniProt P43246"}

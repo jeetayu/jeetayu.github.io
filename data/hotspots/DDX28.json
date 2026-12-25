@@ -1,1 +1,1 @@
-{"g":"DDX28","s":[],"u":[{"c":["S442F"],"gp":["16",68055781,"G","A"]}],"len":540,"lenApprox":0,"up":"Q9NUL7","myeloid":0}
+{"g":"DDX28","s":[],"u":[{"c":["S442F"],"gp":["16",68055781,"G","A"]}],"len":540,"lenApprox":0,"up":"Q9NUL7","myeloid":0,"dom":[["Motif","Mitochondrial targeting signal",3,18],["Motif","Q motif",126,156],["Domain","Helicase ATP-binding",159,351],["Motif","Nuclear export signal",180,191],["Motif","DEAD",286,289],["Domain","Helicase C-terminal",377,536],["Motif","Nuclear localization signal",520,523]],"domSrc":"UniProt Q9NUL7"}

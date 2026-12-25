@@ -1,1 +1,1 @@
-{"g":"RECQL4","s":[],"sp":[{"p":766,"n":6,"q":0.0477,"gp":[["8",145738768,6]]}],"len":1208,"lenApprox":0,"up":"O94761","myeloid":0}
+{"g":"RECQL4","s":[],"sp":[{"p":766,"n":6,"q":0.0477,"gp":[["8",145738768,6]]}],"len":1208,"lenApprox":0,"up":"O94761","myeloid":0,"dom":[["Domain","Helicase ATP-binding",489,662],["Motif","DEAH box",605,608],["Domain","Helicase C-terminal",683,850],["Region","Increases helicase activity about 5-fold (in a fragment starting at residue 427)",1117,1208]],"domSrc":"UniProt O94761"}

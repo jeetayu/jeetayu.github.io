@@ -1,1 +1,1 @@
-{"g":"MAP3K13","s":[],"sp":[{"p":502,"n":4,"q":0.0818,"gp":[["3",185184613,4]]}],"len":966,"lenApprox":0,"up":"O43283","myeloid":0}
+{"g":"MAP3K13","s":[],"sp":[{"p":502,"n":4,"q":0.0818,"gp":[["3",185184613,4]]}],"len":966,"lenApprox":0,"up":"O43283","myeloid":0,"dom":[["Domain","Protein kinase",168,409],["Region","Leucine-zipper 1",433,454],["Region","Leucine-zipper 2",486,507],["Region","Acidic",815,828]],"domSrc":"UniProt O43283"}

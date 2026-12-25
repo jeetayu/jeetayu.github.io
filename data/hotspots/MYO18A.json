@@ -1,1 +1,1 @@
-{"g":"MYO18A","s":[],"u":[{"c":["G979A"],"gp":["17",27437605,"C","G"]}],"len":2054,"lenApprox":0,"up":"Q92614","myeloid":0}
+{"g":"MYO18A","s":[],"u":[{"c":["G979A"],"gp":["17",27437605,"C","G"]}],"len":2054,"lenApprox":0,"up":"Q92614","myeloid":0,"dom":[["Region","Mediates nucleotide-independent binding to F-actin and interaction with GOLPH3",1,398],["Motif","Interaction with actin",114,118],["Domain","PDZ",220,311],["Domain","Myosin N-terminal SH3-like",349,401],["Domain","Myosin motor",405,1185],["Domain","IQ",1188,1217]],"domSrc":"UniProt Q92614"}

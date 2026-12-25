@@ -1,1 +1,1 @@
-{"g":"MEF2A","s":[],"u":[{"c":["P99S"],"gp":["15",100211761,"C","T"]}],"len":507,"lenApprox":0,"up":"Q02078","myeloid":0}
+{"g":"MEF2A","s":[],"u":[{"c":["P99S"],"gp":["15",100211761,"C","T"]}],"len":507,"lenApprox":0,"up":"Q02078","myeloid":0,"dom":[["Domain","MADS-box",3,57],["DNA binding","Mef2-type",58,86],["Region","Required for interaction with MAPKs",266,283]],"domSrc":"UniProt Q02078"}

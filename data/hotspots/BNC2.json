@@ -1,1 +1,1 @@
-{"g":"BNC2","s":[],"u":[{"c":["S575I"],"gp":["9",16436468,"C","A"]},{"c":["S575R"],"gp":["9",16436469,"T","G"]}],"len":1099,"lenApprox":0,"up":"Q6ZN30","myeloid":0}
+{"g":"BNC2","s":[],"u":[{"c":["S575I"],"gp":["9",16436468,"C","A"]},{"c":["S575R"],"gp":["9",16436469,"T","G"]}],"len":1099,"lenApprox":0,"up":"Q6ZN30","myeloid":0,"dom":[["Zinc finger","C2H2-type 1",441,464],["Zinc finger","C2H2-type 2",833,856],["Zinc finger","C2H2-type 3",1035,1058],["Zinc finger","C2H2-type 4",1063,1090]],"domSrc":"UniProt Q6ZN30"}

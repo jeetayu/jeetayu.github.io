@@ -1,1 +1,1 @@
-{"g":"HSD11B1","s":[],"u":[{"c":["G45R","G45W"],"gp":["1",209879200,"G","A;T"]},{"c":["G45E","G45V"],"gp":["1",209879201,"G","A;T"]}],"len":292,"lenApprox":0,"up":"P28845","myeloid":0}
+{"g":"HSD11B1","s":[],"u":[{"c":["G45R","G45W"],"gp":["1",209879200,"G","A;T"]},{"c":["G45E","G45V"],"gp":["1",209879201,"G","A;T"]}],"len":292,"lenApprox":0,"up":"P28845","myeloid":0,"dom":[["Transmembrane","Helical; Signal-anchor for type II membrane protein",8,24]],"domSrc":"UniProt P28845"}

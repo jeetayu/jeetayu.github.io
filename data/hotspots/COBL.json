@@ -1,1 +1,1 @@
-{"g":"COBL","s":[],"u":[{"c":["E480D"],"gp":["7",51098573,"T","A"]}],"len":1261,"lenApprox":0,"up":"O75128","myeloid":0}
+{"g":"COBL","s":[],"u":[{"c":["E480D"],"gp":["7",51098573,"T","A"]}],"len":1261,"lenApprox":0,"up":"O75128","myeloid":0,"dom":[["Motif","KKRRAP 1",298,303],["Motif","KKRRAP 2",331,336],["Domain","WH2 1",1109,1129],["Domain","WH2 2",1149,1169],["Domain","WH2 3",1237,1257]],"domSrc":"UniProt O75128"}

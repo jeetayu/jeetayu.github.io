@@ -1,1 +1,1 @@
-{"g":"NPAS1","s":[],"u":[{"c":["F159=","F159L"],"gp":["19",47535945,"C","G;T"]}],"len":590,"lenApprox":0,"up":"Q99742","myeloid":0}
+{"g":"NPAS1","s":[],"u":[{"c":["F159=","F159L"],"gp":["19",47535945,"C","G;T"]}],"len":590,"lenApprox":0,"up":"Q99742","myeloid":0,"dom":[["Domain","bHLH",45,98],["Domain","PAS 1",135,207],["Domain","PAS 2",293,359],["Domain","PAC",365,408]],"domSrc":"UniProt Q99742"}

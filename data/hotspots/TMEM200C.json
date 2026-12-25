@@ -1,1 +1,1 @@
-{"g":"TMEM200C","s":[],"u":[{"c":["R19H"],"gp":["18",5892007,"C","T"]},{"c":["R19C","R19S"],"gp":["18",5892008,"G","A;T"]}],"len":621,"lenApprox":0,"up":"A6NKL6","myeloid":0}
+{"g":"TMEM200C","s":[],"u":[{"c":["R19H"],"gp":["18",5892007,"C","T"]},{"c":["R19C","R19S"],"gp":["18",5892008,"G","A;T"]}],"len":621,"lenApprox":0,"up":"A6NKL6","myeloid":0,"dom":[["Transmembrane","Helical",53,73],["Transmembrane","Helical",167,187]],"domSrc":"UniProt A6NKL6"}

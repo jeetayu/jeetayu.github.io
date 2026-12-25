@@ -1,1 +1,1 @@
-{"g":"CYP7B1","s":[],"u":[{"c":["K332T"],"gp":["8",65527645,"T","G"]}],"len":506,"lenApprox":0,"up":"O75881","myeloid":0}
+{"g":"CYP7B1","s":[],"u":[{"c":["K332T"],"gp":["8",65527645,"T","G"]}],"len":506,"lenApprox":0,"up":"O75881","myeloid":0,"dom":[["Transmembrane","Helical",17,37],["Transmembrane","Helical",289,309]],"domSrc":"UniProt O75881"}

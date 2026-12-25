@@ -1,1 +1,1 @@
-{"g":"ACVR1B","s":[],"u":[{"c":["R485*"],"gp":["12",52385715,"C","T"]}],"len":505,"lenApprox":0,"up":"P36896","myeloid":0}
+{"g":"ACVR1B","s":[],"u":[{"c":["R485*"],"gp":["12",52385715,"C","T"]}],"len":505,"lenApprox":0,"up":"P36896","myeloid":0,"dom":[["Signal","Signal",1,23],["Transmembrane","Helical",127,149],["Domain","GS",177,206],["Domain","Protein kinase",207,497]],"domSrc":"UniProt P36896"}

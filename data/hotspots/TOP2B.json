@@ -1,1 +1,1 @@
-{"g":"TOP2B","s":[],"u":[{"c":["R651H"],"gp":["3",25668727,"C","T"]}],"len":1626,"lenApprox":0,"up":"Q02880","myeloid":0}
+{"g":"TOP2B","s":[],"u":[{"c":["R651H"],"gp":["3",25668727,"C","T"]}],"len":1626,"lenApprox":0,"up":"Q02880","myeloid":0,"dom":[["Domain","Toprim",476,593],["Domain","Topo IIA-type catalytic",736,1189],["Motif","Nuclear export signal",1034,1044]],"domSrc":"UniProt Q02880"}

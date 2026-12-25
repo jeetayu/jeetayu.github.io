@@ -1,1 +1,1 @@
-{"g":"CDK6","s":[{"p":65,"r":"L","n":9,"q":2.89e-07,"v":[],"syn":9,"c":[["ctG/ctA",9]],"gp":[["7",92462443,9]],"o":[["bladder",8],["cervix",1]],"t":[["blca",7],["utuc",1],["cesc",1]]}],"len":326,"lenApprox":0,"up":"Q00534","myeloid":0}
+{"g":"CDK6","s":[{"p":65,"r":"L","n":9,"q":2.89e-07,"v":[],"syn":9,"c":[["ctG/ctA",9]],"gp":[["7",92462443,9]],"o":[["bladder",8],["cervix",1]],"t":[["blca",7],["utuc",1],["cesc",1]]}],"len":326,"lenApprox":0,"up":"Q00534","myeloid":0,"dom":[["Domain","Protein kinase",13,300]],"domSrc":"UniProt Q00534"}

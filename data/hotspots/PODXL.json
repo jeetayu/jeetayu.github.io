@@ -1,1 +1,1 @@
-{"g":"PODXL","s":[],"u":[{"c":["S22P"],"gp":["7",131241055,"A","G"]}],"len":558,"lenApprox":0,"up":"O00592","myeloid":0}
+{"g":"PODXL","s":[],"u":[{"c":["S22P"],"gp":["7",131241055,"A","G"]}],"len":558,"lenApprox":0,"up":"O00592","myeloid":0,"dom":[["Signal","Signal",1,22],["Transmembrane","Helical",462,482]],"domSrc":"UniProt O00592"}

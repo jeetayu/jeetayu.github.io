@@ -1,1 +1,1 @@
-{"g":"ANKZF1","s":[],"u":[{"c":["A650V"],"gp":["2",220100575,"C","T"]}],"len":726,"lenApprox":0,"up":"Q9H8Y5","myeloid":0}
+{"g":"ANKZF1","s":[],"u":[{"c":["A650V"],"gp":["2",220100575,"C","T"]}],"len":726,"lenApprox":0,"up":"Q9H8Y5","myeloid":0,"dom":[["Zinc finger","C2H2-type",72,96],["Domain","VLRF1",203,346],["Repeat","ANK 1",493,526],["Repeat","ANK 2",534,563],["Region","VCP/p97-interacting motif (VIM)",654,666]],"domSrc":"UniProt Q9H8Y5"}

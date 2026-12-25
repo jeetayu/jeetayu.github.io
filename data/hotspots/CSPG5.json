@@ -1,1 +1,1 @@
-{"g":"CSPG5","s":[],"u":[{"c":["R365Q"],"gp":["3",47618422,"C","T"]},{"c":["R365W"],"gp":["3",47618423,"G","A"]}],"len":566,"lenApprox":0,"up":"O95196","myeloid":0}
+{"g":"CSPG5","s":[],"u":[{"c":["R365Q"],"gp":["3",47618422,"C","T"]},{"c":["R365W"],"gp":["3",47618423,"G","A"]}],"len":566,"lenApprox":0,"up":"O95196","myeloid":0,"dom":[["Signal","Signal",1,30],["Region","Interaction with TNC and TNR",264,301],["Domain","EGF-like",371,413],["Transmembrane","Helical",424,444],["Region","Interaction with GOPC",442,460]],"domSrc":"UniProt O95196"}

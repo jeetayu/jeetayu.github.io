@@ -1,1 +1,1 @@
-{"g":"DHRS4","s":[],"u":[{"c":["T102M"],"gp":["14",24424420,"C","T"]}],"len":278,"lenApprox":0,"up":"Q9BTZ2","myeloid":0}
+{"g":"DHRS4","s":[],"u":[{"c":["T102M"],"gp":["14",24424420,"C","T"]}],"len":278,"lenApprox":0,"up":"Q9BTZ2","myeloid":0,"dom":[["Motif","Peroxisomal targeting signal",276,278]],"domSrc":"UniProt Q9BTZ2"}

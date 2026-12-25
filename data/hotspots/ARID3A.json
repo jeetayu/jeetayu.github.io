@@ -1,1 +1,1 @@
-{"g":"ARID3A","s":[],"u":[{"c":["S557G"],"gp":["19",971952,"A","G"]}],"len":593,"lenApprox":0,"up":"Q99856","myeloid":0}
+{"g":"ARID3A","s":[],"u":[{"c":["S557G"],"gp":["19",971952,"A","G"]}],"len":593,"lenApprox":0,"up":"Q99856","myeloid":0,"dom":[["Region","Acidic",119,156],["Domain","ARID",238,330],["Domain","REKLES",444,541],["Region","Important for nuclear localization",445,488],["Region","Homodimerization",490,513],["Region","Important for cytoplasmic localization",537,557]],"domSrc":"UniProt Q99856"}

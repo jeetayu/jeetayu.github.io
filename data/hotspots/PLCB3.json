@@ -1,1 +1,1 @@
-{"g":"PLCB3","s":[],"u":[{"c":["T909P"],"gp":["11",64032495,"A","C"]}],"len":1234,"lenApprox":0,"up":"Q01970","myeloid":0}
+{"g":"PLCB3","s":[],"u":[{"c":["T909P"],"gp":["11",64032495,"A","C"]}],"len":1234,"lenApprox":0,"up":"Q01970","myeloid":0,"dom":[["Domain","PI-PLC X-box",318,468],["Domain","PI-PLC Y-box",590,706],["Domain","C2",707,835]],"domSrc":"UniProt Q01970"}

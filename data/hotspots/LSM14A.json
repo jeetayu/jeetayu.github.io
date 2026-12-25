@@ -1,1 +1,1 @@
-{"g":"LSM14A","s":[],"u":[{"c":["R272C"],"gp":["19",34710328,"C","T"]},{"c":["R272H"],"gp":["19",34710329,"G","A"]}],"len":463,"lenApprox":0,"up":"Q8ND56","myeloid":0}
+{"g":"LSM14A","s":[],"u":[{"c":["R272C"],"gp":["19",34710328,"C","T"]},{"c":["R272H"],"gp":["19",34710329,"G","A"]}],"len":463,"lenApprox":0,"up":"Q8ND56","myeloid":0,"dom":[["Domain","Sm",1,81],["Domain","DFDF",284,320],["Motif","FFD box",361,377],["Motif","TFG box",380,400]],"domSrc":"UniProt Q8ND56"}

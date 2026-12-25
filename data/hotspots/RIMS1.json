@@ -1,1 +1,1 @@
-{"g":"RIMS1","s":[],"u":[{"c":["R71=","R71G"],"gp":["6",72678732,"A","C;G"]}],"len":1692,"lenApprox":0,"up":"Q86UR5","myeloid":0}
+{"g":"RIMS1","s":[],"u":[{"c":["R71=","R71G"],"gp":["6",72678732,"A","C;G"]}],"len":1692,"lenApprox":0,"up":"Q86UR5","myeloid":0,"dom":[["Domain","RabBD",22,182],["Zinc finger","FYVE-type",110,170],["Domain","PDZ",605,691],["Domain","C2 1",742,865],["Domain","C2 2",1538,1656]],"domSrc":"UniProt Q86UR5"}

@@ -1,1 +1,1 @@
-{"g":"PSG4","s":[],"u":[{"c":["E263K"],"gp":["19",43699348,"C","T"]}],"len":419,"lenApprox":0,"up":"Q00888","myeloid":0}
+{"g":"PSG4","s":[],"u":[{"c":["E263K"],"gp":["19",43699348,"C","T"]}],"len":419,"lenApprox":0,"up":"Q00888","myeloid":0,"dom":[["Signal","Signal",1,34],["Domain","Ig-like V-type",35,144],["Domain","Ig-like C2-type 1",147,234],["Domain","Ig-like C2-type 2",237,327],["Domain","Ig-like C2-type 3",332,410]],"domSrc":"UniProt Q00888"}

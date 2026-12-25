@@ -1,1 +1,1 @@
-{"g":"TACC3","s":[],"u":[{"c":["P417S"],"gp":["4",1730378,"C","T"]}],"len":838,"lenApprox":0,"up":"Q9Y6A5","myeloid":0}
+{"g":"TACC3","s":[],"u":[{"c":["P417S"],"gp":["4",1730378,"C","T"]}],"len":838,"lenApprox":0,"up":"Q9Y6A5","myeloid":0,"dom":[["Region","Necessary but not sufficient for spindle localization",522,577],["Region","Necessary but not sufficient for spindle localization",594,838]],"domSrc":"UniProt Q9Y6A5"}

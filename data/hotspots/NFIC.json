@@ -1,1 +1,1 @@
-{"g":"NFIC","s":[],"u":[{"c":["S339P"],"gp":["19",3449068,"T","C"]}],"len":508,"lenApprox":0,"up":"P08651","myeloid":0}
+{"g":"NFIC","s":[],"u":[{"c":["S339P"],"gp":["19",3449068,"T","C"]}],"len":508,"lenApprox":0,"up":"P08651","myeloid":0,"dom":[["DNA binding","CTF/NF-I",1,195],["Motif","9aaTAD",404,412]],"domSrc":"UniProt P08651"}

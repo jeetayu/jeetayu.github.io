@@ -1,1 +1,1 @@
-{"g":"TPTE2","s":[],"u":[{"c":["M41V"],"gp":["13",20056686,"T","C"]}],"len":522,"lenApprox":0,"up":"Q6XPS3","myeloid":0}
+{"g":"TPTE2","s":[],"u":[{"c":["M41V"],"gp":["13",20056686,"T","C"]}],"len":522,"lenApprox":0,"up":"Q6XPS3","myeloid":0,"dom":[["Transmembrane","Helical",66,86],["Transmembrane","Helical",111,131],["Transmembrane","Helical",146,166],["Domain","Phosphatase tensin-type",210,386],["Domain","C2 tensin-type",393,522]],"domSrc":"UniProt Q6XPS3"}

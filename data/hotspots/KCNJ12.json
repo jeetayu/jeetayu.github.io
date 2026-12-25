@@ -1,1 +1,1 @@
-{"g":"KCNJ12","s":[],"u":[{"c":["E430*"],"gp":["17",21319942,"G","T"]}],"len":433,"lenApprox":0,"up":"Q14500","myeloid":0}
+{"g":"KCNJ12","s":[],"u":[{"c":["E430*"],"gp":["17",21319942,"G","T"]}],"len":433,"lenApprox":0,"up":"Q14500","myeloid":0,"dom":[["Transmembrane","Helical; Name=M1",78,104],["Motif","Selectivity filter",143,148],["Transmembrane","Helical; Name=M2",156,183],["Motif","PDZ-binding",431,433]],"domSrc":"UniProt Q14500"}

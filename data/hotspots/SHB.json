@@ -1,1 +1,1 @@
-{"g":"SHB","s":[],"u":[{"c":["A460T"],"gp":["9",37919970,"C","T"]}],"len":509,"lenApprox":0,"up":"Q15464","myeloid":0}
+{"g":"SHB","s":[],"u":[{"c":["A460T"],"gp":["9",37919970,"C","T"]}],"len":509,"lenApprox":0,"up":"Q15464","myeloid":0,"dom":[["Region","Mediates interaction with LAT, PTK2/FAK1, JAK1 and JAK3",1,410],["Domain","SH2",410,504]],"domSrc":"UniProt Q15464"}

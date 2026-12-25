@@ -1,1 +1,1 @@
-{"g":"POM121","s":[],"u":[{"c":["N94S"],"gp":["7",72398976,"A","G"]}],"len":1249,"lenApprox":0,"up":"Q96HA1","myeloid":0}
+{"g":"POM121","s":[],"u":[{"c":["N94S"],"gp":["7",72398976,"A","G"]}],"len":1249,"lenApprox":0,"up":"Q96HA1","myeloid":0,"dom":[["Region","Required for targeting to the nucleus and nuclear pore complex",1,285],["Region","Cisternal side",1,34],["Transmembrane","Helical",35,55],["Region","Pore side",56,1249]],"domSrc":"UniProt Q96HA1"}

@@ -1,1 +1,1 @@
-{"g":"S100A8","s":[],"u":[{"c":["K49R"],"gp":["1",153362715,"T","C"]}],"len":93,"lenApprox":0,"up":"P05109","myeloid":0}
+{"g":"S100A8","s":[],"u":[{"c":["K49R"],"gp":["1",153362715,"T","C"]}],"len":93,"lenApprox":0,"up":"P05109","myeloid":0,"dom":[["Domain","EF-hand 1",12,47],["Domain","EF-hand 2",46,81]],"domSrc":"UniProt P05109"}

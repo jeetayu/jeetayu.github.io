@@ -1,1 +1,1 @@
-{"g":"AHI1","s":[],"u":[{"c":["Q294R"],"gp":["6",135784313,"T","C"]}],"len":1196,"lenApprox":0,"up":"Q8N157","myeloid":0}
+{"g":"AHI1","s":[],"u":[{"c":["Q294R"],"gp":["6",135784313,"T","C"]}],"len":1196,"lenApprox":0,"up":"Q8N157","myeloid":0,"dom":[["Region","Interaction with HAP1",141,434],["Repeat","WD 1",607,649],["Repeat","WD 2",652,691],["Repeat","WD 3",695,735],["Repeat","WD 4",742,781],["Repeat","WD 5",797,837],["Repeat","WD 6",841,880],["Repeat","WD 7",885,926],["Domain","SH3",1051,1111]],"domSrc":"UniProt Q8N157"}

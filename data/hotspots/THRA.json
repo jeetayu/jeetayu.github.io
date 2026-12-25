@@ -1,1 +1,1 @@
-{"g":"THRA","s":[],"u":[{"c":["R79H"],"gp":["17",38240101,"G","A"]}],"len":490,"lenApprox":0,"up":"P10827","myeloid":0}
+{"g":"THRA","s":[],"u":[{"c":["R79H"],"gp":["17",38240101,"G","A"]}],"len":490,"lenApprox":0,"up":"P10827","myeloid":0,"dom":[["Region","Modulating",1,52],["DNA binding","Nuclear receptor",53,127],["Zinc finger","NR C4-type",53,73],["Zinc finger","NR C4-type",91,115],["Domain","NR LBD",163,407]],"domSrc":"UniProt P10827"}

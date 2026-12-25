@@ -1,1 +1,1 @@
-{"g":"CLEC14A","s":[],"u":[{"c":["R193H"],"gp":["14",38724650,"C","T"]},{"c":["R193C"],"gp":["14",38724651,"G","A"]}],"len":490,"lenApprox":0,"up":"Q86T13","myeloid":0}
+{"g":"CLEC14A","s":[],"u":[{"c":["R193H"],"gp":["14",38724650,"C","T"]},{"c":["R193C"],"gp":["14",38724651,"G","A"]}],"len":490,"lenApprox":0,"up":"Q86T13","myeloid":0,"dom":[["Signal","Signal",1,21],["Domain","C-type lectin",33,173],["Domain","EGF-like",245,287],["Transmembrane","Helical",398,418]],"domSrc":"UniProt Q86T13"}

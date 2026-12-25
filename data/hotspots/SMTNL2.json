@@ -1,1 +1,1 @@
-{"g":"SMTNL2","s":[],"u":[{"c":["X244_splice"],"gp":["17",4496467,"G","T"]}],"len":461,"lenApprox":0,"up":"Q2TAL5","myeloid":0}
+{"g":"SMTNL2","s":[],"u":[{"c":["X244_splice"],"gp":["17",4496467,"G","T"]}],"len":461,"lenApprox":0,"up":"Q2TAL5","myeloid":0,"dom":[["Domain","Calponin-homology (CH)",351,458]],"domSrc":"UniProt Q2TAL5"}

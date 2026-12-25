@@ -1,1 +1,1 @@
-{"g":"WDR73","s":[],"u":[{"c":["G316R"],"gp":["15",85186892,"C","T"]}],"len":378,"lenApprox":0,"up":"Q6P4I2","myeloid":0}
+{"g":"WDR73","s":[],"u":[{"c":["G316R"],"gp":["15",85186892,"C","T"]}],"len":378,"lenApprox":0,"up":"Q6P4I2","myeloid":0,"dom":[["Repeat","WD 1",73,113],["Repeat","WD 2",121,163],["Repeat","WD 3",167,205],["Repeat","WD 4",214,255],["Repeat","WD 5",266,305],["Repeat","WD 6",322,371]],"domSrc":"UniProt Q6P4I2"}
