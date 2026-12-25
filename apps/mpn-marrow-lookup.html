@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPN Marrow Gene Lookup &mdash; Jeet Biswas</title>
+<meta name="description" content="Look up a gene's expression by cell type in public myelofibrosis / MPN bone-marrow single-cell datasets (GSE241825, GSE254423).">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
+.shell{display:flex;flex-direction:column;height:100vh}
+
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:52px;flex-shrink:0}
+.topbar-back{font-size:13.5px;color:#56676f;text-decoration:none;display:flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #d9e0e4;border-radius:5px}
+.topbar-logo{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+
+.main{flex:1;overflow-y:auto;padding:20px 24px 40px}
+.wrap{max-width:1000px;margin:0 auto}
+.intro{font-size:14.5px;color:#44555f;line-height:1.55;margin-bottom:14px}
+.card{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.card-title{font-size:17px;margin-bottom:2px}
+.search-row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.suggest-wrap{position:relative;flex:1;min-width:180px;max-width:320px}
+.search-input{width:100%;background:#f9fafb;border:1px solid #c6d0d6;border-radius:5px;color:#16222b;padding:8px 10px;font-size:15px;outline:none}
+.search-input:focus{border-color:#0b5c6b}
+.search-btn{background:#0b5c6b;border:none;border-radius:5px;color:#fff;cursor:pointer;font-size:14px;font-weight:600;padding:9px 16px}
+.search-btn:hover{background:#08444f}
+.suggest-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #c6d0d6;border-top:none;border-radius:0 0 5px 5px;max-height:240px;overflow-y:auto;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.1);display:none}
+.suggest-list div{padding:7px 10px;cursor:pointer;font-size:14px}
+.suggest-list div:hover,.suggest-list div.act{background:#e8f2f4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:#56676f}
+.chip{background:#fff;border:1px solid #c6d0d6;border-radius:14px;padding:3px 11px;font-size:13px;cursor:pointer;color:#0b5c6b;font-weight:600}
+.chip:hover{background:#e8f2f4}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#56676f;align-items:center}
+.opts select{border:1px solid #c6d0d6;border-radius:5px;padding:4px 6px;background:#fff;color:#16222b;font-size:13px}
+.msg{font-size:14px;color:#56676f;padding:6px 0}
+.msg.err{color:#9F1239}
+
+.ds-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.acc{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#e8f2f4;color:#0b5c6b;border-radius:4px;padding:1px 7px;text-decoration:none;font-weight:500}
+.ds-sub{font-size:13px;color:#56676f;margin:3px 0 8px;line-height:1.45}
+.warn{font-size:12.5px;color:#7a4b00;background:#fff7e6;border:1px solid #f1d9a8;border-radius:5px;padding:6px 9px;margin:6px 0}
+.plotwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg text{font-family:"Source Sans 3",sans-serif}
+.dot{cursor:pointer}
+.dot:focus{outline:none;stroke:#16222b;stroke-width:2}
+.detail{min-height:2.6em;font-size:13.5px;color:#16222b;background:#f6f8f9;border-radius:5px;padding:6px 10px;margin-top:6px;line-height:1.4}
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:#56676f;margin-top:8px}
+.grad{width:110px;height:10px;border-radius:2px;border:1px solid #d9e0e4;display:inline-block;vertical-align:middle}
+.tbtn{background:none;border:1px solid #c6d0d6;border-radius:5px;color:#0b5c6b;font-size:12.5px;font-weight:600;padding:4px 10px;cursor:pointer;margin-top:8px;margin-right:6px}
+.tbtn:hover{background:#e8f2f4}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tbl th,.tbl td{border-bottom:1px solid #e6ebee;padding:3px 7px;text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child,.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl th{color:#56676f;font-weight:600;position:sticky;top:0;background:#fff}
+.tbl tr.thin td{color:#8c9ba4}
+.tblbox{max-height:340px;overflow:auto;display:none}
+.foot{font-size:12.5px;color:#56676f;line-height:1.55}
+.foot li{margin-left:18px;margin-bottom:3px}
+@media (max-width:767px){
+  .main{padding:12px}
+  .card{padding:12px}
+  .tblbox{display:none}
+}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
+    <span class="topbar-logo">MPN marrow <em>gene lookup</em></span>
+    <span class="topbar-sub">public single-cell bone-marrow datasets</span>
+  </div>
+
+  <div class="main"><div class="wrap">
+    <p class="intro">Type a gene symbol to see how it is expressed, by cell type and disease group, in public myelofibrosis / MPN bone-marrow single-cell RNA-seq datasets. Dot size is the <b>percentage of cells with the gene detected</b>; dot colour is the <b>mean expression</b> (log-normalised, zeros included). Cell-level summaries only &mdash; no patient-level data are shown or shipped. Descriptive lookup of published data; not a differential-expression test.</p>
+
+    <div class="card">
+      <div class="search-row">
+        <div class="suggest-wrap">
+          <input id="gene" class="search-input" type="text" placeholder="Gene symbol, e.g. JAK2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Gene symbol">
+          <div id="suggest" class="suggest-list" role="listbox"></div>
+        </div>
+        <button id="go" class="search-btn">Look up</button>
+      </div>
+      <div class="chips" id="chips"><span>Try:</span></div>
+      <div class="opts">
+        <label>Order cell types by
+          <select id="sort">
+            <option value="pct">% detected (highest first)</option>
+            <option value="mean">mean expression</option>
+            <option value="alpha">name (A&ndash;Z)</option>
+          </select>
+        </label>
+        <span id="status" class="msg">Loading index&hellip;</span>
+      </div>
+    </div>
+
+    <div id="results"></div>
+
+    <div class="card foot">
+      <div class="card-title">About these data</div>
+      <ul>
+        <li><b>GSE241825</b> (BioProject PRJNA1010190): bone-marrow trephine scRNA-seq from myelofibrosis patients (treatment-naive and on ruxolitinib), post-transplant MF and normal controls. Hematopoietic/immune ("main") and stromal objects are shown separately. Cell-type labels are the dataset authors' own annotations, taken as deposited in the GEO Seurat objects.
+          <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241825" target="_blank" rel="noopener">GEO</a></li>
+        <li><b>GSE254423</b> (BioProject PRJNA1070224): bone-marrow aspirate mononuclear cells from primary myelofibrosis (pre-fibrotic and overt) and reactive controls. The deposit has no cell-type annotation, so the lineages here are <b>provisional marker-signature labels</b> (highest mean expression of a fixed five-gene set per lineage) assigned for this tool; they are coarse and may misassign cells.
+          <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE254423" target="_blank" rel="noopener">GEO</a></li>
+        <li><b>Metrics.</b> "% detected" = cells with &ge;1 UMI / cells in the group. "Mean" = mean of log(1 + CP10K) over all cells in the group. Groups are pooled cells, so large donors dominate; use the donor count to judge how much a group can be trusted. Groups under 30 cells are drawn dashed; under 10 cells are not plotted.</li>
+        <li><b>Compare within a panel, not across panels.</b> The datasets use different tissue preparations (digested trephine vs aspirate mononuclear cells) and chemistries, so absolute values are not comparable between them.</li>
+        <li><b>Gene coverage.</b> To keep the download small, only genes detected in &ge;<span id="minpct">1</span>% of cells in at least one group with &ge;20 cells are included, and values below 0.5% are shown as not detected. A gene missing from a panel is therefore either not measured or very lowly expressed there.</li>
+        <li>Data are from GEO, re-summarised for this page; please cite the original GEO records and associated publications when using them.</li>
+      </ul>
+    </div>
+  </div></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var BASE = '/data/mpn-marrow/';
+  var MIN_DRAW = 10, THIN = 30;
+  var manifest = null, geneSet = null, shardCache = {}, currentGene = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtInt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // Must match bucket() in export/build_json.py
+  function bucket(sym, nb) {
+    var h = 2166136261;
+    sym = sym.toUpperCase();
+    for (var i = 0; i < sym.length; i++) {
+      h = Math.imul(h ^ sym.charCodeAt(i), 16777619) >>> 0;
+    }
+    return h % nb;
+  }
+
+  function fetchJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url + ' ' + r.status);
+      return r.json();
+    });
+  }
+
+  function init() {
+    fetchJSON(BASE + 'manifest.json').then(function (m) {
+      manifest = m;
+      geneSet = {};
+      for (var i = 0; i < m.genes.length; i++) geneSet[m.genes[i].toUpperCase()] = m.genes[i];
+      $('minpct').textContent = m.min_pct;
+      $('status').textContent = fmtInt(m.genes.length) + ' genes \u00b7 ' + m.datasets.length + ' panels';
+      var chips = $('chips');
+      ['JAK2', 'CALR', 'MPL', 'PLAUR', 'USP18', 'CD34', 'PF4', 'SRSF2'].forEach(function (g) {
+        if (!geneSet[g]) return;
+        var b = document.createElement('button');
+        b.className = 'chip'; b.type = 'button'; b.textContent = g;
+        b.addEventListener('click', function () { $('gene').value = g; lookup(g); });
+        chips.appendChild(b);
+      });
+      var h = decodeURIComponent((location.hash || '').replace(/^#/, '').replace(/^gene=/, '')).trim();
+      if (h) { $('gene').value = h; lookup(h); }
+    }).catch(function (e) {
+      var s = $('status'); s.textContent = 'Could not load data index (' + e.message + ')'; s.className = 'msg err';
+    });
+  }
+
+  // ---------- autocomplete ----------
+  var sugIdx = -1;
+  function suggest() {
+    var box = $('suggest'), q = $('gene').value.trim().toUpperCase();
+    box.innerHTML = ''; sugIdx = -1;
+    if (!manifest || !q) { box.style.display = 'none'; return; }
+    var pre = [], sub = [], g = manifest.genes;
+    for (var i = 0; i < g.length && pre.length < 10; i++) {
+      var u = g[i].toUpperCase();
+      if (u.indexOf(q) === 0) pre.push(g[i]);
+      else if (sub.length < 6 && q.length > 1 && u.indexOf(q) > 0) sub.push(g[i]);
+    }
+    var list = pre.concat(sub).slice(0, 12);
+    if (!list.length) { box.style.display = 'none'; return; }
+    list.forEach(function (sym) {
+      var d = document.createElement('div');
+      d.textContent = sym; d.setAttribute('role', 'option');
+      d.addEventListener('mousedown', function (e) { e.preventDefault(); $('gene').value = sym; box.style.display = 'none'; lookup(sym); });
+      box.appendChild(d);
+    });
+    box.style.display = 'block';
+  }
+  function moveSug(dir) {
+    var items = $('suggest').children; if (!items.length) return;
+    if (sugIdx >= 0) items[sugIdx].className = '';
+    sugIdx = (sugIdx + dir + items.length) % items.length;
+    items[sugIdx].className = 'act';
+  }
+
+  // ---------- data ----------
+  function loadShard(b) {
+    if (!shardCache[b]) shardCache[b] = fetchJSON(BASE + 'shards/' + b + '.json');
+    return shardCache[b];
+  }
+
+  function lookup(raw) {
+    var sym = String(raw || '').trim();
+    if (!sym) return;
+    $('suggest').style.display = 'none';
+    if (!manifest) return;
+    var up = sym.toUpperCase();
+    currentGene = up;
+    try { history.replaceState(null, '', '#gene=' + encodeURIComponent(up)); } catch (e) {}
+    var res = $('results');
+    res.innerHTML = '<div class="msg">Loading ' + esc(up) + '&hellip;</div>';
+    loadShard(bucket(up, manifest.nb)).then(function (sh) {
+      if (currentGene !== up) return;
+      render(up, sh[up] || null);
+    }).catch(function (e) {
+      res.innerHTML = '<div class="msg err">Could not load data (' + esc(e.message) + ').</div>';
+    });
+  }
+
+  // ---------- rendering ----------
+  function unpack(v) { return { pct: Math.floor(v / 1000) / 10, mean: (v % 1000) / 100 }; }
+
+  function colour(t) {   // light lavender -> deep purple (not the UI teal)
+    t = Math.max(0, Math.min(1, t));
+    var a = [236, 230, 246], b = [76, 29, 122];
+    return 'rgb(' + a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); }).join(',') + ')';
+  }
+
+  function build(ds, vals) {
+    // returns {rows:[celltype], cols:[group], cells: {ct||grp: {n,ns,pct,mean}}, colN:{grp:maxNs}}
+    var cells = {}, ctSet = {}, grpSet = {}, colN = {};
+    ds.groups.forEach(function (g, i) {
+      var v = vals ? vals[i] : 0;
+      var u = unpack(v || 0);
+      cells[g.celltype + '||' + g.group] = { ct: g.celltype, grp: g.group, n: g.n, ns: g.ns, pct: u.pct, mean: u.mean };
+      ctSet[g.celltype] = 1; grpSet[g.group] = 1;
+      colN[g.group] = Math.max(colN[g.group] || 0, g.ns);
+    });
+    var cols = ds.group_order.filter(function (g) { return grpSet[g]; });
+    Object.keys(grpSet).forEach(function (g) { if (cols.indexOf(g) < 0) cols.push(g); });
+    return { rows: Object.keys(ctSet), cols: cols, cells: cells, colN: colN };
+  }
+
+  function sortRows(m) {
+    var mode = $('sort').value;
+    var key = function (ct) {
+      var best = 0;
+      m.cols.forEach(function (g) {
+        var c = m.cells[ct + '||' + g];
+        if (c && c.n >= MIN_DRAW) best = Math.max(best, mode === 'mean' ? c.mean : c.pct);
+      });
+      return best;
+    };
+    var rows = m.rows.slice();
+    if (mode === 'alpha') rows.sort(function (a, b) { return a.localeCompare(b); });
+    else rows.sort(function (a, b) { return key(b) - key(a) || a.localeCompare(b); });
+    return rows;
+  }
+
+  function panel(ds, vals, up) {
+    var m = build(ds, vals);
+    var rows = sortRows(m);
+    var maxMean = 0.1;
+    Object.keys(m.cells).forEach(function (k) { var c = m.cells[k]; if (c.n >= MIN_DRAW) maxMean = Math.max(maxMean, c.mean); });
+
+    var LW = 150, CW = 66, RH = 28, TOP = 58, R = 11;
+    var W = LW + CW * m.cols.length + 10, H = TOP + RH * rows.length + 8;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto;min-width:' + Math.min(W, 330) + 'px" role="img" aria-label="Dot plot of ' + esc(up) + ' by cell type and group">';
+    m.cols.forEach(function (g, j) {
+      var x = LW + CW * j + CW / 2;
+      s += '<text x="' + x + '" y="' + (TOP - 26) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#16222b">' + wrapLabel(g, x) + '</text>';
+      s += '<text x="' + x + '" y="' + (TOP - 5) + '" text-anchor="middle" font-size="10.5" fill="#56676f">' + m.colN[g] + ' donors</text>';
+    });
+    rows.forEach(function (ct, i) {
+      var y = TOP + RH * i + RH / 2;
+      if (i % 2 === 0) s += '<rect x="0" y="' + (y - RH / 2) + '" width="' + W + '" height="' + RH + '" fill="#f6f8f9"/>';
+      s += '<text x="' + (LW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#16222b">' + esc(trunc(ct, 22)) + '<title>' + esc(ct) + '</title></text>';
+      m.cols.forEach(function (g, j) {
+        var c = m.cells[ct + '||' + g], x = LW + CW * j + CW / 2;
+        if (!c) { s += '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" fill="#c6d0d6">&ndash;</text>'; return; }
+        if (c.n < MIN_DRAW) { s += '<text class="dot" tabindex="0" data-k="' + esc(ct + '||' + g) + '" x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10.5" fill="#8c9ba4">n&lt;' + MIN_DRAW + '</text>'; return; }
+        var thin = c.n < THIN;
+        if (c.pct <= 0) {
+          s += '<circle class="dot" tabindex="0" data-k="' + esc(ct + '||' + g) + '" cx="' + x + '" cy="' + y + '" r="2" fill="#c6d0d6"/>';
+        } else {
+          var r = 2.5 + (R - 2.5) * Math.sqrt(Math.min(c.pct, 100) / 100);
+          s += '<circle class="dot" tabindex="0" data-k="' + esc(ct + '||' + g) + '" cx="' + x + '" cy="' + y + '" r="' + r.toFixed(2) + '" fill="' + colour(c.mean / maxMean) + '" stroke="' + (thin ? '#16222b' : '#5a3a85') + '" stroke-width="' + (thin ? 1.2 : 0.6) + '"' + (thin ? ' stroke-dasharray="2.5 2"' : '') + '/>';
+        }
+      });
+    });
+    s += '</svg>';
+    return { svg: s, m: m, rows: rows, maxMean: maxMean };
+  }
+
+  function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + '\u2026' : s; }
+  // split a long group label over two <tspan> lines (comma-separated names)
+  function wrapLabel(g, x) {
+    var i = g.indexOf(', ');
+    if (i < 0) return esc(trunc(g, 14));
+    return '<tspan x="' + x + '" dy="-11">' + esc(g.slice(0, i)) + '</tspan><tspan x="' + x + '" dy="12">' + esc(g.slice(i + 2)) + '</tspan>';
+  }
+
+  function legend(maxMean) {
+    var grad = 'linear-gradient(90deg,' + colour(0) + ',' + colour(1) + ')';
+    return '<div class="legend">' +
+      '<span>Mean expression: 0 <span class="grad" style="background:' + grad + '"></span> ' + maxMean.toFixed(1) + ' (log-norm, scaled to this panel)</span>' +
+      '<span>Dot size: % of cells detected (100% = largest)</span>' +
+      '<span>Dashed outline: &lt;' + THIN + ' cells &middot; grey dot: not detected</span></div>';
+  }
+
+  function detailText(c, up) {
+    if (c.n < MIN_DRAW) return '<b>' + esc(c.ct) + '</b> \u00b7 ' + esc(c.grp) + ': only ' + c.n + ' cells (' + c.ns + ' donor' + (c.ns === 1 ? '' : 's') + ') \u2014 too few to report.';
+    return '<b>' + esc(c.ct) + '</b> \u00b7 ' + esc(c.grp) + ': ' + esc(up) + ' detected in <b>' + c.pct.toFixed(1) + '%</b> of ' + fmtInt(c.n) + ' cells (' + c.ns + ' donor' + (c.ns === 1 ? '' : 's') + '); mean log-norm expression <b>' + c.mean.toFixed(2) + '</b>' + (c.n < THIN ? ' <i>(thin group)</i>' : '') + (c.ns < 3 ? ' <i>(&lt;3 donors)</i>' : '') + '.';
+  }
+
+  function tableHTML(p) {
+    var h = '<table class="tbl"><thead><tr><th>Cell type</th><th>Group</th><th>Cells</th><th>Donors</th><th>% detected</th><th>Mean</th></tr></thead><tbody>';
+    p.rows.forEach(function (ct) {
+      p.m.cols.forEach(function (g) {
+        var c = p.m.cells[ct + '||' + g]; if (!c) return;
+        h += '<tr' + (c.n < THIN ? ' class="thin"' : '') + '><td>' + esc(ct) + '</td><td>' + esc(g) + '</td><td>' + fmtInt(c.n) + '</td><td>' + c.ns + '</td><td>' + (c.n < MIN_DRAW ? '&ndash;' : c.pct.toFixed(1)) + '</td><td>' + (c.n < MIN_DRAW ? '&ndash;' : c.mean.toFixed(2)) + '</td></tr>';
+      });
+    });
+    return h + '</tbody></table>';
+  }
+
+  function csvText(p, ds, up) {
+    var out = ['gene,dataset,cell_type,group,n_cells,n_donors,pct_detected,mean_log1p_cp10k'];
+    p.rows.forEach(function (ct) {
+      p.m.cols.forEach(function (g) {
+        var c = p.m.cells[ct + '||' + g]; if (!c) return;
+        var q = function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; };
+        out.push([q(up), ds.acc + (ds.id.indexOf('stromal') > -1 ? '_stromal' : ''), q(ct), q(g), c.n, c.ns, c.n < MIN_DRAW ? '' : c.pct.toFixed(1), c.n < MIN_DRAW ? '' : c.mean.toFixed(2)].join(','));
+      });
+    });
+    return out.join('\n');
+  }
+
+  function render(up, entry) {
+    var res = $('results');
+    res.innerHTML = '';
+    var inList = !!geneSet[up];
+    if (!inList && !entry) {
+      var near = [];
+      for (var i = 0; i < manifest.genes.length && near.length < 6; i++) if (manifest.genes[i].toUpperCase().indexOf(up) === 0) near.push(manifest.genes[i]);
+      res.innerHTML = '<div class="card"><div class="msg err"><b>' + esc(up) + '</b> is not in the shipped gene list &mdash; it was not detected in &ge;' + manifest.min_pct + '% of cells in any sizeable group of these datasets, or is not a gene symbol in their feature set.' +
+        (near.length ? ' Similar: ' + near.map(esc).join(', ') + '.' : '') + '</div></div>';
+      return;
+    }
+    manifest.datasets.forEach(function (ds, di) {
+      var vals = entry ? entry[ds.id] : null;
+      var card = document.createElement('div');
+      card.className = 'card';
+      var head = '<div class="ds-head"><div class="card-title">' + esc(ds.title) + '</div> <a class="acc" target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=' + esc(ds.acc) + '">' + esc(ds.acc) + '</a></div>' +
+        '<div class="ds-sub"><b>Tissue:</b> ' + esc(ds.tissue) + ' &middot; <b>Groups:</b> ' + esc(ds.group_label) + '<br><b>Cell-type labels:</b> ' + esc(ds.celltype_source) + '.</div>';
+      if (!vals) {
+        card.innerHTML = head + '<div class="msg">' + esc(up) + ' is not in this panel&rsquo;s shipped gene set (not detected in &ge;' + manifest.min_pct + '% of cells in any group with &ge;20 cells).</div>';
+        res.appendChild(card); return;
+      }
+      var p = panel(ds, vals, up);
+      var warn = '';
+      var minDonors = Math.min.apply(null, p.m.cols.map(function (g) { return p.m.colN[g]; }));
+      if (minDonors < 3) warn = '<div class="warn">At least one group in this panel has fewer than 3 donors; treat comparisons involving it as anecdotal.</div>';
+      card.innerHTML = head + warn + '<div class="plotwrap">' + p.svg + '</div>' + legend(p.maxMean) +
+        '<div class="detail" id="detail' + di + '">Tap or hover a dot for details.</div>' +
+        '<button class="tbtn" type="button" data-t="' + di + '">Show table</button><button class="tbtn" type="button" data-c="' + di + '">Download CSV</button>' +
+        '<div class="tblbox" id="tbl' + di + '">' + tableHTML(p) + '</div>';
+      res.appendChild(card);
+      var det = card.querySelector('#detail' + di);
+      var show = function (el) { var c = p.m.cells[el.getAttribute('data-k')]; if (c) det.innerHTML = detailText(c, up); };
+      card.querySelectorAll('.dot').forEach(function (el) {
+        el.addEventListener('mouseover', function () { show(el); });
+        el.addEventListener('click', function () { show(el); });
+        el.addEventListener('focus', function () { show(el); });
+      });
+      card.querySelector('[data-t]').addEventListener('click', function (e) {
+        var box = card.querySelector('#tbl' + di), on = box.style.display === 'block';
+        box.style.display = on ? 'none' : 'block'; e.target.textContent = on ? 'Show table' : 'Hide table';
+      });
+      card.querySelector('[data-c]').addEventListener('click', function () {
+        var blob = new Blob([csvText(p, ds, up)], { type: 'text/csv' });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = up + '_' + ds.id + '.csv'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      });
+    });
+  }
+
+  $('go').addEventListener('click', function () { lookup($('gene').value); });
+  $('gene').addEventListener('input', suggest);
+  $('gene').addEventListener('blur', function () { setTimeout(function () { $('suggest').style.display = 'none'; }, 150); });
+  $('gene').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveSug(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveSug(-1); }
+    else if (e.key === 'Enter') {
+      var items = $('suggest').children;
+      if (sugIdx >= 0 && items[sugIdx]) $('gene').value = items[sugIdx].textContent;
+      lookup($('gene').value);
+    }
+  });
+  $('sort').addEventListener('change', function () { if (currentGene) lookup(currentGene); });
+  init();
+})();
+</script>
+<script src="/js/app-responsive.js"></script>
+</body>
+</html>
