@@ -1,9 +1,9 @@
-/* Google Tag Manager loader + consent banner. Container: GTM-WHKDFPDX (GA4 is configured inside the container).
+/* Google Analytics 4 (G-NEEE3K5H4L) loader + consent banner.
    - Only runs on the live site (not localhost / file previews).
    - Consent Mode v2: analytics/ad storage are DENIED by default for EEA, UK and Switzerland until the visitor
      clicks Accept; elsewhere they default to granted. The choice is remembered in localStorage. */
 (function () {
-  var GTM_ID = 'GTM-WHKDFPDX';
+  var GA_ID = 'G-NEEE3K5H4L';
   if (location.hostname !== 'jeetayu.github.io') return;
 
   window.dataLayer = window.dataLayer || [];
@@ -20,11 +20,11 @@
   if (saved === 'granted') gtag('consent', 'update', on);
   else if (saved === 'denied') gtag('consent', 'update', off);
 
-  // standard GTM loader
-  dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   var s = document.createElement('script');
-  s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
   document.head.appendChild(s);
+  gtag('js', new Date());
+  gtag('config', GA_ID);
 
   if (saved) return;
   function banner() {
