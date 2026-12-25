@@ -201,7 +201,7 @@ pre.sheet{white-space:pre}
       Chang MT <i>et al.</i>, Nat Biotechnol 2016;34:155&ndash;163 and Chang MT <i>et al.</i>, Cancer Discov 2018;8:174&ndash;183 (and the hotspot additions credited on cancerhotspots.org).
       Data are distributed by MSK under the ODC Open Database License (ODbL); the per-gene JSON files here are a derived database and stay under ODbL with attribution.
       Residues marked &ldquo;union list only&rdquo; come from the MSK-IMPACT union v1+v2 hotspot list (no counts). Rows marked &ldquo;literature&rdquo; are hand-entered well-known drivers that are <i>absent</i> from the public catalogue (e.g. JAK2, CALR, MPL, NPM1, ASXL1) &mdash; verify against primary sources.
-      Protein lengths and domain/repeat/zinc-finger/motif features: UniProt (CC BY 4.0), shown only where the catalogue's residue numbering matches UniProt's canonical sequence. Probe-helper sequence: Ensembl REST. Tm: SantaLucia 1998 nearest-neighbour (DNA:DNA, no formamide), so absolute values will not match in-situ buffers &mdash; use them to balance arms against each other.
+      Protein lengths and domain/repeat/zinc-finger/motif features: UniProt (CC BY 4.0), positioned on UniProt's canonical sequence. Where the catalogue numbers residues on another transcript (e.g. EZH2 Y646, MYD88 L265P), labels keep the catalogue's numbering and positions are translated by sequence alignment, checked against every hotspot's residue and genomic position. Probe-helper sequence: Ensembl REST. Tm: SantaLucia 1998 nearest-neighbour (DNA:DNA, no formamide), so absolute values will not match in-situ buffers &mdash; use them to balance arms against each other.
       Padlock/ISS background: Ke R <i>et al.</i>, Nat Methods 2013.
     </div>
   </main>
@@ -331,14 +331,22 @@ function firstPos(str) {
   var m = /(\d+)/.exec(str);
   return m ? parseInt(m[1], 10) : 0;
 }
+// catalogue residue numbering -> UniProt canonical numbering (genes whose catalogue transcript is another isoform)
+function toCan(p, side) {
+  var m = CUR && CUR.map; if (!m) return p;
+  for (var i = 0; i < m.length; i++) if (p >= m[i][0] && p < m[i][0] + m[i][2]) return m[i][1] + p - m[i][0];
+  if (side === 'lo') { for (var j = 0; j < m.length; j++) if (m[j][0] > p) return m[j][1]; }      // fell in a gap: snap inward
+  if (side === 'hi') { for (var k = m.length - 1; k >= 0; k--) if (m[k][0] + m[k][2] - 1 < p) return m[k][1] + m[k][2] - 1; }
+  return null;
+}
 function buildItems() {
   var d = CUR, it = [];
-  (d.s || []).forEach(function (x, i) { it.push({ k: 'snv', id: 's' + i, pos: x.p, end: x.p, n: x.n, q: x.q, x: x }); });
-  (d.sp || []).forEach(function (x, i) { it.push({ k: 'sp', id: 'p' + i, pos: x.p, end: x.p, n: x.n, q: x.q, x: x }); });
-  (d.i || []).forEach(function (x, i) { var r = rng(x.p); it.push({ k: 'ind', id: 'i' + i, pos: r[0], end: r[1], n: x.n, q: x.q, x: x }); });
-  (d.u || []).forEach(function (x, i) { var p = firstPos(x.c[0]); it.push({ k: 'un', id: 'u' + i, pos: p, end: p, n: 0, q: null, x: x }); });
-  (d.lit || []).forEach(function (x, i) { var r = rng(x.p); it.push({ k: 'lit', id: 'l' + i, pos: r[0], end: r[1], n: 0, q: null, x: x }); });
-  ITEMS = it;
+  (d.s || []).forEach(function (x, i) { it.push({ k: 'snv', id: 's' + i, pos: x.p, end: x.p, cp: toCan(x.p), ce: toCan(x.p), n: x.n, q: x.q, x: x }); });
+  (d.sp || []).forEach(function (x, i) { it.push({ k: 'sp', id: 'p' + i, pos: x.p, end: x.p, cp: toCan(x.p), ce: toCan(x.p), n: x.n, q: x.q, x: x }); });
+  (d.i || []).forEach(function (x, i) { var r = rng(x.p); it.push({ k: 'ind', id: 'i' + i, pos: r[0], end: r[1], cp: toCan(r[0], 'lo'), ce: toCan(r[1], 'hi'), n: x.n, q: x.q, x: x }); });
+  (d.u || []).forEach(function (x, i) { var p = firstPos(x.c[0]); it.push({ k: 'un', id: 'u' + i, pos: p, end: p, cp: toCan(p), ce: toCan(p), n: 0, q: null, x: x }); });
+  (d.lit || []).forEach(function (x, i) { var r = rng(x.p); it.push({ k: 'lit', id: 'l' + i, pos: r[0], end: r[1], cp: r[0], ce: r[1], n: 0, q: null, x: x }); });
+  ITEMS = it;   // items whose residue is absent from the UniProt canonical (pos null) stay in the tables but not on the plot
 }
 
 function extLinks(g, up) {
@@ -400,13 +408,14 @@ function drawLollipop() {
 
   // indel rows (greedy stacking)
   var rows = [];
-  var inds = ITEMS.filter(function (it) { return it.k === 'ind' || (it.k === 'lit' && it.end > it.pos); });
-  inds.sort(function (a, b) { return a.pos - b.pos; });
+  var plottable = function (it) { return it.cp != null && it.ce != null && it.ce >= it.cp; };
+  var inds = ITEMS.filter(function (it) { return plottable(it) && (it.k === 'ind' || (it.k === 'lit' && it.ce > it.cp)); });
+  inds.sort(function (a, b) { return a.cp - b.cp; });
   inds.forEach(function (it) {
     var r = 0;
-    while (rows[r] !== undefined && X(it.pos) < rows[r] + 3) r++;
+    while (rows[r] !== undefined && X(it.cp) < rows[r] + 3) r++;
     it.row = r;
-    rows[r] = Math.max(X(it.end), X(it.pos) + 6);
+    rows[r] = Math.max(X(it.ce), X(it.cp) + 6);
   });
   var doms = domStruct(), BH = doms.length ? 20 : 10, dy = BH - 10;
   var H = axisY + 44 + dy + rows.length * 13 + 8;
@@ -439,14 +448,14 @@ function drawLollipop() {
     var g = S('g', { 'class': 'lp', 'data-id': it.id }, svg);
     S('title', {}, g, it.k === 'lit' ? (it.x.label + ' (literature)') : ('in-frame indel region ' + it.x.p + ', n=' + it.n + ', q=' + fmtQ(it.q)));
     if (it.k === 'lit') {
-      S('rect', { x: X(it.pos), y: y, width: Math.max(4, X(it.end) - X(it.pos)), height: 9, rx: 2, fill: '#fff', stroke: '#c77d0a', 'stroke-dasharray': '3 2' }, g);
+      S('rect', { x: X(it.cp), y: y, width: Math.max(4, X(it.ce) - X(it.cp)), height: 9, rx: 2, fill: '#fff', stroke: '#c77d0a', 'stroke-dasharray': '3 2' }, g);
     } else {
-      S('rect', { x: X(it.pos), y: y, width: Math.max(4, X(it.end) - X(it.pos)), height: 9, rx: 2, fill: '#c77d0a', 'fill-opacity': 0.8 }, g);
+      S('rect', { x: X(it.cp), y: y, width: Math.max(4, X(it.ce) - X(it.cp)), height: 9, rx: 2, fill: '#c77d0a', 'fill-opacity': 0.8 }, g);
     }
   });
 
   // lollipops (draw low-n first so big ones sit on top)
-  var pts = ITEMS.filter(function (it) { return it.k !== 'ind' && !(it.k === 'lit' && it.end > it.pos); });
+  var pts = ITEMS.filter(function (it) { return plottable(it) && it.k !== 'ind' && !(it.k === 'lit' && it.ce > it.cp); });
   pts.forEach(function (it) {
     if (it.k === 'snv' || it.k === 'sp') it.h = 16 + (maxStem - 20) * Math.sqrt(it.n / maxN);
     else if (it.k === 'lit') it.h = 52;
@@ -455,14 +464,15 @@ function drawLollipop() {
   });
   pts.sort(function (a, b) { return a.h - b.h; });
   pts.forEach(function (it) {
-    var x = X(it.pos), y = axisY - it.h;
+    var x = X(it.cp), y = axisY - it.h;
     var g = S('g', { 'class': 'lp', 'data-id': it.id }, svg);
     var tip = '';
     if (it.k === 'snv') tip = it.x.r + it.x.p + ' \u2014 n=' + it.n + ', q=' + fmtQ(it.q);
     else if (it.k === 'sp') tip = 'splice site at ' + it.x.p + ' \u2014 n=' + it.n + ', q=' + fmtQ(it.q);
     else if (it.k === 'un') tip = it.x.c.join(', ') + ' (union list only; no counts)';
     else tip = it.x.label + ' (literature; not in catalogue)';
-    if (it.k === 'snv' || it.k === 'sp' || it.k === 'un' || it.k === 'lit') { var dd = domAt(it.pos); if (dd.length) tip += ' \u2014 in ' + dd[0]; }
+    if (it.cp !== it.pos && it.k !== 'ind') tip += ' [UniProt aa ' + it.cp + ']';
+    if (it.k === 'snv' || it.k === 'sp' || it.k === 'un' || it.k === 'lit') { var dd = domAt(it.cp); if (dd.length) tip += ' \u2014 in ' + dd[0]; }
     S('title', {}, g, tip);
     S('line', { x1: x, x2: x, y1: axisY, y2: y + it.r, stroke: it.k === 'un' ? '#b8c3c9' : (it.k === 'lit' ? '#a05d00' : '#6b7f89'), 'stroke-width': 1.3, 'stroke-dasharray': it.k === 'lit' ? '3 2' : '' }, g);
     if (it.k === 'sp') {
@@ -501,7 +511,8 @@ function drawLollipop() {
   var lg = [];
   lg.push('<span><i style="background:#0b5c6b"></i>q&lt;1e-6</span><span><i style="background:#2b8797"></i>q&lt;1e-3</span><span><i style="background:#6bb0ba"></i>q&lt;0.01</span><span><i style="background:#b5d8dd"></i>q&ge;0.01</span>');
   lg.push('<span>stem height / size = tumour samples (sqrt scale)</span>');
-  if (CUR.domSkip) lg.push('<span>domain track not shown: this gene\u2019s catalogue numbering follows a non-canonical isoform, so UniProt coordinates would misplace the domains</span>');
+  if (CUR.map) lg.push('<span>labels keep the catalogue\u2019s residue numbering; the plot and domains use UniProt canonical numbering (hover for the UniProt aa)</span>');
+  if (CUR.domSkip) lg.push('<span>domain track not shown: could not reconcile this gene\u2019s catalogue numbering with UniProt, so hotspot positions on the plot are unverified</span>');
   var seenT = {}; domStruct().forEach(function (f) { seenT[f[0]] = 1; });
   Object.keys(seenT).forEach(function (t) { lg.push('<span><i style="background:' + DOM_COL[t] + ';border-radius:2px"></i>' + t.toLowerCase() + '</span>'); });
   if (ITEMS.some(function (i) { return i.k === 'ind'; })) lg.push('<span><i style="background:#c77d0a;border-radius:2px"></i>in-frame indel region</span>');
@@ -565,7 +576,7 @@ function renderTables() {
       }).join('');
       if (x.syn) chips += '<span class="chip plain" title="synonymous changes counted at this residue">' + esc(x.r + x.p) + '=<small>' + x.syn + '</small></span>';
       var tt = (x.t || []).slice(0, 3).map(function (t) { return esc(t[0]) + ' ' + t[1]; }).join(', ');
-      h += '<tr data-id="' + it.id + '"><td><b>' + esc(x.r + x.p) + '</b></td>' + (domStruct().length ? '<td class="tg">' + esc(domAt(x.p).slice(0, 2).join('; ') || '\u2014') + '</td>' : '') + '<td>' + chips + '</td><td class="num">' + x.n + '</td><td class="num">' + fmtQ(x.q) + '</td><td>' + organText(x.o) +
+      h += '<tr data-id="' + it.id + '"><td><b>' + esc(x.r + x.p) + '</b></td>' + (domStruct().length ? '<td class="tg">' + esc(domAt(toCan(x.p)).slice(0, 2).join('; ') || '\u2014') + '</td>' : '') + '<td>' + chips + '</td><td class="num">' + x.n + '</td><td class="num">' + fmtQ(x.q) + '</td><td>' + organText(x.o) +
         (tt ? '<div class="tg">types: ' + tt + '</div>' : '') + '</td><td class="mono">' + gpText(x.gp) + '</td><td>' + clinvarLink(g, x.r + x.p) + '</td></tr>';
     });
     h += '</tbody></table></div><div class="tbl-note">Click an amino-acid change to open it in the probe helper. Sample counts per change come from the catalogue; position column lists the genomic base(s) behind the residue (GRCh37, plus strand).</div>';
