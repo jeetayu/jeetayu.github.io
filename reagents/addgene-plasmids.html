@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Addgene Plasmids – Jeet Biswas</title>
 <meta name="description" content="Plasmids ordered from Addgene, searchable by name and feature.">
+<link rel="canonical" href="https://jeetayu.github.io/reagents/addgene-plasmids.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jeet Biswas">
+<meta property="og:title" content="Addgene Plasmids – Jeet Biswas">
+<meta property="og:description" content="Plasmids ordered from Addgene, searchable by name and feature.">
+<meta property="og:url" content="https://jeetayu.github.io/reagents/addgene-plasmids.html">
+<meta property="og:image" content="https://jeetayu.github.io/img/mf-spatial-overview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/style.css">
 <style>
 /* ── layout ─────────────────────────────────────────────────────────────── */
 .ag-shell{display:flex;gap:20px;align-items:flex-start;margin-top:1rem}
@@ -67,12 +74,11 @@
 .enrich-progress-fill{height:100%;background:#0b5c6b;border-radius:2px;transition:width .3s}
 mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="/css/journal.css">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="site-name" href="/index.html">Jeet Biswas</a>
   <nav class="site-nav" aria-label="Main">
@@ -88,7 +94,7 @@ mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
   <p>184 lab plasmid orders &bull; Search by name or filter by feature &bull; Click catalog # to view on Addgene</p>
 </div>
 
-<div class="container">
+<div id="main" class="container">
   <div class="breadcrumb"><a href="/reagents/">Reagents</a> / Addgene Plasmids</div>
 
   <div class="ag-shell">
@@ -673,5 +679,6 @@ renderChips();
 loadCachedMetadata();
 applyFilters();
 </script>
+<script src="/js/a11y.js" defer></script>
 </body>
 </html>

@@ -6,8 +6,8 @@
 <title>TCR Repertoire Analysis — Jeet Biswas</title>
 <meta name="description" content="T-cell receptor repertoire analysis in the browser.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
@@ -112,7 +112,6 @@ html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;ba
 ::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -1148,7 +1147,7 @@ function resetApp() {
 function plotLayout(overrides={}) {
   return Object.assign({
     paper_bgcolor:'#fff', plot_bgcolor:'#fff',
-    font:{family:"IBM Plex Sans,sans-serif",size:11,color:'#1C1917'},
+    font:{family:"Source Sans 3,sans-serif",size:11,color:'#1C1917'},
     legend:{orientation:'h',y:-0.2},
     margin:{l:60,r:20,t:20,b:60}
   }, overrides);

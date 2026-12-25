@@ -6,8 +6,8 @@
 <title>Isoform Expression Viewer — Jeet Biswas</title>
 <meta name="description" content="Transcript isoform expression across GTEx tissues and TCGA.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -100,7 +100,6 @@ body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;
 ::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -657,7 +656,7 @@ function replot() {
     barmode: "group",
     paper_bgcolor: "#fff",
     plot_bgcolor:  "#fff",
-    font: { family: "IBM Plex Sans, sans-serif", size: 11, color: "#1C1917" },
+    font: { family: "Source Sans 3, sans-serif", size: 11, color: "#1C1917" },
     margin: { l: 55, r: 20, t: 20, b: 160 },
     xaxis: {
       tickangle: -45,
@@ -757,7 +756,7 @@ function renderTcgaPlot() {
 
   const layout = {
     paper_bgcolor: "#fff", plot_bgcolor: "#fff",
-    font: { family: "IBM Plex Sans, sans-serif", size: 11, color: "#1C1917" },
+    font: { family: "Source Sans 3, sans-serif", size: 11, color: "#1C1917" },
     margin: { l: 55, r: 20, t: 20, b: 140 },
     xaxis: { tickangle: -45, tickfont: { size: 10 }, showgrid: false, zeroline: false, linecolor: "#E2DDD8" },
     yaxis: { title: { text: logScale ? "log₂(TPM)" : "TPM", font: { size: 11 } }, type: logScale ? "log" : "linear", showgrid: true, gridcolor: "#F0EDE9", zeroline: false, linecolor: "#E2DDD8" },
@@ -818,7 +817,7 @@ function renderStackedPct(containerId, pct, isos, labels) {
   const layout = {
     barmode: "stack",
     paper_bgcolor: "#fff", plot_bgcolor: "#fff",
-    font: { family: "IBM Plex Sans, sans-serif", size: 11, color: "#1C1917" },
+    font: { family: "Source Sans 3, sans-serif", size: 11, color: "#1C1917" },
     margin: { l: 55, r: 160, t: 10, b: 140 },
     xaxis: { tickangle: -45, tickfont: { size: 10 }, showgrid: false, linecolor: "#E2DDD8" },
     yaxis: { title: { text: "% of total gene TPM", font: { size: 11 } }, range: [0, 100], showgrid: true, gridcolor: "#F0EDE9", linecolor: "#E2DDD8" },
@@ -871,7 +870,7 @@ function renderHeatmapPlot() {
     }];
     const gtexLayout = {
       paper_bgcolor: "#fff", plot_bgcolor: "#fff",
-      font: { family: "IBM Plex Sans, sans-serif", size: 11, color: "#1C1917" },
+      font: { family: "Source Sans 3, sans-serif", size: 11, color: "#1C1917" },
       margin: { l: 80, r: 80, t: 10, b: 160 },
       xaxis: { tickangle: -55, tickfont: { size: 9 } },
       yaxis: { tickfont: { size: 10 }, autorange: "reversed" },
@@ -902,7 +901,7 @@ function renderHeatmapPlot() {
     }];
     const tcgaLayout = {
       paper_bgcolor: "#fff", plot_bgcolor: "#fff",
-      font: { family: "IBM Plex Sans, sans-serif", size: 11, color: "#1C1917" },
+      font: { family: "Source Sans 3, sans-serif", size: 11, color: "#1C1917" },
       margin: { l: 80, r: 80, t: 10, b: 160 },
       xaxis: { tickangle: -55, tickfont: { size: 9 } },
       yaxis: { tickfont: { size: 10 }, autorange: "reversed" },
@@ -978,7 +977,7 @@ function renderGeneStructure(gene) {
   const totalH = 58 + filtered.length * H_per_tx + 30;
   const isNegStrand = gene.strand < 0;
 
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${totalH}" style="font-family:'IBM Plex Sans',sans-serif;font-size:10px">`;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${totalH}" style="font-family:'Source Sans 3',sans-serif;font-size:10px">`;
 
   svg += `<text x="${PAD_LEFT}" y="18" font-size="13" font-weight="700" fill="#1C1917">${escHtml(gene.display_name || gene.id)}</text>`;
   svg += `<text x="${PAD_LEFT}" y="32" font-size="10" fill="#78716C">chr${escHtml(String(gene.seq_region_name))}:${Number(gene.start).toLocaleString()}–${Number(gene.end).toLocaleString()} · strand: ${isNegStrand ? "−" : "+"}</text>`;

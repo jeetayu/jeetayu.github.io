@@ -6,8 +6,8 @@
 <title>TRIBE Bedgraph Processor — Jeet Biswas</title>
 <meta name="description" content="Intersect HyperTRIBE replicates and identify RNA editing targets.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -165,7 +165,6 @@ body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;
 ::-webkit-scrollbar-thumb{background:#d9e0e4;border-radius:2px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -257,7 +256,7 @@ body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;
         <div class="vcard" id="genome-card">
           <div class="vcard-title">Reference Genome</div>
           <div class="vcard-sub">Select the reference genome used to generate these bedgraph files. This affects Step 5 gene annotation and triplet sequence analysis.</div>
-          <select id="global-genome" onchange="onGenomeChange()" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:7px 10px;font-size:14.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif;min-width:200px">
+          <select id="global-genome" onchange="onGenomeChange()" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:7px 10px;font-size:14.5px;color:#16222b;font-family:Source Sans 3,sans-serif;min-width:200px">
             <option value="hg38">Human hg38 (GRCh38)</option>
             <option value="hg19">Human hg19 (GRCh37)</option>
             <option value="mm10">Mouse mm10 (GRCm38)</option>
@@ -1315,7 +1314,7 @@ function buildScatterTab() {
     html += `<div class="ctrl-row" style="margin-bottom:10px">
       <span class="ctrl-lbl">Highlight genes</span>
       <input type="text" id="scatter-hl" placeholder="SF1, PCBP2, HNRNPA1 ..."
-        style="flex:1;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;color:#1C1917;padding:5px 8px;font-family:IBM Plex Sans,sans-serif;font-size:12px;outline:none;transition:border-color .15s"
+        style="flex:1;background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;color:#1C1917;padding:5px 8px;font-family:Source Sans 3,sans-serif;font-size:12px;outline:none;transition:border-color .15s"
         oninput="renderGeneScatter(this.value)">
     </div>
     <div id="gene-scatter-wrap" class="scatter-wrap"></div>
@@ -1688,7 +1687,7 @@ function renderGOResults({ db, results }, pcut) {
     <rect x="${padL}" y="${y}" width="${bw}" height="${bH}" fill="#3730A3" opacity="0.75" rx="2" data-tip="${tip}" style="cursor:pointer" onclick="highlightFromGOIdx(${i})"/>
     <text x="${(+padL + +bw + 4).toFixed(1)}" y="${y+bH/2+4}" font-size="9" fill="#78716C">${r[6].toExponential(1)}</text>`;
   });
-  const svg = `<svg width="${W}" height="${H}" style="font-family:IBM Plex Sans,sans-serif;display:block;margin-bottom:12px;overflow:visible"
+  const svg = `<svg width="${W}" height="${H}" style="font-family:Source Sans 3,sans-serif;display:block;margin-bottom:12px;overflow:visible"
     onmousemove="scatterTip(event,this)" onmouseleave="scatterTipHide()">
     <rect x="${padL}" y="${padT}" width="${W-padL-padR}" height="${top.length*(bH+bGap)}" fill="#F8F7F4" rx="2"/>
     ${bars}
@@ -1862,7 +1861,7 @@ function buildTripletTab() {
     <div style="font-size:12px;font-weight:700;color:#78716C;margin-bottom:8px">Fallback: Ensembl REST API <span style="font-size:10px;font-weight:400">— requires internet, limited to 2,000 sites, ~3–5 min</span></div>
     <div class="ctrl-row" style="margin-bottom:12px">
       <span class="ctrl-lbl">Reference genome</span>
-      <select id="triplet-genome" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 8px;font-size:12px;color:#1C1917;font-family:IBM Plex Sans,sans-serif">
+      <select id="triplet-genome" style="background:#FAFAF9;border:1px solid #E2DDD8;border-radius:5px;padding:5px 8px;font-size:12px;color:#1C1917;font-family:Source Sans 3,sans-serif">
         <option value="human/GRCh38">Human hg38</option>
         <option value="human/GRCh37">Human hg19</option>
         <option value="mouse/GRCm39">Mouse mm39</option>
@@ -2095,7 +2094,7 @@ function renderTripletResults(counts) {
         <rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" fill="${fill}" rx="7" stroke="${stroke}" stroke-width="${sw}"/>
         <text x="${cx+cellSize/2}" y="${cy+18}" font-size="10.5" font-weight="600" fill="${tfMuted}" text-anchor="middle" font-family="IBM Plex Mono,monospace">5&#x2032;&#8209;${triplet}&#8209;3&#x2032;</text>
         <text x="${cx+cellSize/2}" y="${cy+52}" font-size="22" font-weight="700" fill="${tf}" text-anchor="middle" font-family="IBM Plex Mono,monospace">${p.toFixed(1)}%</text>
-        <text x="${cx+cellSize/2}" y="${cy+70}" font-size="9" fill="${tfMuted}" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">n = ${counts[triplet]||0}</text>`;
+        <text x="${cx+cellSize/2}" y="${cy+70}" font-size="9" fill="${tfMuted}" text-anchor="middle" font-family="Source Sans 3,sans-serif">n = ${counts[triplet]||0}</text>`;
     });
   });
 
@@ -2103,9 +2102,9 @@ function renderTripletResults(counts) {
   let rowLabels = '', colLabels = '';
   BASES.forEach((b, i) => {
     const cy = padT + i * (cellSize + gap) + cellSize / 2;
-    rowLabels += `<text x="${padL - 8}" y="${cy + 4}" font-size="11" font-weight="600" fill="#44403C" text-anchor="end" font-family="IBM Plex Sans,sans-serif">&#x2212;1: ${b}</text>`;
+    rowLabels += `<text x="${padL - 8}" y="${cy + 4}" font-size="11" font-weight="600" fill="#44403C" text-anchor="end" font-family="Source Sans 3,sans-serif">&#x2212;1: ${b}</text>`;
     const cx = padL + i * (cellSize + gap) + cellSize / 2;
-    colLabels += `<text x="${cx}" y="${padT - 12}" font-size="11" font-weight="600" fill="#44403C" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">+1: ${b}</text>`;
+    colLabels += `<text x="${cx}" y="${padT - 12}" font-size="11" font-weight="600" fill="#44403C" text-anchor="middle" font-family="Source Sans 3,sans-serif">+1: ${b}</text>`;
   });
 
   // Color scale legend
@@ -2122,11 +2121,11 @@ function renderTripletResults(counts) {
   const legend = `${legRects}
     <rect x="${padL}" y="${legY}" width="${legW}" height="10" fill="none" stroke="#D6D3D1" stroke-width="0.75" rx="2"/>
     <line x1="${expX.toFixed(1)}" y1="${legY-3}" x2="${expX.toFixed(1)}" y2="${legY+13}" stroke="#44403C" stroke-width="1.2" stroke-dasharray="2,2"/>
-    <text x="${padL}" y="${legY+24}" font-size="9" fill="#78716C" text-anchor="start" font-family="IBM Plex Sans,sans-serif">0%</text>
-    <text x="${expX.toFixed(1)}" y="${legY+24}" font-size="9" fill="#44403C" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">${EXPECTED.toFixed(1)}%</text>
-    <text x="${(padL+legW)}" y="${legY+24}" font-size="9" fill="#78716C" text-anchor="end" font-family="IBM Plex Sans,sans-serif">${maxPct.toFixed(1)}%</text>
-    <text x="${padL}" y="${legY+35}" font-size="9" fill="#1D4ED8" font-weight="600" text-anchor="start" font-family="IBM Plex Sans,sans-serif">depleted</text>
-    <text x="${(padL+legW)}" y="${legY+35}" font-size="9" fill="#9F1239" font-weight="600" text-anchor="end" font-family="IBM Plex Sans,sans-serif">enriched</text>`;
+    <text x="${padL}" y="${legY+24}" font-size="9" fill="#78716C" text-anchor="start" font-family="Source Sans 3,sans-serif">0%</text>
+    <text x="${expX.toFixed(1)}" y="${legY+24}" font-size="9" fill="#44403C" text-anchor="middle" font-family="Source Sans 3,sans-serif">${EXPECTED.toFixed(1)}%</text>
+    <text x="${(padL+legW)}" y="${legY+24}" font-size="9" fill="#78716C" text-anchor="end" font-family="Source Sans 3,sans-serif">${maxPct.toFixed(1)}%</text>
+    <text x="${padL}" y="${legY+35}" font-size="9" fill="#1D4ED8" font-weight="600" text-anchor="start" font-family="Source Sans 3,sans-serif">depleted</text>
+    <text x="${(padL+legW)}" y="${legY+35}" font-size="9" fill="#9F1239" font-weight="600" text-anchor="end" font-family="Source Sans 3,sans-serif">enriched</text>`;
 
   const heatmapSVG = `<svg id="triplet-heatmap-svg" width="${W}" height="${H}" style="overflow:visible">
     ${rowLabels}${colLabels}${cells}${legend}
@@ -2377,12 +2376,12 @@ function renderMetageneResults(container, data) {
     for (const [fk, color] of Object.entries(featureColors)) {
       if (fk === 'Other') continue;
       legendSVG += `<rect x="${lx}" y="${H + 4}" width="11" height="11" fill="${color}" opacity="0.82" rx="2"/>
-        <text x="${lx + 14}" y="${H + 13}" font-size="9" fill="#44403C" font-family="IBM Plex Sans,sans-serif">${fk}</text>`;
+        <text x="${lx + 14}" y="${H + 13}" font-size="9" fill="#44403C" font-family="Source Sans 3,sans-serif">${fk}</text>`;
       lx += 60;
     }
   }
   legendSVG += `<line x1="${lx}" y1="${H + 9}" x2="${lx + 16}" y2="${H + 9}" stroke="#1D4ED8" stroke-width="2" opacity="0.65"/>
-    <text x="${lx + 19}" y="${H + 13}" font-size="9" fill="#44403C" font-family="IBM Plex Sans,sans-serif">KDE</text>`;
+    <text x="${lx + 19}" y="${H + 13}" font-size="9" fill="#44403C" font-family="Source Sans 3,sans-serif">KDE</text>`;
 
   const svgH = H + 22;
   const mainSVG = `<svg id="metagene-svg" width="${W}" height="${svgH}" style="overflow:visible;font-family:IBM Plex Mono,monospace;display:block">
@@ -2423,12 +2422,12 @@ function renderMetageneResults(container, data) {
           const lx2 = CX + (RO + 16) * Math.cos(midRad);
           const ly2 = CY + (RO + 16) * Math.sin(midRad);
           const pct = (count / grandTotal * 100).toFixed(1);
-          donutLabels += `<text x="${lx2.toFixed(1)}" y="${ly2.toFixed(1)}" font-size="8.5" fill="#44403C" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Sans,sans-serif">${fk}<tspan x="${lx2.toFixed(1)}" dy="9" font-size="7.5" fill="#78716C">${pct}%</tspan></text>`;
+          donutLabels += `<text x="${lx2.toFixed(1)}" y="${ly2.toFixed(1)}" font-size="8.5" fill="#44403C" text-anchor="middle" dominant-baseline="middle" font-family="Source Sans 3,sans-serif">${fk}<tspan x="${lx2.toFixed(1)}" dy="9" font-size="7.5" fill="#78716C">${pct}%</tspan></text>`;
         }
         angle += sweep;
       }
-      donutPaths += `<text x="${CX}" y="${CY - 6}" font-size="11" fill="#1C1917" text-anchor="middle" font-weight="700" font-family="IBM Plex Sans,sans-serif">${grandTotal.toLocaleString()}</text>
-        <text x="${CX}" y="${CY + 9}" font-size="8.5" fill="#78716C" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">total sites</text>`;
+      donutPaths += `<text x="${CX}" y="${CY - 6}" font-size="11" fill="#1C1917" text-anchor="middle" font-weight="700" font-family="Source Sans 3,sans-serif">${grandTotal.toLocaleString()}</text>
+        <text x="${CX}" y="${CY + 9}" font-size="8.5" fill="#78716C" text-anchor="middle" font-family="Source Sans 3,sans-serif">total sites</text>`;
 
       // Horizontal bar chart
       const bW2 = 200, bH2 = 16, gap2 = 6, padL2 = 50;
@@ -2438,7 +2437,7 @@ function renderMetageneResults(container, data) {
         const frac = count / grandTotal;
         const bw = (frac * bW2).toFixed(1);
         const by = i * (bH2 + gap2);
-        fbars += `<text x="${padL2 - 4}" y="${by + bH2 / 2 + 4}" font-size="9" fill="#44403C" text-anchor="end" font-family="IBM Plex Sans,sans-serif">${fk}</text>
+        fbars += `<text x="${padL2 - 4}" y="${by + bH2 / 2 + 4}" font-size="9" fill="#44403C" text-anchor="end" font-family="Source Sans 3,sans-serif">${fk}</text>
           <rect x="${padL2}" y="${by}" width="${Math.max(+bw, 1)}" height="${bH2}" fill="${featureColors[fk]}" opacity="0.85" rx="2"/>
           <text x="${padL2 + +bw + 4}" y="${by + bH2 / 2 + 4}" font-size="9" fill="#78716C" font-family="IBM Plex Mono,monospace">${(frac * 100).toFixed(1)}% (${count.toLocaleString()})</text>`;
       });
@@ -2504,9 +2503,9 @@ function renderMetageneResults(container, data) {
           <svg width="${pW}" height="${pH}" style="overflow:visible;font-family:IBM Plex Mono,monospace;display:block">
             <rect x="${ppL}" y="${ppT}" width="${pdW}" height="${pdH}" fill="#FAFAF9" rx="2"/>
             ${pBars}${pKdePath}${pAxes}
-            <text x="${ppL + pdW / 2}" y="12" font-size="10.5" fill="${featureColors[fk]}" text-anchor="middle" font-weight="700" font-family="IBM Plex Sans,sans-serif">${fk}</text>
-            <text x="${ppL + pdW / 2}" y="23" font-size="7.5" fill="#78716C" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">${featTotals[fk].toLocaleString()} sites</text>
-            <text x="11" y="${ppT + pdH / 2}" font-size="8" fill="#78716C" text-anchor="middle" transform="rotate(-90,11,${ppT + pdH / 2})" font-family="IBM Plex Sans,sans-serif">Sites</text>
+            <text x="${ppL + pdW / 2}" y="12" font-size="10.5" fill="${featureColors[fk]}" text-anchor="middle" font-weight="700" font-family="Source Sans 3,sans-serif">${fk}</text>
+            <text x="${ppL + pdW / 2}" y="23" font-size="7.5" fill="#78716C" text-anchor="middle" font-family="Source Sans 3,sans-serif">${featTotals[fk].toLocaleString()} sites</text>
+            <text x="11" y="${ppT + pdH / 2}" font-size="8" fill="#78716C" text-anchor="middle" transform="rotate(-90,11,${ppT + pdH / 2})" font-family="Source Sans 3,sans-serif">Sites</text>
           </svg>
         </div>`;
       }
@@ -2689,5 +2688,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="/js/site.js"></script>
 <div id="scatter-tip" class="scatter-tip"></div>
 <script src="/js/app-responsive.js"></script>
+<script src="/js/a11y.js" defer></script>
 </body>
 </html>

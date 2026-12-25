@@ -6,8 +6,8 @@
 <title>Splice→Protein Impact — Jeet Biswas</title>
 <meta name="description" content="Predict protein consequences of alternative splicing events.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
@@ -134,7 +134,6 @@ input[type=range]{accent-color:#0b5c6b}
 .tm-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -177,7 +176,7 @@ input[type=range]{accent-color:#0b5c6b}
         <span class="ctrl-lbl" style="margin-left:16px">Condition 2</span>
         <input type="text" id="cond2" value="Treatment" placeholder="e.g. KD" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;outline:none;width:160px">
         <span class="ctrl-lbl" style="margin-left:16px">Genome</span>
-        <select id="ref-genome" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
+        <select id="ref-genome" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13.5px;color:#16222b;font-family:Source Sans 3,sans-serif">
           <option value="hg38">hg38 (GRCh38)</option>
           <option value="hg19">hg19 (GRCh37)</option>
           <option value="mm10">mm10 (GRCm38)</option>
@@ -542,7 +541,7 @@ function renderBarChart() {
 
   Plotly.newPlot('summary-chart', [traceIn, traceFS], {
     barmode: 'stack',
-    font: { family: 'IBM Plex Sans' },
+    font: { family: 'Source Sans 3' },
     margin: { l: 50, r: 20, t: 30, b: 40 },
     height: 220,
     paper_bgcolor: 'transparent',
@@ -1145,7 +1144,7 @@ function drawRNADiagram(ev, geneData, nmdResult) {
     <text x="${padL + 444}" y="${H - 8}" font-size="10" fill="#1C1917">Event exon</text>
   `;
 
-  const svg = `<svg id="rna-diagram-svg" width="${W}" height="${H}" style="overflow:visible;font-family:IBM Plex Sans,sans-serif"
+  const svg = `<svg id="rna-diagram-svg" width="${W}" height="${H}" style="overflow:visible;font-family:Source Sans 3,sans-serif"
     onmousemove="rnaTip(event,this)" onmouseleave="tipHide()">
     <rect width="${W}" height="${H}" fill="#FAFAF9" rx="6"/>
     ${track1svg}${track2svg}${legend}
@@ -1383,7 +1382,7 @@ function drawProteinDiagram(ev, geneData, nmdResult) {
     lx += t.length * 7 + 28;
   }
 
-  const svg = `<svg id="protein-diagram-svg" width="${W}" height="${H}" style="overflow:visible;font-family:IBM Plex Sans,sans-serif"
+  const svg = `<svg id="protein-diagram-svg" width="${W}" height="${H}" style="overflow:visible;font-family:Source Sans 3,sans-serif"
     onmousemove="proteinTip(event,this)" onmouseleave="tipHide()">
     <rect width="${W}" height="${H}" fill="#FAFAF9" rx="6"/>
     ${dlegend}
@@ -2011,12 +2010,12 @@ function buildTMDiagramSVG(topo, protLen, evAAstart, evAAend) {
     tmIdx++;
     const x = sc(t.start), w = Math.max(6, sc(t.end + 1) - sc(t.start));
     svg += `<rect x="${x}" y="${BAR_Y}" width="${w}" height="${BAR_H}" fill="#FCD34D" stroke="#92400E" stroke-width="0.8" rx="1"/>`;
-    svg += `<text x="${x + w/2}" y="${BAR_Y + BAR_H/2 + 4}" text-anchor="middle" font-size="9" font-weight="700" fill="#78350F" font-family="IBM Plex Sans,sans-serif">TM${tmIdx}</text>`;
+    svg += `<text x="${x + w/2}" y="${BAR_Y + BAR_H/2 + 4}" text-anchor="middle" font-size="9" font-weight="700" fill="#78350F" font-family="Source Sans 3,sans-serif">TM${tmIdx}</text>`;
   }
   if (evAAstart && evAAend) {
     const ex = sc(evAAstart), ew = Math.max(3, sc(Math.min(evAAend, protLen) + 1) - sc(evAAstart));
     svg += `<rect x="${ex}" y="${BAR_Y-3}" width="${ew}" height="${BAR_H+6}" rx="2" fill="none" stroke="#FF9F1C" stroke-width="2.5"/>`;
-    svg += `<text x="${ex + ew/2}" y="${BAR_Y-6}" text-anchor="middle" font-size="9" fill="#D97706" font-weight="600" font-family="IBM Plex Sans,sans-serif">event</text>`;
+    svg += `<text x="${ex + ew/2}" y="${BAR_Y-6}" text-anchor="middle" font-size="9" fill="#D97706" font-weight="600" font-family="Source Sans 3,sans-serif">event</text>`;
   }
   const tickStep = protLen <= 200 ? 50 : protLen <= 600 ? 100 : 200;
   for (let aa = tickStep; aa < protLen; aa += tickStep) {
@@ -2233,7 +2232,7 @@ function afDownloadFasta() {
 // Compact SVG text helper: _et(x, y, text, {sz, fw, fill, mono, anchor})
 function _et(x, y, txt, o) {
   const {sz=11,fw=400,fill='#1C1917',mono=false,anchor='start'} = o||{};
-  const ff = mono ? 'IBM Plex Mono,monospace' : 'IBM Plex Sans,sans-serif';
+  const ff = mono ? 'IBM Plex Mono,monospace' : 'Source Sans 3,sans-serif';
   return `<text x="${x}" y="${y}" font-size="${sz}" font-weight="${fw}" fill="${fill}" text-anchor="${anchor}" font-family="${ff}">${txt}</text>`;
 }
 
@@ -2458,7 +2457,7 @@ function exportInspectSVG() {
   const totalH    = diagramsH + (zoomH > 0 ? zoomH + 20 : 0);
 
   const combined = `<?xml version="1.0"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${totalH}" style="font-family:IBM Plex Sans,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${totalH}" style="font-family:Source Sans 3,sans-serif">
   <rect width="${W}" height="${totalH}" fill="#F5F4F1"/>
   <text x="20" y="20" font-size="14" font-weight="700" fill="#1C1917">RNA Isoform Diagram</text>
   <g transform="translate(0,28)">${rna.innerHTML}</g>
@@ -2540,5 +2539,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="/js/app-responsive.js"></script>
+<script src="/js/a11y.js" defer></script>
 </body>
 </html>

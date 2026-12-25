@@ -216,3 +216,15 @@ footer a { color: var(--accent2); }
   .pub-cover { width: 60px; }
   .pub-card > div:not(.pub-cover) { flex-basis: 70%; }
 }
+
+/* ---- usability: skip link, focus, reduced motion, jump-to-section ---- */
+.skip-link { position: absolute; left: .5rem; top: 0; z-index: 1000; transform: translateY(-200%); background: #0b5c6b; color: #fff; padding: .55rem .9rem; border-radius: 0 0 6px 6px; font-weight: 600; text-decoration: none; }
+.skip-link:focus { transform: translateY(0); outline: 2px solid #fff; outline-offset: -4px; }
+:focus-visible { outline: 2px solid #0b5c6b; outline-offset: 2px; }
+th[data-kbd-sort] { cursor: pointer; }
+th[data-kbd-sort]:focus-visible { outline: 2px solid #0b5c6b; outline-offset: -2px; }
+.proto-sub-header:focus-visible { outline: 2px solid #0b5c6b; outline-offset: -2px; }
+html { scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

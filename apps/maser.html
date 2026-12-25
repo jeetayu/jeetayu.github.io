@@ -6,8 +6,8 @@
 <title>rMATS / Maser Splicing Analysis — Jeet Biswas</title>
 <meta name="description" content="Explore rMATS alternative splicing results in the browser.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
@@ -103,7 +103,6 @@ input[type=range]{accent-color:#0b5c6b}
 #gsea-results .data-table tbody tr.gsea-selected td{background:#EEF2FF}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -146,7 +145,7 @@ input[type=range]{accent-color:#0b5c6b}
         <span class="ctrl-lbl" style="margin-left:16px">Condition 2</span>
         <input type="text" id="cond2" value="Treatment" placeholder="e.g. KD" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;outline:none;width:160px">
         <span class="ctrl-lbl" style="margin-left:16px">Genome</span>
-        <select id="ref-genome" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
+        <select id="ref-genome" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 8px;font-size:13.5px;color:#16222b;font-family:Source Sans 3,sans-serif">
           <option value="hg38">hg38 (GRCh38)</option>
           <option value="hg19">hg19 (GRCh37)</option>
           <option value="mm10">mm10 (GRCm38)</option>
@@ -204,7 +203,7 @@ input[type=range]{accent-color:#0b5c6b}
         </div>
         <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label style="font-size:13.5px;font-weight:600;color:#16222b">Event type:</label>
-          <select id="splice-type-select" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 9px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
+          <select id="splice-type-select" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 9px;font-size:13.5px;color:#16222b;font-family:Source Sans 3,sans-serif">
             <option value="SE">SE — Skipped Exon</option>
             <option value="MXE">MXE — Mutually Exclusive</option>
             <option value="A3SS">A3SS — Alt 3′ Splice Site</option>
@@ -228,7 +227,7 @@ input[type=range]{accent-color:#0b5c6b}
         <!-- ORA panel -->
         <div id="ora-panel">
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-            <select id="go-db" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
+            <select id="go-db" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:6px 10px;font-size:13.5px;color:#16222b;font-family:Source Sans 3,sans-serif">
               <option value="GO_Biological_Process_2023">GO Biological Process 2023</option>
               <option value="GO_Molecular_Function_2023">GO Molecular Function 2023</option>
               <option value="GO_Cellular_Component_2023">GO Cellular Component 2023</option>
@@ -253,7 +252,7 @@ input[type=range]{accent-color:#0b5c6b}
           <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px">
             <div>
               <div style="font-size:12.5px;font-weight:600;color:#56676f;margin-bottom:5px">MSigDB Collection</div>
-              <select id="gsea-category" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif;min-width:280px" onchange="onGseaCategoryChange()">
+              <select id="gsea-category" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 8px;font-size:13.5px;color:#16222b;font-family:Source Sans 3,sans-serif;min-width:280px" onchange="onGseaCategoryChange()">
                 <option value="">Select a gene set collection…</option>
                 <option value="h">Hallmark Gene Sets (H) — 50 sets</option>
                 <option value="c2">Curated Gene Sets – KEGG, Reactome, BioCarta (C2)</option>
@@ -279,7 +278,7 @@ input[type=range]{accent-color:#0b5c6b}
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <div>
                 <div style="font-size:12.5px;font-weight:600;color:#56676f;margin-bottom:5px">Permutations</div>
-                <select id="gsea-nperms" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 8px;font-size:13.5px;color:#16222b;font-family:IBM Plex Sans,sans-serif">
+                <select id="gsea-nperms" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 8px;font-size:13.5px;color:#16222b;font-family:Source Sans 3,sans-serif">
                   <option value="100">100 (fast)</option>
                   <option value="500" selected>500</option>
                   <option value="1000">1000 (slow)</option>
@@ -588,7 +587,7 @@ function renderVolcano() {
     legend:{orientation:'h',y:-0.15},
     height:420,
     paper_bgcolor:'#FAFAF9', plot_bgcolor:'#FAFAF9',
-    font:{family:'IBM Plex Sans',size:11}
+    font:{family:'Source Sans 3',size:11}
   };
 
   Plotly.react('plot-volcano', traces, layout, {responsive:true, displayModeBar:false});
@@ -612,7 +611,7 @@ function renderBarType() {
     xaxis:{title:'Splicing event type'},
     margin:{t:50,b:60,l:60,r:20}, height:380,
     paper_bgcolor:'#FAFAF9', plot_bgcolor:'#FAFAF9',
-    font:{family:'IBM Plex Sans',size:11},
+    font:{family:'Source Sans 3',size:11},
     legend:{orientation:'h',y:-0.18}
   };
   Plotly.react('plot-bartype', traces, layout, {responsive:true, displayModeBar:false});
@@ -628,7 +627,7 @@ function renderDPSIDist() {
     title:'ΔPSI Distribution by Event Type', yaxis:{title:'ΔΨ', zeroline:true},
     margin:{t:50,b:60,l:60,r:20}, height:380,
     paper_bgcolor:'#FAFAF9', plot_bgcolor:'#FAFAF9',
-    font:{family:'IBM Plex Sans',size:11}
+    font:{family:'Source Sans 3',size:11}
   };
   Plotly.react('plot-dpsi-dist', traces, layout, {responsive:true, displayModeBar:false});
 }
@@ -654,7 +653,7 @@ function renderScatter() {
     yaxis:{title:`PSI in ${cond2}`,range:[-0.05,1.05]},
     margin:{t:50,b:60,l:60,r:20}, height:400,
     paper_bgcolor:'#FAFAF9', plot_bgcolor:'#FAFAF9',
-    font:{family:'IBM Plex Sans',size:11},
+    font:{family:'Source Sans 3',size:11},
     legend:{orientation:'h',y:-0.18}
   };
   Plotly.react('plot-scatter', traces, layout, {responsive:true, displayModeBar:false});
@@ -750,11 +749,11 @@ function downloadGoSVG() {
     const term = r[1].replace(/_/g,' ').replace(/\s*\(GO:\d+\)$/,'').slice(0, 42);
     const bw = ((logPs[i] / maxLogP) * bW).toFixed(1);
     const by = padT + i * (bH + bGap);
-    bars += `<text x="${padL - 6}" y="${by + bH/2 + 4}" font-size="10" fill="#44403C" text-anchor="end" font-family="IBM Plex Sans,sans-serif">${term}</text>
+    bars += `<text x="${padL - 6}" y="${by + bH/2 + 4}" font-size="10" fill="#44403C" text-anchor="end" font-family="Source Sans 3,sans-serif">${term}</text>
       <rect x="${padL}" y="${by}" width="${bw}" height="${bH}" fill="#3730A3" opacity="0.82" rx="3"/>
       <text x="${padL + +bw + 5}" y="${by + bH/2 + 4}" font-size="9" fill="#78716C" font-family="IBM Plex Mono,monospace">${logPs[i].toFixed(2)}</text>`;
   });
-  const xLabel = `<text x="${padL + bW/2}" y="${H - 4}" font-size="10" fill="#78716C" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">-log₁₀(p-value)</text>`;
+  const xLabel = `<text x="${padL + bW/2}" y="${H - 4}" font-size="10" fill="#78716C" text-anchor="middle" font-family="Source Sans 3,sans-serif">-log₁₀(p-value)</text>`;
   const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${bars}${xLabel}</svg>`;
   const blob = new Blob(['<?xml version="1.0"?>\n' + svgStr], {type:'image/svg+xml'});
   const a = document.createElement('a');
@@ -810,7 +809,7 @@ function drawFreqLogo(seqsArr, posLabels, title, svgId) {
 
   const idAttr = svgId ? ` id="${svgId}"` : '';
   const dlBtn = svgId
-    ? `<button onclick="downloadSVGById('${svgId}','${svgId}.svg')" style="margin-top:4px;font-size:10px;background:none;border:1px solid #E2DDD8;border-radius:4px;padding:2px 8px;cursor:pointer;color:#78716C;font-family:IBM Plex Sans,sans-serif">&#128229; SVG</button>`
+    ? `<button onclick="downloadSVGById('${svgId}','${svgId}.svg')" style="margin-top:4px;font-size:10px;background:none;border:1px solid #E2DDD8;border-radius:4px;padding:2px 8px;cursor:pointer;color:#78716C;font-family:Source Sans 3,sans-serif">&#128229; SVG</button>`
     : '';
   return `<div style="margin-bottom:16px">
     <div style="font-size:12px;font-weight:700;margin-bottom:6px">${escH(title)} <span style="font-size:10px;font-weight:400;color:#78716C">n=${seqsArr.length}</span></div>
@@ -1317,7 +1316,7 @@ function showGSEADetail(idx) {
       hovertemplate:`Peak ES: ${r.es.toFixed(4)}<extra></extra>` }
   ], {
     paper_bgcolor:'transparent', plot_bgcolor:'#FAFAF9',
-    font:{family:'IBM Plex Sans,sans-serif', size:11, color:'#1C1917'},
+    font:{family:'Source Sans 3,sans-serif', size:11, color:'#1C1917'},
     margin:{l:55, r:20, t:8, b:35},
     xaxis:{title:'Rank', showgrid:true, gridcolor:'#F0EDE9', zeroline:false},
     yaxis:{title:'Enrichment Score', showgrid:true, gridcolor:'#F0EDE9',
@@ -1333,7 +1332,7 @@ function showGSEADetail(idx) {
     const dlBtn = document.createElement('button');
     dlBtn.id = 'gsea-svg-dl-btn';
     dlBtn.textContent = '⬇ Download Enrichment Plot SVG';
-    dlBtn.style.cssText = 'margin-top:6px;font-size:11px;background:none;border:1px solid #E2DDD8;border-radius:4px;padding:3px 10px;cursor:pointer;color:#78716C;font-family:IBM Plex Sans,sans-serif';
+    dlBtn.style.cssText = 'margin-top:6px;font-size:11px;background:none;border:1px solid #E2DDD8;border-radius:4px;padding:3px 10px;cursor:pointer;color:#78716C;font-family:Source Sans 3,sans-serif';
     dlBtn.onclick = () => Plotly.downloadImage(document.getElementById('gsea-es-plot'), {format:'svg', filename: r.name.replace(/\s+/g,'_').slice(0,40) + '_GSEA'});
     document.getElementById('gsea-es-plot').insertAdjacentElement('afterend', dlBtn);
   }
@@ -1409,7 +1408,7 @@ function renderMaserGO({ db, results }, pcut) {
   res.innerHTML = `
     <div style="font-size:12px;font-weight:700;margin-bottom:6px">Top ${top.length} terms &mdash; ${db.replace(/_/g,' ')} (p &le; ${pcut}) &mdash; <span style="font-weight:400;color:#78716C">click a term to explore</span></div>
     <div style="margin-bottom:8px">
-      <button onclick="downloadGoSVG()" style="font-size:11px;background:none;border:1px solid #E2DDD8;border-radius:4px;padding:3px 10px;cursor:pointer;color:#78716C;font-family:IBM Plex Sans,sans-serif">&#128229; Download SVG</button>
+      <button onclick="downloadGoSVG()" style="font-size:11px;background:none;border:1px solid #E2DDD8;border-radius:4px;padding:3px 10px;cursor:pointer;color:#78716C;font-family:Source Sans 3,sans-serif">&#128229; Download SVG</button>
     </div>
     <div class="go-chart">${rows}</div>
     <div id="go-detail"></div>`;
@@ -1502,7 +1501,7 @@ function showGoTermDetail(idx) {
 
   const layout = {
     paper_bgcolor: 'transparent', plot_bgcolor: '#FAFAF9',
-    font: { family: 'IBM Plex Sans,sans-serif', size: 11, color: '#1C1917' },
+    font: { family: 'Source Sans 3,sans-serif', size: 11, color: '#1C1917' },
     margin: { l: 55, r: 20, t: 10, b: 55 },
     xaxis: { title: `PSI — ${cond1}`, range: [-0.05, 1.05], showgrid: true, gridcolor: '#F0EDE9', zeroline: false },
     yaxis: { title: `PSI — ${cond2}`, range: [-0.05, 1.05], showgrid: true, gridcolor: '#F0EDE9', zeroline: false },

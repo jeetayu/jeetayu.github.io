@@ -6,8 +6,8 @@
 <title>Base Editor Design — Jeet Biswas</title>
 <meta name="description" content="Base editor guide design tool.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
@@ -107,7 +107,6 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
 .window-hi{color:#C2185B;font-weight:700}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -151,7 +150,7 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
       </select>
     </div>
     <button onclick="lookupGeneForBE()" id="btn-gene-lookup"
-      style="width:100%;background:#34444f;border:none;border-radius:5px;color:#fff;cursor:pointer;font-family:IBM Plex Sans,sans-serif;font-size:13.5px;font-weight:600;padding:6px;margin-bottom:8px;transition:background .15s"
+      style="width:100%;background:#34444f;border:none;border-radius:5px;color:#fff;cursor:pointer;font-family:Source Sans 3,sans-serif;font-size:13.5px;font-weight:600;padding:6px;margin-bottom:8px;transition:background .15s"
       onmouseover="this.style.background='#1C1917'" onmouseout="this.style.background='#44403C'">
       Search Ensembl
     </button>
@@ -687,5 +686,6 @@ function hideResults() {
 }
 </script>
 <script src="/js/app-responsive.js"></script>
+<script src="/js/a11y.js" defer></script>
 </body>
 </html>
