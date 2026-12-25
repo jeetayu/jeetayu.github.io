@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Base Editor Design — Jeet Biswas</title>
-<meta name="description" content="Base editor guide design tool.">
+<meta name="description" content="Base editor guide design tool: 30 ABE/CBE variants, target-base window placement, bystander edits and amino-acid consequences. Runs entirely in your browser.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
@@ -24,9 +24,10 @@ body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;
 .body-split{display:flex;flex:1;overflow:hidden}
 
 /* Sidebar */
-.sidebar{width:280px;flex-shrink:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;padding:16px}
+.sidebar{width:300px;flex-shrink:0;background:#fff;border-right:1px solid #d9e0e4;overflow-y:auto;padding:16px}
 .sb-heading{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8c9ba4;margin-bottom:10px;margin-top:16px}
 .sb-heading:first-child{margin-top:0}
+.sb-note{font-size:11.5px;color:#8c9ba4;margin-top:4px;line-height:1.5}
 
 /* Input mode tabs */
 .mode-bar{display:flex;background:#f2f5f6;border-radius:6px;padding:3px;gap:2px;margin-bottom:12px}
@@ -37,37 +38,68 @@ body{font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;
 .ctrl-lbl{font-size:12.5px;font-weight:600;color:#56676f;min-width:86px;flex-shrink:0}
 .ctrl-row select,.ctrl-row input[type=number],.ctrl-row input[type=text]{flex:1;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:5px 8px;font-family:"Source Sans 3",sans-serif;font-size:13.5px;outline:none;transition:border-color .15s;min-width:0}
 .ctrl-row select:focus,.ctrl-row input:focus{border-color:#0b5c6b}
+.txt-in{width:100%;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:5px 8px;font-family:"IBM Plex Mono",monospace;font-size:13px;outline:none;transition:border-color .15s}
+.txt-in:focus{border-color:#0b5c6b}
 .ckbox{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13.5px;color:#34444f;cursor:pointer}
 .ckbox input{accent-color:#0b5c6b;width:14px;height:14px}
+.side-btn{width:100%;background:#34444f;border:none;border-radius:5px;color:#fff;cursor:pointer;font-size:13.5px;font-weight:600;padding:6px;margin:6px 0 8px;transition:background .15s}
+.side-btn:hover{background:#16222b}
+.side-btn:disabled{opacity:.6;cursor:not-allowed}
 
 textarea.seq-input{width:100%;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;font-family:"IBM Plex Mono",monospace;font-size:12.5px;padding:8px 10px;outline:none;resize:vertical;transition:border-color .15s;min-height:120px}
 textarea.seq-input:focus{border-color:#0b5c6b}
 
 .run-btn{width:100%;background:#0b5c6b;border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:14.5px;font-weight:600;padding:10px;transition:background .15s;margin-top:8px}
 .run-btn:hover{background:#08444f}
-.run-btn:disabled{background:#D4A0B0;cursor:not-allowed}
+.run-btn:disabled{background:#9db8bd;cursor:not-allowed}
 
 .custom-pam-section{display:none;margin-top:8px;padding:10px 12px;background:#f9fafb;border:1px solid #d9e0e4;border-radius:6px}
 .custom-pam-section.visible{display:block}
 
+/* Gene transcript browser */
+#gene-browser{display:none;max-height:190px;overflow-y:auto;border:1px solid #d9e0e4;border-radius:6px;margin-bottom:8px;background:#fff}
+.gb-head{background:#f2f5f6;padding:6px 10px;font-size:11px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #d9e0e4}
+.gb-row{padding:6px 10px;cursor:pointer;border-bottom:1px solid #f2f5f6}
+.gb-row:hover{background:#f2f8f9}
+.gb-row.sel{background:#e3f1f3}
+.gb-id{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:#0b5c6b}
+.gb-sub{font-size:11.5px;color:#8c9ba4;margin-left:4px}
+.tag{font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:3px}
+.tag-ok{background:#D1FAE5;color:#065F46}
+
+/* Editor checklist */
+.ed-quick{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.ed-quick button{background:#f2f5f6;border:1px solid #d9e0e4;border-radius:4px;font-size:11.5px;font-weight:600;color:#56676f;padding:2px 7px;cursor:pointer}
+.ed-quick button:hover{background:#e3eaed}
+#editor-list{max-height:230px;overflow-y:auto;border:1px solid #d9e0e4;border-radius:6px;padding:4px 8px;background:#f9fafb}
+.ed-group{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#8c9ba4;margin:6px 0 2px}
+.ed-row{display:flex;align-items:center;gap:6px;font-size:13px;color:#34444f;cursor:pointer;padding:1px 0}
+.ed-row input{accent-color:#0b5c6b}
+.ed-name{font-weight:600;min-width:84px}
+.ed-meta{font-size:11.5px;color:#8c9ba4;font-family:"IBM Plex Mono",monospace}
+
 /* Main */
 .main-panel{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:0}
 
-.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;line-height:1.5}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:8px;line-height:1.5}
 .banner-info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
 .banner-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
 .banner-ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .banner-err{background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239}
-#status-bar{margin-bottom:12px}
+#status-bar{margin-bottom:8px}
 
 /* Results toolbar */
 .results-toolbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d9e0e4;border-radius:8px 8px 0 0;padding:10px 16px;flex-wrap:wrap}
 .results-toolbar h3{font-size:14px;font-weight:700;margin-right:auto}
+.results-toolbar h3 small{font-weight:400;color:#8c9ba4;margin-left:6px}
 .filter-input{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;font-family:"Source Sans 3",sans-serif;font-size:13.5px;padding:5px 10px;outline:none;transition:border-color .15s;width:160px}
 .filter-input:focus{border-color:#0b5c6b}
 .filter-select{background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;font-family:"Source Sans 3",sans-serif;font-size:13.5px;padding:5px 8px;outline:none;cursor:pointer}
 .download-btn{background:#16222b;border:none;border-radius:5px;color:#fff;cursor:pointer;font-family:"Source Sans 3",sans-serif;font-size:12.5px;font-weight:600;padding:6px 12px;transition:background .15s;white-space:nowrap}
 .download-btn:hover{background:#34444f}
+.download-btn.alt{background:#0b5c6b}
+.download-btn.alt:hover{background:#08444f}
+.download-btn:disabled{opacity:.6;cursor:not-allowed}
 
 /* Table */
 .table-wrap{background:#fff;border:1px solid #d9e0e4;border-top:none;border-radius:0 0 8px 8px;overflow:auto;flex:1}
@@ -78,8 +110,9 @@ thead th.sorted-asc::after{content:' ↑';color:#0b5c6b}
 thead th.sorted-desc::after{content:' ↓';color:#0b5c6b}
 tbody tr{border-bottom:1px solid #f2f5f6;transition:background .1s}
 tbody tr:hover{background:#f9fafb}
-tbody td{padding:7px 12px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#34444f}
+tbody td{padding:7px 12px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#34444f;vertical-align:top}
 tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#16222b}
+tbody td.wrap{white-space:normal;min-width:200px;max-width:360px}
 
 /* Category badges */
 .badge{display:inline-block;border-radius:4px;font-size:11.5px;font-weight:700;padding:2px 7px;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
@@ -96,7 +129,7 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
 .empty-state{padding:60px 24px;text-align:center;color:#8c9ba4}
 .empty-state svg{margin-bottom:12px;opacity:.4}
 .empty-state p{font-size:14px;margin-bottom:4px;color:#56676f}
-.empty-state small{font-size:13.5px}
+.empty-state small{font-size:13.5px;display:block;max-width:560px;margin:6px auto 0;line-height:1.5}
 
 /* Spinner */
 .spinner{display:inline-block;width:18px;height:18px;border:2.5px solid #d9e0e4;border-top-color:#0b5c6b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
@@ -105,6 +138,8 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
 /* Guide highlight in results */
 .sgrna-seq{font-size:12.5px;font-family:"IBM Plex Mono",monospace;letter-spacing:.5px}
 .window-hi{color:#C2185B;font-weight:700}
+.tgt{background:#FDE68A;border-radius:2px;text-decoration:underline}
+.pam-s{color:#8c9ba4;margin-left:4px}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
 <link rel="stylesheet" href="/css/tools.css">
@@ -116,7 +151,7 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
   <a class="topbar-back" href="/bench.html">&#8592; Lab bench</a>
   <div>
     <div class="topbar-logo">Base <em>Editor</em> Design</div>
-    <div class="topbar-sub">sgRNA design for any base editor</div>
+    <div class="topbar-sub">sgRNA design for any base editor &middot; runs in your browser</div>
   </div>
 </div>
 
@@ -125,95 +160,69 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
 <!-- SIDEBAR -->
 <div class="sidebar">
 
-  <div class="sb-heading">Input Mode</div>
-  <div class="mode-bar" id="mode-bar">
-    <button class="mode-btn active" onclick="setMode('fasta')">FASTA Sequence</button>
-    <button class="mode-btn" onclick="setMode('tid')">Ensembl Transcript ID</button>
+  <div class="sb-heading">Target</div>
+  <div class="mode-bar">
+    <button class="mode-btn active" data-mode="ens">Gene + variant (Ensembl)</button>
+    <button class="mode-btn" data-mode="seq">Pasted sequence</button>
   </div>
 
-  <div id="panel-fasta">
-    <div class="sb-heading" style="margin-top:0">Nucleotide Sequence</div>
-    <textarea class="seq-input" id="fasta-input" placeholder=">Gene_Name&#10;ATGGCCatgccgATGCCC...&#10;&#10;Lowercase = introns, UPPERCASE = exons" style="min-height:160px"></textarea>
-    <div style="font-size:11.5px;color:#8c9ba4;margin-top:4px;line-height:1.5">Provide FASTA format. Use <strong>UPPERCASE</strong> for exons and <strong>lowercase</strong> for introns. Multiple sequences allowed.</div>
-  </div>
-
-  <div id="panel-tid" style="display:none">
-    <div class="sb-heading" style="margin-top:0">Gene Symbol Lookup</div>
+  <div id="panel-ens">
     <div style="display:flex;gap:5px;margin-bottom:6px">
-      <input type="text" id="gene-sym-input" placeholder="e.g. SF1, TP53, BRCA1"
-        style="flex:1;background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;color:#16222b;padding:5px 8px;font-family:IBM Plex Mono,monospace;font-size:13.5px;outline:none;transition:border-color .15s"
-        onfocus="this.style.borderColor='#C2185B'" onblur="this.style.borderColor='#E2DDD8'"
-        onkeydown="if(event.key==='Enter')lookupGeneForBE()">
-      <select id="be-species-select" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 6px;font-size:12.5px;color:#16222b;outline:none">
+      <input type="text" id="gene-sym-input" class="txt-in" placeholder="Gene symbol, e.g. BRAF" style="flex:1">
+      <select id="species-select" style="background:#f9fafb;border:1px solid #d9e0e4;border-radius:5px;padding:5px 6px;font-size:12.5px;color:#16222b;outline:none">
         <option value="homo_sapiens">Human</option>
         <option value="mus_musculus">Mouse</option>
       </select>
     </div>
-    <button onclick="lookupGeneForBE()" id="btn-gene-lookup"
-      style="width:100%;background:#34444f;border:none;border-radius:5px;color:#fff;cursor:pointer;font-family:Source Sans 3,sans-serif;font-size:13.5px;font-weight:600;padding:6px;margin-bottom:8px;transition:background .15s"
-      onmouseover="this.style.background='#1C1917'" onmouseout="this.style.background='#44403C'">
-      Search Ensembl
-    </button>
-    <div id="gene-browser-be" style="display:none;max-height:220px;overflow-y:auto;border:1px solid #d9e0e4;border-radius:6px;margin-bottom:8px;background:#fff">
-    </div>
-    <div class="sb-heading" style="margin-top:0">Transcript IDs</div>
-    <textarea class="seq-input" id="tid-input" placeholder="ENST00000357654&#10;ENST00000369285&#10;..." style="min-height:80px"></textarea>
-    <div style="font-size:11.5px;color:#8c9ba4;margin-top:4px;line-height:1.5">One ENST ID per line. Click a transcript above to add it, or paste IDs directly. ClinVar annotations included. ~1 min per gene.</div>
+    <button class="side-btn" id="btn-gene-lookup" onclick="lookupGene()">Find transcripts</button>
+    <div id="gene-browser"></div>
+    <div class="ctrl-row"><label class="ctrl-lbl" style="min-width:70px">Transcript</label><input type="text" id="tx-input" placeholder="ENST&hellip; (auto: canonical)"></div>
+    <div class="sb-heading" style="margin-top:12px">Target base (optional)</div>
+    <input type="text" id="target-input" class="txt-in" placeholder="c.1801A>G   or   7:140753334 A>G">
+    <div class="sb-note"><strong>c.</strong> coding position (c.N, c.N+d, c.N-d; ref/alt optional) or <strong>chr:pos[ ref&gt;alt]</strong> (GRCh38, + strand). Leave empty to scan every CDS exon &plusmn; the intron buffer, as the original tool did (&le;&nbsp;1.5&nbsp;Mb transcripts).</div>
   </div>
 
-  <div class="sb-heading">Base Editor Type</div>
-  <div class="ctrl-row">
-    <label class="ctrl-lbl">BE Type</label>
-    <select id="be-type-select" onchange="onBeTypeChange()">
-      <option value="">Loading…</option>
-    </select>
+  <div id="panel-seq" style="display:none">
+    <textarea class="seq-input" id="seq-input" placeholder=">my_gene&#10;ATGGCCGAAATTCGT[C]ATGCCC...&#10;&#10;[C] marks the target base" style="min-height:150px"></textarea>
+    <div class="sb-note">FASTA or plain DNA. <strong>UPPERCASE</strong> = coding exon, <strong>lowercase</strong> = intron (frame 0 = first uppercase base). Mark the target base as <strong>[C]</strong> or <strong>[C&gt;T]</strong>, or give its position below. No target &rarr; all guides are listed.</div>
+    <div class="ctrl-row" style="margin-top:8px"><label class="ctrl-lbl" style="min-width:90px">Target pos</label><input type="number" id="target-pos" min="1" placeholder="1-based (optional)"></div>
+    <div class="ctrl-row"><label class="ctrl-lbl" style="min-width:90px">Wanted base</label>
+      <select id="target-alt"><option value="">any</option><option>A</option><option>C</option><option>G</option><option>T</option></select></div>
+    <div class="ctrl-row"><label class="ctrl-lbl" style="min-width:90px">Coding</label>
+      <select id="coding-mode">
+        <option value="auto">Auto-detect</option>
+        <option value="upper">Uppercase = CDS</option>
+        <option value="none">None (consequences unknown)</option>
+      </select></div>
   </div>
 
+  <div class="sb-heading">Base editors</div>
+  <div class="ed-quick">
+    <button onclick="pickEditors('all')">All</button><button onclick="pickEditors('cbe')">CBE</button><button onclick="pickEditors('abe')">ABE</button>
+    <button onclick="pickEditors('ngg')">NGG</button><button onclick="pickEditors('ng')">NG-type</button><button onclick="pickEditors('none')">None</button>
+  </div>
+  <div id="editor-list"></div>
+  <label class="ckbox" style="margin-top:8px"><input type="checkbox" id="custom-on" onchange="onCustomToggle()">Add a custom editor</label>
   <div id="custom-pam-section" class="custom-pam-section">
-    <div style="font-size:11.5px;font-weight:700;color:#56676f;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Custom Parameters</div>
-    <div class="ctrl-row">
-      <label class="ctrl-lbl">PAM</label>
-      <input type="text" id="custom-pam" value="NGG" maxlength="12" style="text-transform:uppercase">
-    </div>
-    <div class="ctrl-row">
-      <label class="ctrl-lbl">Window</label>
-      <input type="text" id="custom-window" value="4-8" placeholder="e.g. 4-8">
-    </div>
-    <div class="ctrl-row">
-      <label class="ctrl-lbl">Guide length</label>
-      <input type="number" id="custom-sglen" value="20" min="17" max="25">
-    </div>
-    <div class="ctrl-row">
-      <label class="ctrl-lbl">Edited base</label>
+    <div class="ctrl-row"><label class="ctrl-lbl">PAM</label><input type="text" id="custom-pam" value="NGG" maxlength="12" style="text-transform:uppercase"></div>
+    <div class="ctrl-row"><label class="ctrl-lbl">Window</label><input type="text" id="custom-window" value="4-8" placeholder="e.g. 4-8"></div>
+    <div class="ctrl-row"><label class="ctrl-lbl">Guide length</label><input type="number" id="custom-sglen" value="20" min="15" max="30"></div>
+    <div class="ctrl-row"><label class="ctrl-lbl">Edited base</label>
       <select id="custom-from-base" onchange="onFromBaseChange()">
-        <option value="C">C (cytosine editors)</option>
-        <option value="A">A (adenine editors)</option>
-        <option value="all">Both C and A</option>
-      </select>
-    </div>
-    <div class="ctrl-row" id="row-to-base">
-      <label class="ctrl-lbl">Result base</label>
-      <select id="custom-to-base">
-        <option value="T">T &nbsp;(C → T, standard CBE)</option>
-        <option value="G">G &nbsp;(C → G editor)</option>
-        <option value="A">A &nbsp;(C → A editor)</option>
-      </select>
-    </div>
+        <option value="C">C (cytosine editors)</option><option value="A">A (adenine editors)</option><option value="all">Both C and A</option>
+      </select></div>
+    <div class="ctrl-row" id="row-to-base"><label class="ctrl-lbl">Result base</label><select id="custom-to-base"></select></div>
   </div>
-
-  <!-- Preset info display -->
-  <div id="be-info" style="display:none;margin-top:8px;padding:8px 10px;background:#FFF1F2;border:1px solid #FECDD3;border-radius:6px;font-size:12.5px;color:#9F1239;line-height:1.6"></div>
 
   <div class="sb-heading">Options</div>
   <div class="ctrl-row">
     <label class="ctrl-lbl">Intron buffer</label>
     <input type="number" id="intron-buf" value="30" min="0" max="200">
   </div>
-  <label class="ckbox">
-    <input type="checkbox" id="filter-gc">Filter GC motifs (avoid C in 5'-GC context)
-  </label>
+  <label class="ckbox"><input type="checkbox" id="filter-gc">Filter GC motifs (skip C preceded by G)</label>
 
   <button class="run-btn" id="run-btn" onclick="runDesign()">Design sgRNAs</button>
+  <div class="sb-note" style="margin-top:10px">Everything is computed in this page. Pasted sequences never leave your browser; gene lookups go straight to the public Ensembl REST API (and ClinVar via NCBI E-utilities if you click the ClinVar button).</div>
 </div>
 
 <!-- MAIN PANEL -->
@@ -221,66 +230,41 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
 
   <div id="status-bar"></div>
 
-  <!-- Results toolbar (hidden until results) -->
   <div id="results-toolbar" class="results-toolbar" style="display:none">
-    <h3 id="results-count">0 guides</h3>
-    <input class="filter-input" id="filter-text" type="text" placeholder="Search…" oninput="applyFilters()">
+    <h3><span id="results-count">0 guides</span><small id="results-title-hint"></small></h3>
+    <input class="filter-input" id="filter-text" type="text" placeholder="Search&hellip;" oninput="applyFilters()">
+    <select class="filter-select" id="filter-editor" onchange="applyFilters()"><option value="">All editors</option></select>
     <select class="filter-select" id="filter-cat" onchange="applyFilters()">
       <option value="">All categories</option>
-      <option value="Silent">Silent</option>
-      <option value="Missense">Missense</option>
-      <option value="Nonsense">Nonsense</option>
-      <option value="Splice-acceptor">Splice-acceptor</option>
-      <option value="Splice-donor">Splice-donor</option>
-      <option value="Intron">Intron</option>
-      <option value="UTR">UTR</option>
-    </select>
-    <select class="filter-select" id="filter-edit" onchange="applyFilters()">
-      <option value="">All edits</option>
-      <option value="C-T" id="filt-ct">C→T</option>
-      <option value="A-G" id="filt-ag">A→G</option>
+      <option value="Silent">Silent</option><option value="Missense">Missense</option><option value="Nonsense">Nonsense</option>
+      <option value="Splice-acceptor">Splice-acceptor</option><option value="Splice-donor">Splice-donor</option>
+      <option value="Intron">Intron</option><option value="UTR">UTR</option>
     </select>
     <select class="filter-select" id="filter-strand" onchange="applyFilters()">
-      <option value="">Both strands</option>
-      <option value="sense">Sense</option>
-      <option value="antisense">Antisense</option>
+      <option value="">Both strands</option><option value="sense">Sense</option><option value="antisense">Antisense</option>
     </select>
-    <button class="download-btn" onclick="downloadTSV()">⬇ Download TSV</button>
+    <button class="download-btn alt" id="btn-clinvar" style="display:none" onclick="annotateClinvar()" title="Look up exact ClinVar matches for the edited bases (NCBI E-utilities, human GRCh38)">ClinVar lookup</button>
+    <button class="download-btn" id="btn-copy" onclick="copyTable()">Copy table</button>
+    <button class="download-btn" onclick="downloadCSV()">&#11015; CSV</button>
+    <button class="download-btn" onclick="downloadPyTSV()" title="Same columns as the original Python tool's sgrna_designs file">&#11015; Python-format TSV</button>
   </div>
 
   <div id="table-wrap" class="table-wrap" style="display:none">
     <table id="results-table">
-      <thead>
-        <tr>
-          <th onclick="sortBy(0)">sgRNA Sequence</th>
-          <th onclick="sortBy(1)">Gene</th>
-          <th onclick="sortBy(2)">Strand</th>
-          <th onclick="sortBy(3)">PAM</th>
-          <th onclick="sortBy(4)">Edit</th>
-          <th onclick="sortBy(5)"># Edits</th>
-          <th onclick="sortBy(6)"># Silent</th>
-          <th onclick="sortBy(7)">Nucleotide Edits</th>
-          <th onclick="sortBy(8)">AA Edits</th>
-          <th onclick="sortBy(9)">Category</th>
-          <th onclick="sortBy(10)">ClinVar</th>
-          <th onclick="sortBy(11)">BsmBI</th>
-          <th onclick="sortBy(12)">4T Flag</th>
-        </tr>
-      </thead>
+      <thead id="results-head"></thead>
       <tbody id="results-body"></tbody>
     </table>
   </div>
 
-  <!-- Empty state -->
   <div id="empty-state" class="empty-state">
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
-      <rect x="8" y="8" width="40" height="40" rx="6" fill="#E2DDD8"/>
-      <rect x="16" y="18" width="24" height="3" rx="1.5" fill="#A8A29E"/>
-      <rect x="16" y="25" width="18" height="3" rx="1.5" fill="#A8A29E"/>
-      <rect x="16" y="32" width="22" height="3" rx="1.5" fill="#A8A29E"/>
+      <rect x="8" y="8" width="40" height="40" rx="6" fill="#d9e0e4"/>
+      <rect x="16" y="18" width="24" height="3" rx="1.5" fill="#8c9ba4"/>
+      <rect x="16" y="25" width="18" height="3" rx="1.5" fill="#8c9ba4"/>
+      <rect x="16" y="32" width="22" height="3" rx="1.5" fill="#8c9ba4"/>
     </svg>
-    <p>Enter a sequence and click <strong>Design sgRNAs</strong></p>
-    <small>Supports both FASTA nucleotide sequences and Ensembl transcript IDs</small>
+    <p>Pick a target and base editors, then click <strong>Design sgRNAs</strong></p>
+    <small>Give a gene and a variant (e.g. BRAF&nbsp;c.1801A&gt;G) or paste a sequence with the target base marked. Each compatible guide is scored for where the target falls in the editing window, and every other editable base in the window is listed as a bystander with its predicted amino-acid change.</small>
   </div>
 
 </div><!-- /main-panel -->
@@ -288,404 +272,1160 @@ tbody td.text{font-family:"Source Sans 3",sans-serif;font-size:13.5px;color:#162
 </div><!-- /shell -->
 
 <script>
-const API = '/api/baseedit';
+// ==== ENGINE START (pure functions, no DOM / network; unit-tested under gjs) ====
+const BEEngine = (function () {
+'use strict';
 
-// ── State ──────────────────────────────────────────────────────
+// Editor table: name, PAM, window (1-based sgRNA positions, 5' end = 1), protospacer length, edit.
+// Copied from get_pam_window_len() in base_editing_guide_designs.py (Hegde & Hanna).
+const BE_TABLE = [
+  ['BE1','NGG','4-8',20,'C-T'], ['BE2','NGG','4-8',20,'C-T'], ['BE3','NGG','4-8',20,'C-T'],
+  ['HF-BE3','NGG','4-8',20,'C-T'], ['BE4','NGG','4-8',20,'C-T'], ['BE4max','NGG','4-8',20,'C-T'],
+  ['BE4-Gam','NGG','4-8',20,'C-T'], ['YE1-BE3','NGG','4-7',20,'C-T'], ['EE-BE3','NGG','5-6',20,'C-T'],
+  ['YE2-BE3','NGG','5-6',20,'C-T'], ['YEE-BE3','NGG','5-6',20,'C-T'], ['VQR-BE3','NGAN','4-11',20,'C-T'],
+  ['VRER-BE3','NGCG','3-10',20,'C-T'], ['SaBE3','NNGRRT','3-12',21,'C-T'], ['SaBE4','NNGRRT','3-12',21,'C-T'],
+  ['SaBE4-Gam','NNGRRT','3-12',21,'C-T'], ['Sa(KKH)-BE3','NNNRRT','3-12',21,'C-T'],
+  ['Target-AID','NGG','2-4',20,'C-T'], ['Target-AID-NG','NG','2-4',20,'C-T'], ['xBE3','NG','4-8',20,'C-T'],
+  ['eA3A-BE3','NG','4-8',20,'C-T'], ['A3A-BE3','NG','4-8',20,'C-T'], ['BE-PLUS','NGG','4-14',20,'C-T'],
+  ['ABE7.9','NGG','5-8',20,'A-G'], ['ABE7.10','NGG','4-7',20,'A-G'], ['xABE','NG','4-7',20,'A-G'],
+  ['ABESa','NNGRRT','6-12',21,'A-G'], ['VQR-ABE','NGA','4-6',20,'A-G'], ['VRER-ABE','NGCG','4-6',20,'A-G'],
+  ['Sa(KKH)-ABE','NNNRRT','6-12',21,'A-G']
+];
+const BE_TYPES = BE_TABLE.map(function (r) { return { name: r[0], pam: r[1], window: r[2], sgLen: r[3], edit: r[4] }; });
+
+const BASECOMP = { A:'T', C:'G', G:'C', T:'A', N:'N', K:'M', M:'K', R:'Y', Y:'R', S:'S', W:'W', B:'V', V:'B', H:'D', D:'H' };
+function revcom(s) {
+  let o = '';
+  for (let i = s.length - 1; i >= 0; i--) {
+    const c = BASECOMP[s.charAt(i)];
+    if (c === undefined) throw new Error('Unsupported base "' + s.charAt(i) + '"');
+    o += c;
+  }
+  return o;
+}
+
+const CODON_MAP = {
+  TTT:'F',TTC:'F',TTA:'L',TTG:'L',CTT:'L',CTC:'L',CTA:'L',CTG:'L',ATT:'I',ATC:'I',ATA:'I',ATG:'M',
+  GTT:'V',GTC:'V',GTA:'V',GTG:'V',TCT:'S',TCC:'S',TCA:'S',TCG:'S',CCT:'P',CCC:'P',CCA:'P',CCG:'P',
+  ACT:'T',ACC:'T',ACA:'T',ACG:'T',GCT:'A',GCC:'A',GCA:'A',GCG:'A',TAT:'Y',TAC:'Y',TAA:'Ter',TAG:'Ter',
+  CAT:'H',CAC:'H',CAA:'Q',CAG:'Q',AAT:'N',AAC:'N',AAA:'K',AAG:'K',GAT:'D',GAC:'D',GAA:'E',GAG:'E',
+  TGT:'C',TGC:'C',TGA:'Ter',TGG:'W',CGT:'R',CGC:'R',CGA:'R',CGG:'R',AGT:'S',AGC:'S',AGA:'R',AGG:'R',
+  GGT:'G',GGC:'G',GGA:'G',GGG:'G'
+};
+const AA1TO3 = { F:'Phe',L:'Leu',I:'Ile',M:'Met',V:'Val',S:'Ser',P:'Pro',T:'Thr',A:'Ala',Y:'Tyr',Ter:'Ter',
+                 H:'His',Q:'Gln',N:'Asn',K:'Lys',D:'Asp',E:'Glu',C:'Cys',W:'Trp',R:'Arg',G:'Gly' };
+
+// ---- Python-slice helpers (Python semantics for negative / out-of-range indices) ----
+function pySlice(s, a, b) {
+  const n = s.length;
+  if (a === undefined) a = 0;
+  if (b === undefined) b = n;
+  if (a < 0) { a += n; if (a < 0) a = 0; } else if (a > n) a = n;
+  if (b < 0) { b += n; if (b < 0) b = 0; } else if (b > n) b = n;
+  return a < b ? s.slice(a, b) : '';
+}
+function pyChar(s, i) { if (i < 0) i += s.length; return s.charAt(i); }
+function rep(c, n) { return n > 0 ? new Array(n + 1).join(c) : ''; }
+
+function getPamPattern(pam) {
+  const code = { N:'ACTG', R:'AG', Y:'CT', S:'GC', W:'AT', K:'GT', M:'AC', B:'CGT', D:'AGT', H:'ACT', V:'ACG' };
+  let pattern = '';
+  for (let i = 0; i < pam.length; i++) {
+    const p = pam.charAt(i);
+    pattern += (code[p] !== undefined) ? '[' + code[p] + ']' : p;
+  }
+  return pattern;
+}
+
+function checkRessite4T(sg) {
+  let res = '', t4 = '';
+  if (sg.indexOf('CGTCTC') >= 0 || sg.indexOf('GAGACG') >= 0 || sg.indexOf('TCTC') === 0 ||
+      sg.indexOf('AGACG') === 0 || (sg.length >= 5 && sg.slice(-5) === 'GAGAC')) res = 'yes';
+  if (sg.indexOf('TTTT') >= 0) t4 = 'yes';
+  return [res, t4];
+}
+
+// ---- Gene model --------------------------------------------------------------------------
+// G = { seq (UPPERCASE, transcript orientation), cdsSeq, cdsMap[idx] (-1 = not CDS), kind[idx] in 'C','U','F','I',
+//       exons [[s,e] ...] CDS exons in idx space (inclusive, transcript order), cdsStartExon, strand (1/-1),
+//       coord(idx) -> coordinate for display, noncoding (bool: no coding annotation at all) }
+// Every index is "transcript-orientation index" so the minus-strand case is handled once, by the builder.
+
+function parseFasta(text) {
+  const recs = [];
+  let cur = null;
+  const lines = String(text).split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i].trim();
+    if (!ln) continue;
+    if (ln.charAt(0) === '>') { cur = { id: ln.slice(1).trim() || ('seq' + (recs.length + 1)), raw: '' }; recs.push(cur); }
+    else {
+      if (!cur) { cur = { id: 'sequence', raw: '' }; recs.push(cur); }
+      cur.raw += ln;
+    }
+  }
+  return recs;
+}
+
+// Strip whitespace/digits, find a target marked as [C] or [C>T] (first marker only). Case of the bases is preserved.
+function prepareSequence(raw) {
+  let out = '', target = null, i = 0;
+  while (i < raw.length) {
+    const ch = raw.charAt(i);
+    if (ch === '[') {
+      const m = /^\[\s*([ACGTacgt])\s*(?:>\s*([ACGTacgt])\s*)?\]/.exec(raw.slice(i));
+      if (!m) throw new Error('Unrecognised target marker near "' + raw.slice(i, i + 8) + '". Use [C] or [C>T].');
+      if (target) throw new Error('More than one [target] marker in one sequence.');
+      target = { idx: out.length, ref: m[1].toUpperCase(), alt: m[2] ? m[2].toUpperCase() : null };
+      out += m[1];
+      i += m[0].length;
+    } else if (/[ACGTNacgtn]/.test(ch)) { out += ch; i++; }
+    else if (/[UuX]/.test(ch)) { throw new Error('Unsupported character "' + ch + '" (DNA A/C/G/T/N only).'); }
+    else if (/[\s\d]/.test(ch)) { i++; }
+    else throw new Error('Unsupported character "' + ch + '" in sequence.');
+  }
+  return { seq: out, target: target };
+}
+
+// Pasted sequence: UPPERCASE = coding exon, lowercase = intron (as in the Python tool). codingMode: 'upper' | 'none'
+function buildGeneFromSeq(mixed, codingMode) {
+  const n = mixed.length;
+  const seq = mixed.toUpperCase();
+  const cdsMap = new Array(n); const kind = new Array(n);
+  for (let i = 0; i < n; i++) { cdsMap[i] = -1; kind[i] = 'I'; }
+  const isUp = function (c) { return c !== c.toLowerCase(); };
+  let hasUpper = false;
+  for (let i = 0; i < n; i++) if (isUp(mixed.charAt(i))) { hasUpper = true; break; }
+  const G = { seq: seq, strand: 1, mode: 'nuc', coord: function (i) { return i; }, cdsStartExon: 1 };
+  if (codingMode === 'none' || !hasUpper) {
+    G.noncoding = true; G.cdsSeq = ''; G.cdsMap = cdsMap; G.kind = kind; G.exons = [[0, n - 1]];
+    return G;
+  }
+  const exons = []; let cds = ''; let i = 0;
+  while (i < n) {
+    if (isUp(mixed.charAt(i))) {
+      let j = i;
+      while (j + 1 < n && isUp(mixed.charAt(j + 1))) j++;
+      exons.push([i, j]);
+      for (let k = i; k <= j; k++) { cdsMap[k] = cds.length + (k - i); kind[k] = 'C'; }
+      cds += seq.slice(i, j + 1);
+      i = j + 1;
+    } else i++;
+  }
+  G.noncoding = false; G.cdsSeq = cds; G.cdsMap = cdsMap; G.kind = kind; G.exons = exons;
+  return G;
+}
+
+// Ensembl transcript. info = lookup/id/{ENST}?expand=1 JSON; [lo,hi] = genomic span (1-based inclusive) of `seq`, which was
+// fetched as sequence/region/.../lo..hi:strand (so seq[0] is the transcript-5' end of the span). cdsSeq = sequence/id type=cds.
+function buildGeneFromEnsembl(info, lo, hi, seq, cdsSeq) {
+  const strand = info.strand;
+  if (!info.Translation || !info.Exon || !info.Exon.length) throw new Error('Transcript has no CDS/exon annotation (not protein-coding?).');
+  seq = seq.toUpperCase();
+  if (seq.length !== hi - lo + 1) throw new Error('Fetched sequence length (' + seq.length + ') does not match requested span (' + (hi - lo + 1) + ').');
+  const toIdx = function (c) { return strand === 1 ? c - lo : hi - c; };
+  const toCoord = function (i) { return strand === 1 ? lo + i : hi - i; };
+  const n = seq.length;
+  const cdsMap = new Array(n), kind = new Array(n);
+  const txStart = info.start, txEnd = info.end;
+  for (let i = 0; i < n; i++) {
+    cdsMap[i] = -1;
+    const c = toCoord(i);
+    kind[i] = (c < txStart || c > txEnd) ? 'F' : 'I';
+  }
+  const exons = info.Exon.slice().sort(function (a, b) { return strand === 1 ? a.start - b.start : b.start - a.start; });
+  const tS = info.Translation.start, tE = info.Translation.end;
+  let off = 0; const cdsExons = []; let cdsStartExon = null;
+  exons.forEach(function (ex, ei) {
+    const a = Math.max(lo, ex.start), b = Math.min(hi, ex.end);
+    for (let c = a; c <= b; c++) { const i = toIdx(c); if (kind[i] === 'I') kind[i] = 'U'; }
+    const s = Math.max(ex.start, tS), e = Math.min(ex.end, tE);
+    if (s <= e) {
+      if (cdsStartExon === null) cdsStartExon = ei + 1;
+      const i1 = toIdx(strand === 1 ? s : e), i2 = toIdx(strand === 1 ? e : s);   // i1 <= i2 in transcript order
+      cdsExons.push([i1, i2]);
+      for (let c = Math.max(s, lo); c <= Math.min(e, hi); c++) {
+        const cp = off + (strand === 1 ? c - s : e - c);
+        const i = toIdx(c); cdsMap[i] = cp; kind[i] = 'C';
+      }
+      off += e - s + 1;
+    }
+  });
+  const warn = [];
+  let ok = true;
+  if (off !== cdsSeq.length) { ok = false; warn.push('CDS length from exon/translation coordinates (' + off + ') differs from Ensembl CDS sequence (' + cdsSeq.length + '); coding consequences disabled.'); }
+  if (cdsSeq.length % 3 !== 0) warn.push('CDS length is not a multiple of 3 (incomplete transcript?); check frame.');
+  const G = { seq: seq, strand: strand, mode: 'tid', coord: toCoord, toIdx: toIdx, cdsSeq: cdsSeq.toUpperCase(), cdsMap: cdsMap, kind: kind,
+              exons: cdsExons, cdsStartExon: cdsStartExon || 1, noncoding: !ok, warnings: warn, lo: lo, hi: hi,
+              cdsSegments: exons.map(function (ex) { return [ex.start, ex.end]; }) };
+  if (!ok) { G.cdsMap = cdsMap.map(function () { return -1; }); G.kind = kind.map(function (k) { return k === 'C' ? 'I' : k; }); }
+  G.cdsOffsets = cdsOffsetsFromInfo(info);
+  return G;
+}
+
+// [segStartCoord, segEndCoord, cdsOffset] for every CDS segment, in transcript order
+function cdsOffsetsFromInfo(info) {
+  const strand = info.strand, tS = info.Translation.start, tE = info.Translation.end;
+  const exons = info.Exon.slice().sort(function (a, b) { return strand === 1 ? a.start - b.start : b.start - a.start; });
+  const out = []; let o = 0;
+  exons.forEach(function (ex) {
+    const s = Math.max(ex.start, tS), e = Math.min(ex.end, tE);
+    if (s <= e) { out.push([s, e, o]); o += e - s + 1; }
+  });
+  return out;
+}
+
+// c.N (1-based CDS position) -> genomic coordinate (GRCh38 etc.), or null if outside the CDS
+function cdsPosToCoord(offsets, strand, n1) {
+  const n0 = n1 - 1;
+  for (let i = 0; i < offsets.length; i++) {
+    const s = offsets[i][0], e = offsets[i][1], o = offsets[i][2];
+    if (n0 >= o && n0 < o + (e - s + 1)) return strand === 1 ? s + (n0 - o) : e - (n0 - o);
+  }
+  return null;
+}
+
+// Target text -> spec. Accepts  c.1801A>G | c.1801+5G>A | c.1801-2A>G | 1801A>G | 7:140753336 | chr7:140753336:A>T (genomic, + strand)
+function parseTargetSpec(text) {
+  const t = String(text).trim();
+  if (!t) return null;
+  let m = /^(?:chr)?([0-9]{1,2}|X|Y|MT?)\s*:\s*([0-9,]+)\s*(?::|\s)?\s*(?:([ACGT])\s*>\s*([ACGT]))?$/i.exec(t);
+  if (m) return { type: 'g', chr: m[1].toUpperCase(), pos: parseInt(m[2].replace(/,/g, ''), 10), ref: m[3] ? m[3].toUpperCase() : null, alt: m[4] ? m[4].toUpperCase() : null };
+  m = /^(?:c\.)?([0-9]+)\s*([+-][0-9]+)?\s*(?:([ACGT])\s*>\s*([ACGT])|([ACGT]))?$/i.exec(t);
+  if (m) return { type: 'c', n: parseInt(m[1], 10), off: m[2] ? parseInt(m[2], 10) : 0,
+                  ref: (m[3] || m[5]) ? (m[3] || m[5]).toUpperCase() : null, alt: m[4] ? m[4].toUpperCase() : null };
+  throw new Error('Could not read target "' + t + '". Use c.1801A>G, c.1801+5G>A, or chr7:140753336 A>T (GRCh38, + strand).');
+}
+
+// spec + transcript info -> {coord, ref, alt} with ref/alt in TRANSCRIPT orientation (null when not given)
+function resolveTargetCoord(info, spec) {
+  const strand = info.strand;
+  const flip = function (b) { return b ? (strand === 1 ? b : revcom(b)) : null; };
+  if (spec.type === 'g') {
+    if (String(info.seq_region_name).toUpperCase() !== spec.chr) throw new Error('Target is on chr' + spec.chr + ' but this transcript is on chr' + info.seq_region_name + '.');
+    if (spec.pos < info.start || spec.pos > info.end) throw new Error('Position ' + spec.pos + ' lies outside transcript ' + info.id + ' (' + info.start + '-' + info.end + ').');
+    return { coord: spec.pos, ref: flip(spec.ref), alt: flip(spec.alt) };
+  }
+  const base = cdsPosToCoord(cdsOffsetsFromInfo(info), strand, spec.n);
+  if (base === null) throw new Error('c.' + spec.n + ' is outside the CDS of ' + info.id + ' (CDS length ' + cdsLengthFromInfo(info) + '). UTR positions: use genomic coordinates.');
+  const coord = base + (strand === 1 ? spec.off : -spec.off);
+  return { coord: coord, ref: spec.ref, alt: spec.alt };
+}
+function cdsLengthFromInfo(info) { const o = cdsOffsetsFromInfo(info); if (!o.length) return 0; const l = o[o.length - 1]; return l[2] + l[1] - l[0] + 1; }
+
+// ---- Per-position annotation of an sgRNA (get_sgrna_translated_seq) -----------------------------
+// Returns arrays indexed by sgRNA position k = 1..L: base[k], val[k]; and map "aa_frame" -> k for coding positions.
+function nearestExonIndex(G, idx) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < G.exons.length; i++) {
+    const e = G.exons[i];
+    const d = idx < e[0] ? e[0] - idx : (idx > e[1] ? idx - e[1] : 0);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+// get_sgrna_translated_seq(). Returns arrays indexed by sgRNA position k = 1..L: base[k], val[k]; coding["aa_frame"] -> k.
+// Intronic positions are labelled relative to the NEAREST CDS exon (the Python tool labels relative to the exon whose
+// +/- buffer window it is scanning; identical except where two windows overlap, which Python reports as duplicate rows).
+function sgrnaTranslate(G, sgrnaForTrans, startIdx, strandName) {
+  const L = sgrnaForTrans.length;
+  const base = new Array(L + 1), val = new Array(L + 1); const coding = {};
+  for (let i = 0; i < L; i++) {
+    const idx = startIdx + i;
+    const k = (strandName === 'sense') ? i + 1 : L - i;
+    base[k] = sgrnaForTrans.charAt(i);
+    const cm = G.cdsMap[idx];
+    let v;
+    if (G.noncoding) v = '0_N';
+    else if (cm >= 0) { v = (Math.floor(cm / 3) + 1) + '_' + (cm % 3); if (coding[v] === undefined) coding[v] = k; }
+    else if (G.kind[idx] === 'U') v = '0_U';
+    else if (G.kind[idx] === 'F') v = '0_FS';
+    else {
+      const ei = nearestExonIndex(G, idx), e = G.exons[ei], label = 'Exon' + (G.cdsStartExon + ei);
+      v = idx < e[0] ? '0_' + label + ':-' + (e[0] - idx) : '0_' + label + ':+' + (idx - e[1]);
+    }
+    val[k] = v;
+  }
+  return { base: base, val: val, coding: coding, len: L };
+}
+
+function filterGcMotifs(sgrnaContext, contextIndex, strandName) {
+  if (strandName === 'sense') { if (pyChar(sgrnaContext, contextIndex - 1) === 'G') return false; }
+  else { if (pyChar(sgrnaContext, sgrnaContext.length - contextIndex - 2) === 'G') return false; }
+  return true;
+}
+function filterGcMotifsForAa(strandName, sgrnaContext, codonStart, k) {
+  if (strandName === 'sense') { if (pyChar(sgrnaContext, codonStart + k - 1) === 'G') return false; }
+  else { if (pyChar(sgrnaContext, sgrnaContext.length - (codonStart + k) - 2) === 'G') return false; }
+  return true;
+}
+
+// get_edits(): returns {editMap (Map key->value, insertion ordered), numSilent, numStop, error, alleles}
+function getEdits(G, context, win, edit, trans, j, strandName, pamLen, ws, we, filterGc, sgrnaContext) {
+  const editMap = new Map();
+  let numSilent = 0, numStop = 0, error = '';
+  let editNuc = edit.split('-')[0], editTo = edit.split('-')[1];
+  let contextIndexTrack = 0;
+  if (strandName === 'antisense') {
+    editNuc = revcom(editNuc); editTo = revcom(editTo);
+    contextIndexTrack = trans.len - j + pamLen + 3;
+  }
+  for (let i = 0; i < win.length; i++) {
+    const n = win.charAt(i);
+    if (n === editNuc) {
+      let kpos, nucEditPos, contextIndex;
+      if (strandName === 'sense') { kpos = j + 1; nucEditPos = editNuc + (j + 1); contextIndex = j + 4; }
+      else { kpos = j; nucEditPos = revcom(editNuc) + j; contextIndex = contextIndexTrack; }
+      const sp = trans.val[kpos].split('_');
+      const aaNum = sp[0], frame = sp[1];
+      const proceed = filterGc ? filterGcMotifs(sgrnaContext, contextIndex, strandName) : true;
+      if (proceed) {
+        let codonStart = 0, oldCodon = '';
+        if (frame === '0') { codonStart = contextIndex; oldCodon = pySlice(context, codonStart, codonStart + 3); }
+        else if (frame === '1') { codonStart = contextIndex - 1; oldCodon = pySlice(context, codonStart, codonStart + 3); }
+        else if (frame === '2') { codonStart = contextIndex - 2; oldCodon = pySlice(context, codonStart, codonStart + 3); }
+        if (oldCodon !== '') {
+          if (CODON_MAP[oldCodon] === undefined) {
+            return { editMap: new Map(), numSilent: 0, numStop: 0, error: 'Codon ' + oldCodon + ' not standard codon' };
+          }
+          const oldAa = CODON_MAP[oldCodon];
+          const oldAa3 = AA1TO3[oldAa];
+          const newCodon = []; const editIndices = [];
+          for (let k = 0; k < oldCodon.length; k++) {
+            const x = oldCodon.charAt(k);
+            if (x === editNuc) {
+              const motifCheck = filterGc ? filterGcMotifsForAa(strandName, sgrnaContext, codonStart, k) : true;
+              if (motifCheck) {
+                const tk = aaNum + '_' + k;
+                if (trans.coding[tk] !== undefined) {
+                  const nucIndex = trans.coding[tk];
+                  if (nucIndex >= ws && nucIndex <= we) { newCodon.push(editTo); editIndices.push(nucIndex + '-' + k); }
+                  else newCodon.push(x);
+                } else newCodon.push(x);
+              } else newCodon.push(x);
+            } else newCodon.push(x);
+          }
+          const newCodonS = newCodon.join('');
+          const newAa = CODON_MAP[newCodonS];
+          if (newAa === undefined) return { editMap: new Map(), numSilent: 0, numStop: 0, error: 'Edited codon ' + newCodonS + ' not standard codon' };
+          const newAa3 = AA1TO3[newAa];
+          const aaEdit = oldAa3 + aaNum + newAa3;
+          editIndices.sort(function (a, b) { return parseInt(a.split('-')[0], 10) - parseInt(b.split('-')[0], 10); });
+          const nucKey = (strandName === 'antisense' ? revcom(editNuc) : editNuc) + '_' + editIndices.join('_');
+          if (!editMap.has(nucKey)) {
+            let cat;
+            if (oldAa === newAa) { cat = 'Silent'; numSilent++; }
+            else if (oldAa !== 'Ter' && newAa === 'Ter') { cat = 'Nonsense'; numStop++; }
+            else cat = 'Missense';
+            editMap.set(nucKey, aaEdit + '_' + cat + '_' + oldCodon + '_' + newCodonS);
+          }
+        } else {
+          const nk = nucEditPos.charAt(0) + '_' + nucEditPos.slice(1) + '-' + frame;
+          if (!editMap.has(nk)) {
+            if (frame.indexOf('Exon') >= 0) {
+              const d = frame.split(':')[1];
+              let cat;
+              if (d === '-1' || d === '-2') cat = 'Splice-acceptor';
+              else if (d === '+1' || d === '+2') cat = 'Splice-donor';
+              else cat = 'Intron';
+              editMap.set(nk, frame + '_' + cat);
+            } else if (frame === 'U') editMap.set(nk, 'utr_UTR');
+            else if (frame === 'FS') editMap.set(nk, 'flankseq_Flanking');
+            else if (frame === 'N') editMap.set(nk, 'unknown_Unknown');
+          }
+        }
+      }
+    }
+    if (strandName === 'sense') j += 1; else { j -= 1; contextIndexTrack += 1; }
+  }
+  const gs = G.strand;
+  return { editMap: editMap, numSilent: numSilent, numStop: numStop, error: error,
+           tRef: editNuc, tAlt: editTo, gRef: gs === 1 ? editNuc : revcom(editNuc), gAlt: gs === 1 ? editTo : revcom(editTo) };
+}
+
+function editMapEntries(editMap) {
+  // sorted like get_print_edits(); also parsed into structured entries
+  const keys = Array.from(editMap.keys()).sort(function (a, b) {
+    return parseInt(a.split('_')[1].split('-')[0], 10) - parseInt(b.split('_')[1].split('-')[0], 10);
+  });
+  return keys.map(function (k) {
+    const v = editMap.get(k); const vals = v.split('_'); const parts = k.split('_');
+    const positions = [], frames = [];
+    for (let i = 1; i < parts.length; i++) { const p = parts[i].split('-'); positions.push(parseInt(p[0], 10)); frames.push(parts[i].slice(parts[i].indexOf('-') + 1)); }
+    return { key: k, base: parts[0], positions: positions, frames: frames, aaEdit: vals[0], cat: vals[1],
+             oldCodon: vals.length > 2 ? vals[2] : '', newCodon: vals.length > 2 ? vals[3] : '' };
+  });
+}
+
+function getPrintEdits(editMap) {
+  let nuc = '', aa = '', cat = '', oc = '', nc = '', n = 0;
+  editMapEntries(editMap).forEach(function (en) {
+    const v = editMap.get(en.key);
+    if (v.indexOf('_') >= 0) {
+      const vals = v.split('_');
+      aa += vals[0] + ';'; cat += vals[1] + ';';
+      if (vals.length > 2) { oc += vals[2] + ';'; nc += vals[3] + ';'; }
+    } else aa += v + ';';
+    const ne = en.key.split('_');
+    nuc += ne[0];
+    for (let i = 1; i < ne.length; i++) nuc += '_' + ne[i].split('-')[0];
+    nuc += ';'; n++;
+  });
+  return { nuc: nuc, aa: aa, oldCodon: oc, newCodon: nc, cat: cat, n: n };
+}
+
+// get_context_for_trans(); idx space. Returns {ctx, cdsPos ('' or int), iCount, err}
+function getContextForTrans(G, ctIndex, ctCheck, ctxLen) {
+  let out = '', flag = 0, iCount = 0, cdsPos = '', err = '';
+  while (ctIndex < ctCheck) {
+    const cm = G.cdsMap[ctIndex];
+    if (cm >= 0) {
+      if (flag === 0) { cdsPos = cm; flag = 1; }
+      const s = pySlice(G.cdsSeq, cm, cm + (ctxLen - out.length));
+      if (s.length === 0) { err = 'CDS sequence shorter than annotated CDS'; break; }
+      out += s; ctIndex += s.length;
+    } else if (G.kind[ctIndex] === 'U') { out += 'U'; ctIndex += 1; }
+    else if (G.kind[ctIndex] === 'F') { out += 'F'; ctIndex += 1; }
+    else { out += 'I'; if (flag === 0) iCount += 1; ctIndex += 1; }
+  }
+  return { ctx: out, cdsPos: cdsPos, iCount: iCount, err: err };
+}
+
+// ---- design_sgrnas() -----------------------------------------------------------------------------
+// P = {pam, window:'4-8', sgLen, intronBuffer, filterGc}; edit = 'C-T'; opts = {posMin, posMax} (idx of guide scan start; optional)
+function designSgrnas(G, P, edit, opts) {
+  opts = opts || {};
+  const pam = P.pam, pamLen = pam.length, sgLen = P.sgLen, seq = G.seq;
+  const ws = parseInt(P.window.split('-')[0], 10), we = parseInt(P.window.split('-')[1], 10);
+  const guides = [], errors = [], seen = {};
+  const reFwd = new RegExp(getPamPattern(pam)), reRev = new RegExp(getPamPattern(revcom(pam)));
+  const L = sgLen + pamLen + 7;           // length of sgrna_context
+  const maxPos = seq.length - (pamLen + sgLen + 4);
+  for (let ei = 0; ei < G.exons.length; ei++) {
+    const e = G.exons[ei];
+    let pos, posEnd;
+    if (G.mode === 'tid') { pos = e[0] - P.intronBuffer; posEnd = e[1] + P.intronBuffer; }
+    else { pos = e[0] + 4; posEnd = e[1]; }
+    if (pos < 4) pos = 4;
+    if (opts.posMin !== undefined && pos < opts.posMin) pos = opts.posMin;
+    for (; pos < posEnd && pos <= maxPos; pos++) {
+      if (opts.posMax !== undefined && pos > opts.posMax) break;
+      const context = seq.substr(pos - 4, sgLen + pamLen + 8);
+      if (context.length !== sgLen + pamLen + 8) continue;
+      if (/[^ACGT]/.test(context)) continue;
+      const target = seq.substr(pos, pamLen + sgLen);
+      const start = target.substr(0, pamLen), finish = target.substr(sgLen, pamLen);
+      const strands = [];
+      if (reRev.test(start)) strands.push('antisense');
+      if (reFwd.test(finish)) strands.push('sense');
+      for (let si = 0; si < strands.length; si++) {
+        const sname = strands[si];
+        const dkey = sname + ':' + pos;
+        if (seen[dkey]) continue;      // same guide reached from two neighbouring exon windows: keep the first
+        seen[dkey] = true;
+        let sgrnaForTrans, sgrna, sgrnaPam, sgrnaContext, sgrnaStartPos, sgrnaEndPos, ctIndex, ctCheck;
+        if (sname === 'antisense') {
+          sgrnaForTrans = target.substr(pamLen, sgLen); sgrna = revcom(sgrnaForTrans);
+          sgrnaPam = revcom(target.substr(0, pamLen));
+          sgrnaContext = revcom(seq.slice(pos - 3, pos + pamLen + sgLen + 4));
+          sgrnaStartPos = pos + pamLen; sgrnaEndPos = pos + sgLen + pamLen - 1;
+          ctIndex = pos - 3; ctCheck = pos + sgLen + pamLen + 4;
+        } else {
+          sgrna = target.substr(0, sgLen); sgrnaForTrans = sgrna;
+          sgrnaPam = target.substr(sgLen, pamLen);
+          sgrnaContext = seq.slice(pos - 4, pos + sgLen + pamLen + 3);
+          sgrnaStartPos = pos; sgrnaEndPos = pos + sgLen - 1;
+          ctIndex = pos - 4; ctCheck = pos + sgLen + pamLen + 3;
+        }
+        const rf = checkRessite4T(sgrna);
+        let error = '';
+        const cf = getContextForTrans(G, ctIndex, ctCheck, sgrnaContext.length);
+        let ctx = cf.ctx;
+        if (cf.err) { ctx = ''; error = cf.err; }
+        else if (/^F*$/.test(ctx)) { ctx = ''; error = 'Entire context in flanking sequence'; }
+        if (ctx.indexOf('I') >= 0) {
+          const csIdx = (sname === 'antisense') ? pos - 3 : pos - 4;
+          const ceIdx = pos + pamLen + sgLen + 3;
+          const cs = G.cdsMap[csIdx], ce = G.cdsMap[ceIdx];
+          const cdsLen = G.cdsSeq.length, tot = sgLen + pamLen + 7;
+          if (cs >= 0) {
+            if (cs + tot <= cdsLen) ctx = pySlice(G.cdsSeq, cs, cs + tot);
+            else { ctx = pySlice(G.cdsSeq, cs, cdsLen); ctx = ctx + rep('U', tot - ctx.length); }
+          } else if (ce >= 0) {
+            if (sname === 'antisense') {
+              if (ce - sgLen - pamLen - 6 >= 0) ctx = pySlice(G.cdsSeq, ce - sgLen - pamLen - 6, ce + 1);
+              else { ctx = pySlice(G.cdsSeq, 0, ce + 1); ctx = rep('U', tot - ctx.length) + ctx; }
+            } else {
+              if (ce - pamLen - sgLen - 7 >= 0) ctx = pySlice(G.cdsSeq, ce - pamLen - sgLen - 7, ce);
+              else { ctx = pySlice(G.cdsSeq, 0, ce); ctx = rep('U', tot - ctx.length) + ctx; }
+            }
+          } else {
+            if (cf.cdsPos !== '') ctx = pySlice(G.cdsSeq, cf.cdsPos - cf.iCount, cf.cdsPos - cf.iCount + sgrnaContext.length);
+            else ctx = sgrnaContext;
+          }
+        }
+        if (G.noncoding && ctx !== '') ctx = sgrnaContext;   // no coding annotation: context is never used for codons
+        if (ctx === '') {
+          if (error === '') error = 'No context_for_trans found';
+          errors.push({ sgrna: sgrna, strand: sname, error: error });
+          continue;
+        }
+        const sgGenPos = G.coord(sname === 'antisense' ? sgrnaEndPos : sgrnaStartPos);
+        const trans = sgrnaTranslate(G, sgrnaForTrans, sgrnaStartPos, sname);
+        // get_edit_info()
+        let sgWin = sgrna.slice(ws - 1, we); let j0 = ws - 1;
+        if (sname === 'antisense') { sgWin = revcom(sgWin); j0 = we; }
+        const ed = getEdits(G, ctx, sgWin, edit, trans, j0, sname, pamLen, ws, we, P.filterGc, sgrnaContext);
+        if (ed.error) { errors.push({ sgrna: sgrna, strand: sname, error: ed.error }); continue; }
+        const pe = getPrintEdits(ed.editMap);
+        guides.push({
+          sgrna: sgrna, sgrnaContext: sgrnaContext, strand: sname, pam: sgrnaPam, edit: edit,
+          pos: pos, pamLen: pamLen, sgLen: sgLen, window: P.window, ws: ws, we: we,
+          sgGenPos: sgGenPos, tRef: ed.tRef, tAlt: ed.tAlt, gRef: ed.gRef, gAlt: ed.gAlt,
+          nEdits: pe.n, nSilent: ed.numSilent, nStop: ed.numStop, nucEdits: pe.nuc, aaEdits: pe.aa, cat: pe.cat,
+          oldCodon: pe.oldCodon, newCodon: pe.newCodon, edits: editMapEntries(ed.editMap),
+          resFlag: rf[0], t4Flag: rf[1]
+        });
+      }
+    }
+  }
+  return { guides: guides, errors: errors };
+}
+
+// ---- Target scoring / bystanders (NEW; not in the Python tool) ------------------------------------
+// transcript-index of sgRNA position k (1-based from the 5' end of the protospacer)
+function guideIdxOfPos(g, k) { return g.strand === 'sense' ? g.pos + k - 1 : g.pos + g.pamLen + g.sgLen - k; }
+function guidePosOfIdx(g, idx) { return g.strand === 'sense' ? idx - g.pos + 1 : g.pos + g.pamLen + g.sgLen - idx; }
+
+function placementScore(k, ws, we) {
+  const center = (ws + we) / 2, half = (we - ws) / 2 + 1;
+  return Math.max(0, 1 - Math.abs(k - center) / half);
+}
+const BYSTANDER_WEIGHT = { Silent: 0.05, Intron: 0.1, UTR: 0.1, Flanking: 0.1, Missense: 0.5, Nonsense: 0.5,
+                           'Splice-acceptor': 0.5, 'Splice-donor': 0.5, Unknown: 0.5 };
+const SAME_CODON_WEIGHT = 0.25, FLAG_PENALTY = 0.25;
+
+// target = {idx (transcript-orientation index), alt (optional, transcript orientation)}
+// Returns null if the guide cannot make the requested edit on that base.
+function scoreGuideForTarget(G, g, target) {
+  const k = guidePosOfIdx(g, target.idx);
+  if (k < g.ws || k > g.we) return null;
+  const refT = G.seq.charAt(target.idx);
+  const from = g.tRef, to = g.tAlt;   // transcript-orientation change made by this guide
+  if (refT !== from) return null;
+  if (target.alt && target.alt !== to) return null;
+  const tEntry = g.edits.filter(function (en) { return en.positions.indexOf(k) >= 0; })[0];
+  if (!tEntry) return null;            // blocked by the GC-motif filter
+  const byst = []; let pen = 0;
+  g.edits.forEach(function (en) {
+    const sameCodon = (en === tEntry);
+    en.positions.forEach(function (p, ix) {
+      if (p === k) return;
+      const w = sameCodon ? SAME_CODON_WEIGHT : (BYSTANDER_WEIGHT[en.cat] !== undefined ? BYSTANDER_WEIGHT[en.cat] : 0.5);
+      pen += w;
+      byst.push({ pos: p, idx: guideIdxOfPos(g, p), base: g.strand === 'sense' ? from : revcom(from), sameCodon: sameCodon,
+                  aaEdit: en.aaEdit, cat: en.cat, frame: en.frames[ix] });
+    });
+  });
+  byst.sort(function (a, b) { return a.pos - b.pos; });
+  // consequence if ONLY the target base were edited (differs from tEntry when same-codon bystanders exist)
+  let targetOnly = null;
+  const tix = tEntry.positions.indexOf(k), fr = parseInt(tEntry.frames[tix], 10);
+  if (tEntry.oldCodon && !isNaN(fr)) {
+    const nc = tEntry.oldCodon.slice(0, fr) + to + tEntry.oldCodon.slice(fr + 1);
+    const na = CODON_MAP[nc], oa = CODON_MAP[tEntry.oldCodon];
+    const num = /\d+/.exec(tEntry.aaEdit)[0];
+    targetOnly = { aaEdit: AA1TO3[oa] + num + AA1TO3[na], cat: oa === na ? 'Silent' : (oa !== 'Ter' && na === 'Ter' ? 'Nonsense' : 'Missense') };
+  }
+  const place = placementScore(k, g.ws, g.we);
+  const flags = (g.resFlag ? 1 : 0) + (g.t4Flag ? 1 : 0);
+  return { k: k, place: place, tEntry: tEntry, targetOnly: targetOnly, bystanders: byst, penalty: pen, flagPenalty: flags * FLAG_PENALTY,
+           score: place - pen - flags * FLAG_PENALTY };
+}
+
+return { BE_TYPES: BE_TYPES, revcom: revcom, CODON_MAP: CODON_MAP, AA1TO3: AA1TO3, pySlice: pySlice, getPamPattern: getPamPattern,
+         parseFasta: parseFasta, prepareSequence: prepareSequence, buildGeneFromSeq: buildGeneFromSeq,
+         buildGeneFromEnsembl: buildGeneFromEnsembl, cdsPosToCoord: cdsPosToCoord, cdsOffsetsFromInfo: cdsOffsetsFromInfo,
+         parseTargetSpec: parseTargetSpec, resolveTargetCoord: resolveTargetCoord, cdsLengthFromInfo: cdsLengthFromInfo, designSgrnas: designSgrnas,
+         scoreGuideForTarget: scoreGuideForTarget, guideIdxOfPos: guideIdxOfPos, guidePosOfIdx: guidePosOfIdx,
+         placementScore: placementScore, checkRessite4T: checkRessite4T };
+})();
+// ==== ENGINE END ====
+
+// ==== APP START (UI, Ensembl / NCBI calls) ====
+const ENSEMBL_REST = 'https://rest.ensembl.org';
+const EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
+const TARGET_FLANK = 120;          // bp either side of the target fetched from Ensembl
+const MAX_SCAN_BP = 1500000;       // whole-transcript scan guard
+const MAX_ROWS_KEPT = 60000;
+const MAX_ROWS_DRAWN = 1500;
+
 let S = {
-  mode: 'fasta',
-  beTypes: [],
-  allResults: [],     // full unfiltered results
-  filtered: [],       // after filters
-  sortCol: -1,
-  sortDir: 1,
-  editLabel: null,    // e.g. 'C→G' when custom edit is set; null = use backend label
+  mode: 'ens',                     // 'ens' | 'seq'
+  selectedTx: '',                  // ENST chosen in the transcript browser
+  rows: [], filtered: [], hasTarget: false, human: false, clinvarDone: false,
+  sortCol: -1, sortDir: 1, lastGene: null
 };
 
-// ── Init ───────────────────────────────────────────────────────
-(async function init() {
-  try {
-    const res = await fetch(`${API}/be-types`);
-    S.beTypes = await res.json();
-    const sel = document.getElementById('be-type-select');
-    sel.innerHTML = '<option value="custom">Custom (manual PAM/window)</option>';
-    S.beTypes.forEach(be => {
-      const opt = document.createElement('option');
-      opt.value = be.name;
-      opt.textContent = `${be.name}  (${be.pam}, win ${be.window}, ${be.edit})`;
-      sel.appendChild(opt);
-    });
-    // Default to Custom
-    sel.value = 'custom';
-    onBeTypeChange();
-  } catch(e) {
-    setStatus('Not available on this public site: guide design needs a server.', 'err');
-  }
-})();
+const COLS_TARGET = [
+  ['rank', 'Rank', 1], ['editor', 'Editor', 0], ['sgrnaHtml', 'sgRNA 5\u2032\u21923\u2032', 0, 'sgrna'], ['strand', 'Strand', 0], ['pam', 'PAM', 0],
+  ['k', 'Target pos', 1], ['placeText', 'Placement', 1, 'place'], ['score', 'Score', 1], ['nByst', '# Bystanders', 1],
+  ['bystText', 'Bystander edits (same base type, in window)', 0], ['targetText', 'Predicted edit at target', 0],
+  ['flags', 'Flags', 0], ['clinvar', 'ClinVar (exact change)', 0], ['position', 'Position', 0]
+];
+const COLS_SCAN = [
+  ['editor', 'Editor', 0], ['sgrnaHtml', 'sgRNA 5\u2032\u21923\u2032', 0, 'sgrna'], ['gene', 'Sequence / gene', 0], ['strand', 'Strand', 0], ['pam', 'PAM', 0],
+  ['editLabel', 'Edit', 0], ['nEdits', '# Edits', 1], ['nSilent', '# Silent', 1], ['nucEdits', 'Nucleotide edits', 0], ['aaEdits', 'AA edits', 0],
+  ['cat', 'Category', 0], ['flags', 'Flags', 0], ['position', 'Position', 0]
+];
+const PY_HEADER = ['sgRNA sequence', 'sgRNA context sequence', 'Gene Symbol', 'Ensembl Gene ID', 'Ensembl transcript ID', 'Gene strand',
+  'Genome assembly', 'Transcript reference allele', 'Transcript alternate allele', 'Genome reference allele', 'Genome alternate allele',
+  'Chromosome', 'sgrna genomic position', 'sgRNA Strand', 'PAM', 'Edit', '# edits', '#silent edits', 'Nucleotide edits',
+  'Amino acid edits', 'Mutation category', 'Clinical significance', 'BsmBI flag', '4T flag'];
 
-// ── From-base change: update To-base options and visibility ────
-function onFromBaseChange() {
-  const from = document.getElementById('custom-from-base').value;
-  const toSel = document.getElementById('custom-to-base');
-  const toRow = document.getElementById('row-to-base');
-
-  if (from === 'all') {
-    toRow.style.display = 'none';
-    return;
-  }
-  toRow.style.display = '';
-  const prev = toSel.value;
-
-  if (from === 'C') {
-    toSel.innerHTML = `
-      <option value="T">T &nbsp;(C → T, standard CBE)</option>
-      <option value="G">G &nbsp;(C → G editor)</option>
-      <option value="A">A &nbsp;(C → A editor)</option>`;
-    // keep previous selection if it still makes sense
-    if (['T','G','A'].includes(prev)) toSel.value = prev;
-  } else {
-    toSel.innerHTML = `
-      <option value="G">G &nbsp;(A → G, standard ABE)</option>
-      <option value="C">C &nbsp;(A → C editor)</option>
-      <option value="T">T &nbsp;(A → T editor)</option>`;
-    if (['G','C','T'].includes(prev)) toSel.value = prev;
-  }
+function $(id) { return document.getElementById(id); }
+function escHtml(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function setStatus(msg, type) {
+  const cls = type === 'err' ? 'banner-err' : type === 'warn' ? 'banner-warn' : type === 'ok' ? 'banner-ok' : 'banner-info';
+  $('status-bar').innerHTML = '<div class="banner ' + cls + '">' + msg + '</div>';
+}
+function addNote(msg, type) {
+  const cls = type === 'err' ? 'banner-err' : type === 'warn' ? 'banner-warn' : type === 'ok' ? 'banner-ok' : 'banner-info';
+  $('status-bar').insertAdjacentHTML('beforeend', '<div class="banner ' + cls + '">' + msg + '</div>');
 }
 
-// ── Mode toggle ────────────────────────────────────────────────
+// ---------- network ----------------------------------------------------------------------------
+// fetch with timeout, retry on 429/5xx (honours Retry-After), readable errors.
+async function netFetch(url, opts, label, tries) {
+  tries = tries || 4;
+  let lastErr = null;
+  for (let a = 0; a < tries; a++) {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(function () { ctl.abort(); }, 45000) : null;
+    try {
+      const r = await fetch(url, Object.assign({}, opts || {}, ctl ? { signal: ctl.signal } : {}));
+      if (timer) clearTimeout(timer);
+      if (r.ok) return r;
+      if (r.status === 429 || r.status >= 500) {
+        const ra = parseFloat(r.headers.get('Retry-After'));
+        const wait = (isFinite(ra) ? ra * 1000 : 1000 * Math.pow(2, a)) + 250;
+        lastErr = new Error(label + ' is rate-limiting or temporarily unavailable (HTTP ' + r.status + ')');
+        if (a < tries - 1) { setStatus('<span class="spinner"></span>' + escHtml(label) + ' busy (HTTP ' + r.status + '), retrying in ' + Math.ceil(wait / 1000) + ' s\u2026', 'info'); await sleep(wait); continue; }
+        throw lastErr;
+      }
+      let msg = '';
+      try { const j = await r.clone().json(); msg = j.error || ''; } catch (e) { try { msg = (await r.text()).slice(0, 160); } catch (e2) { msg = r.statusText; } }
+      const err = new Error(label + ' error ' + r.status + (msg ? ': ' + msg : ''));
+      err.httpStatus = r.status; err.final = true;
+      throw err;
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      if (e.final) throw e;
+      if (e.name === 'AbortError') lastErr = new Error(label + ' timed out');
+      else if (e instanceof TypeError) lastErr = new Error('Could not reach ' + label + ' (network error, offline, or blocked by an extension/firewall)');
+      else lastErr = e;
+      if (e === lastErr && /rate-limiting/.test(e.message)) throw e;
+      if (a < tries - 1) await sleep(1000 * Math.pow(2, a)); else throw lastErr;
+    }
+  }
+  throw lastErr || new Error(label + ' failed');
+}
+async function ensJson(path) { return (await netFetch(ENSEMBL_REST + path, { headers: { Accept: 'application/json' } }, 'Ensembl')).json(); }
+async function ensText(path) { return (await (await netFetch(ENSEMBL_REST + path, { headers: { Accept: 'text/plain' } }, 'Ensembl')).text()).trim(); }
+async function ncbiJson(path) { return (await netFetch(EUTILS + path, {}, 'NCBI E-utilities')).json(); }
+
+// ---------- UI wiring ------------------------------------------------------------------------
 function setMode(mode) {
   S.mode = mode;
-  document.querySelectorAll('.mode-btn').forEach((b,i) => {
-    b.classList.toggle('active', (i===0 && mode==='fasta') || (i===1 && mode==='tid'));
-  });
-  document.getElementById('panel-fasta').style.display = mode === 'fasta' ? '' : 'none';
-  document.getElementById('panel-tid').style.display   = mode === 'tid'   ? '' : 'none';
+  document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mode') === mode); });
+  $('panel-seq').style.display = mode === 'seq' ? '' : 'none';
+  $('panel-ens').style.display = mode === 'ens' ? '' : 'none';
 }
 
-// ── BE type change ─────────────────────────────────────────────
-function onBeTypeChange() {
-  const val = document.getElementById('be-type-select').value;
-  const customSection = document.getElementById('custom-pam-section');
-  const beInfo = document.getElementById('be-info');
-  if (val === 'custom') {
-    customSection.classList.add('visible');
-    beInfo.style.display = 'none';
-  } else {
-    customSection.classList.remove('visible');
-    const be = S.beTypes.find(b => b.name === val);
-    if (be) {
-      beInfo.style.display = 'block';
-      beInfo.innerHTML = `<strong>${be.name}</strong> &nbsp;·&nbsp; PAM: ${be.pam} &nbsp;·&nbsp; Window: ${be.window} &nbsp;·&nbsp; Guide: ${be.sg_len} nt &nbsp;·&nbsp; Edit: ${be.edit}`;
-    } else {
-      beInfo.style.display = 'none';
-    }
-  }
-}
-
-// ── Run ────────────────────────────────────────────────────────
-async function runDesign() {
-  const beType = document.getElementById('be-type-select').value;
-  const seqText = S.mode === 'fasta'
-    ? document.getElementById('fasta-input').value.trim()
-    : document.getElementById('tid-input').value.trim();
-
-  if (!seqText) {
-    setStatus('Please enter a sequence or transcript ID.', 'warn');
-    return;
-  }
-
-  const body = {
-    input_type: S.mode === 'fasta' ? 'nuc' : 'tid',
-    sequences: seqText,
-    intron_buffer: parseInt(document.getElementById('intron-buf').value) || 30,
-    filter_gc: document.getElementById('filter-gc').checked,
-  };
-
-  S.editLabel = null;  // reset
-
-  if (beType === 'custom') {
-    body.pam    = (document.getElementById('custom-pam').value || 'NGG').toUpperCase();
-    body.window = document.getElementById('custom-window').value || '4-8';
-    body.sg_len = parseInt(document.getElementById('custom-sglen').value) || 20;
-
-    const fromBase = document.getElementById('custom-from-base').value;
-    const toBase   = document.getElementById('custom-to-base').value;
-
-    if (fromBase === 'all') {
-      body.edit = 'all';
-    } else if (fromBase === 'C') {
-      body.edit = 'C-T';   // backend selects C-in-window guides
-      if (toBase !== 'T') S.editLabel = { from: 'C-T', label: `C→${toBase}` };
-    } else {
-      body.edit = 'A-G';   // backend selects A-in-window guides
-      if (toBase !== 'G') S.editLabel = { from: 'A-G', label: `A→${toBase}` };
-    }
-  } else {
-    body.be_type = beType;
-  }
-
-  const btn = document.getElementById('run-btn');
-  btn.disabled = true;
-  hideResults();
-
-  const isTid = body.input_type === 'tid';
-  const timeNote = isTid ? ' (may take 1-2 min — loading ClinVar annotations)' : '';
-  setStatus(`<span class="spinner"></span>Designing sgRNAs${timeNote}…`, 'info');
-
-  try {
-    const res = await fetch(`${API}/design`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
+function buildEditorList() {
+  const E = BEEngine;
+  const mk = function (title, filter) {
+    let h = '<div class="ed-group">' + title + '</div>';
+    E.BE_TYPES.filter(filter).forEach(function (b) {
+      const on = (b.name === 'BE4max' || b.name === 'ABE7.10') ? ' checked' : '';
+      h += '<label class="ed-row"><input type="checkbox" class="ed-chk" value="' + escHtml(b.name) + '"' + on + '><span class="ed-name">' + escHtml(b.name) +
+           '</span><span class="ed-meta">' + escHtml(b.pam) + ' \u00b7 ' + b.window + ' \u00b7 ' + b.sgLen + 'nt</span></label>';
     });
-    const data = await res.json();
+    return h;
+  };
+  $('editor-list').innerHTML = mk('Cytosine editors (C\u2192T)', function (b) { return b.edit === 'C-T'; }) +
+                               mk('Adenine editors (A\u2192G)', function (b) { return b.edit === 'A-G'; });
+}
+function pickEditors(which) {
+  document.querySelectorAll('.ed-chk').forEach(function (c) {
+    const be = BEEngine.BE_TYPES.filter(function (b) { return b.name === c.value; })[0];
+    if (which === 'none') c.checked = false;
+    else if (which === 'all') c.checked = true;
+    else if (which === 'cbe') c.checked = be.edit === 'C-T';
+    else if (which === 'abe') c.checked = be.edit === 'A-G';
+    else if (which === 'ngg') c.checked = be.pam === 'NGG';
+    else if (which === 'ng') c.checked = be.pam === 'NG' || be.pam === 'NGG' || be.pam === 'NGA' || be.pam === 'NGAN' || be.pam === 'NGCG';
+  });
+}
+function onFromBaseChange() {
+  const from = $('custom-from-base').value, toSel = $('custom-to-base');
+  const opts = from === 'C' ? [['T', 'T (C\u2192T, standard CBE)'], ['G', 'G (C\u2192G editor)'], ['A', 'A (C\u2192A editor)']]
+                            : [['G', 'G (A\u2192G, standard ABE)'], ['C', 'C (A\u2192C editor)'], ['T', 'T (A\u2192T editor)']];
+  if (from === 'all') { $('row-to-base').style.display = 'none'; return; }
+  $('row-to-base').style.display = '';
+  toSel.innerHTML = opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+}
+function onCustomToggle() { $('custom-pam-section').classList.toggle('visible', $('custom-on').checked); }
 
-    if (!res.ok || data.error) {
-      setStatus(data.error || 'Server error', 'err');
-      return;
-    }
-
-    S.allResults = data.designs || [];
-    S.filtered   = [...S.allResults];
-
-    if (S.allResults.length === 0) {
-      setStatus('No sgRNA designs found. Check your sequence format and BE type.', 'warn');
-      return;
-    }
-
-    const errNote = data.errors && data.errors.length > 1
-      ? ` · ${data.errors.length - 1} transcript error(s)` : '';
-    setStatus(`Found <strong>${S.allResults.length}</strong> sgRNA designs${errNote}`, 'ok');
-
-    // Update filter-edit labels to reflect custom edit type
-    const ctOpt = document.getElementById('filt-ct');
-    const agOpt = document.getElementById('filt-ag');
-    if (S.editLabel && S.editLabel.from === 'C-T') {
-      ctOpt.textContent = S.editLabel.label;
-    } else {
-      ctOpt.textContent = 'C→T';
-    }
-    if (S.editLabel && S.editLabel.from === 'A-G') {
-      agOpt.textContent = S.editLabel.label;
-    } else {
-      agOpt.textContent = 'A→G';
-    }
-
-    renderTable();
-
-  } catch(e) {
-    setStatus('Request failed: ' + e.message, 'err');
-  } finally {
-    btn.disabled = false;
+function collectEditors() {
+  const eds = [];
+  document.querySelectorAll('.ed-chk').forEach(function (c) {
+    if (!c.checked) return;
+    const b = BEEngine.BE_TYPES.filter(function (x) { return x.name === c.value; })[0];
+    eds.push({ name: b.name, pam: b.pam, window: b.window, sgLen: b.sgLen, edit: b.edit });
+  });
+  if ($('custom-on').checked) {
+    const pam = ($('custom-pam').value || 'NGG').toUpperCase().replace(/\s/g, '');
+    const win = ($('custom-window').value || '4-8').trim();
+    const sgLen = parseInt($('custom-sglen').value, 10) || 20;
+    if (!/^[ACGTNRYSWKMBDHV]+$/.test(pam)) throw new Error('Custom PAM must use IUPAC letters (e.g. NGG, NNGRRT).');
+    if (!/^\d+-\d+$/.test(win)) throw new Error('Custom window must look like 4-8.');
+    const ws = parseInt(win.split('-')[0], 10), we = parseInt(win.split('-')[1], 10);
+    if (ws < 1 || ws > we || we > sgLen) throw new Error('Custom window must satisfy 1 \u2264 start \u2264 end \u2264 guide length.');
+    if (sgLen < 15 || sgLen > 30) throw new Error('Custom guide length must be 15\u201330.');
+    const from = $('custom-from-base').value;
+    if (from === 'all') { eds.push({ name: 'Custom', pam: pam, window: win, sgLen: sgLen, edit: 'C-T' }); eds.push({ name: 'Custom', pam: pam, window: win, sgLen: sgLen, edit: 'A-G' }); }
+    else eds.push({ name: 'Custom', pam: pam, window: win, sgLen: sgLen, edit: from + '-' + $('custom-to-base').value });
   }
+  if (!eds.length) throw new Error('Select at least one base editor.');
+  return eds;
+}
+function editLabel(edit) { const p = edit.split('-'); return p[0] + '\u2192' + p[1]; }
+
+// ---------- gene / transcript lookup ---------------------------------------------------------
+async function lookupGene() {
+  const sym = $('gene-sym-input').value.trim(), sp = $('species-select').value;
+  if (!sym) { setStatus('Enter a gene symbol first.', 'warn'); return; }
+  const btn = $('btn-gene-lookup'), browser = $('gene-browser');
+  btn.textContent = '\u2026'; btn.disabled = true; browser.style.display = 'none';
+  try {
+    const data = await ensJson('/lookup/symbol/' + sp + '/' + encodeURIComponent(sym) + '?expand=1');
+    if (!data.Transcript || !data.Transcript.length) throw new Error('No transcripts returned for ' + sym);
+    const txs = data.Transcript.filter(function (t) { return t.id && t.biotype === 'protein_coding' && t.Translation; })
+      .sort(function (a, b) {
+        if ((b.is_canonical || 0) !== (a.is_canonical || 0)) return (b.is_canonical || 0) - (a.is_canonical || 0);
+        return ((b.Translation && b.Translation.length) || 0) - ((a.Translation && a.Translation.length) || 0);
+      });
+    if (!txs.length) throw new Error('No protein-coding transcripts for ' + sym + ' (base-editor consequence prediction needs a CDS).');
+    S.lastGene = { symbol: data.display_name || sym, id: data.id, species: sp, txs: txs };
+    let html = '<div class="gb-head">' + escHtml(data.display_name || sym) + ' \u2014 ' + txs.length + ' protein-coding transcripts</div>';
+    txs.forEach(function (t) {
+      const canon = t.is_canonical ? '<span class="tag tag-ok">canonical</span>' : '';
+      const nEx = t.Exon ? t.Exon.length : '?';
+      html += '<div class="gb-row" data-tx="' + escHtml(t.id) + '"><div class="gb-id">' + escHtml(t.id) + '</div><div>' + canon +
+              '<span class="gb-sub">' + (t.Translation.length || '?') + ' aa \u00b7 ' + nEx + ' exons \u00b7 strand ' + (t.strand === 1 ? '+' : '\u2212') + '</span></div></div>';
+    });
+    browser.innerHTML = html; browser.style.display = '';
+    browser.querySelectorAll('.gb-row').forEach(function (el) { el.addEventListener('click', function () { chooseTx(el.getAttribute('data-tx')); }); });
+    chooseTx(txs[0].id);
+    setStatus('Found ' + txs.length + ' protein-coding transcripts for <strong>' + escHtml(data.display_name || sym) + '</strong>. Using ' + escHtml(txs[0].id) +
+              (txs[0].is_canonical ? ' (canonical)' : '') + ' \u2014 click another to change.', 'info');
+  } catch (e) { setStatus('Gene lookup failed: ' + escHtml(e.message), 'err'); }
+  btn.textContent = 'Find transcripts'; btn.disabled = false;
+}
+function chooseTx(id) {
+  S.selectedTx = id; $('tx-input').value = id;
+  document.querySelectorAll('.gb-row').forEach(function (el) { el.classList.toggle('sel', el.getAttribute('data-tx') === id); });
 }
 
-// ── Render table ───────────────────────────────────────────────
+// ---------- building the gene model ----------------------------------------------------------
+function resolveCoding(mode, seqMixed) {
+  if (mode === 'upper' || mode === 'none') return mode;
+  const hasLow = /[acgtn]/.test(seqMixed), hasUp = /[ACGTN]/.test(seqMixed);
+  if (hasLow && hasUp) return 'upper';
+  if (hasUp && /^ATG/.test(seqMixed) && seqMixed.length % 3 === 0) return 'upper';
+  return 'none';
+}
+
+async function buildEnsemblModel() {
+  const sym = $('gene-sym-input').value.trim(), sp = $('species-select').value;
+  let tx = ($('tx-input').value || '').trim().toUpperCase();
+  if (!tx) {
+    if (!sym) throw new Error('Enter a gene symbol (then \u201cFind transcripts\u201d) or an Ensembl transcript ID.');
+    if (!S.lastGene || S.lastGene.symbol.toUpperCase() !== sym.toUpperCase() || S.lastGene.species !== sp) await lookupGene();
+    tx = S.selectedTx;
+    if (!tx) throw new Error('No transcript selected.');
+  }
+  if (!/^[A-Z]{3,7}T?\d{6,}(\.\d+)?$/.test(tx) && !/^[A-Z]+\d+$/.test(tx)) throw new Error('\u201c' + tx + '\u201d does not look like an Ensembl transcript ID (e.g. ENST00000646891).');
+  tx = tx.replace(/\.\d+$/, '');
+  setStatus('<span class="spinner"></span>Fetching transcript annotation from Ensembl\u2026', 'info');
+  const info = await ensJson('/lookup/id/' + tx + '?expand=1');
+  if (info.object_type !== 'Transcript') throw new Error(tx + ' is not a transcript ID.');
+  if (!info.Translation) throw new Error(tx + ' has no CDS (non-coding transcript); consequence prediction needs a protein-coding transcript.');
+  const spec = BEEngine.parseTargetSpec($('target-input').value);
+  let rt = null, lo, hi;
+  if (spec) {
+    rt = BEEngine.resolveTargetCoord(info, spec);
+    lo = Math.max(1, rt.coord - TARGET_FLANK); hi = rt.coord + TARGET_FLANK;
+  } else {
+    lo = info.start - 40; hi = info.end + 40;
+    if (hi - lo > MAX_SCAN_BP) throw new Error('This transcript spans ' + Math.round((hi - lo) / 1000) + ' kb: too large to scan in the browser. Enter a target (c. or genomic position) instead.');
+    if (lo < 1) lo = 1;
+  }
+  setStatus('<span class="spinner"></span>Fetching ' + (hi - lo + 1).toLocaleString() + ' bp of sequence and the CDS from Ensembl\u2026', 'info');
+  const seq = await ensText('/sequence/region/' + sp + '/' + info.seq_region_name + ':' + lo + '..' + hi + ':' + info.strand);
+  const cds = await ensText('/sequence/id/' + tx + '?type=cds');
+  const G = BEEngine.buildGeneFromEnsembl(info, lo, hi, seq, cds);
+  let target = null;
+  if (rt) {
+    const idx = G.toIdx(rt.coord);
+    const have = G.seq.charAt(idx);
+    if (rt.ref && rt.ref !== have) throw new Error('Reference base mismatch at the target: you gave ' + rt.ref + ' but ' + info.id + ' has ' + have +
+      ' (transcript orientation) there. Check the transcript version/numbering, or the strand if you used genomic coordinates.');
+    target = { idx: idx, alt: rt.alt, ref: have, coord: rt.coord, label: $('target-input').value.trim() };
+  }
+  return { id: info.display_name || info.id, G: G, target: target, info: info, species: sp, chr: info.seq_region_name,
+           assembly: info.assembly_name || '', geneId: info.Parent || '', txId: info.id };
+}
+
+function buildSeqModels() {
+  const recs = BEEngine.parseFasta($('seq-input').value);
+  if (!recs.length) throw new Error('Paste a sequence (FASTA or plain DNA).');
+  const posField = parseInt($('target-pos').value, 10);
+  const altField = $('target-alt').value;
+  const out = [];
+  recs.forEach(function (r, ri) {
+    const prep = BEEngine.prepareSequence(r.raw);
+    if (prep.seq.length < 40) throw new Error('Sequence "' + r.id + '" is too short (' + prep.seq.length + ' nt).');
+    if (prep.seq.length > 400000) throw new Error('Sequence "' + r.id + '" is longer than 400 kb.');
+    const coding = resolveCoding($('coding-mode').value, prep.seq);
+    const G = BEEngine.buildGeneFromSeq(prep.seq, coding);
+    let target = null;
+    if (prep.target) {
+      target = { idx: prep.target.idx, alt: prep.target.alt || (altField || null), ref: G.seq.charAt(prep.target.idx) };
+      if (prep.target.ref !== target.ref) throw new Error('Internal marker mismatch in "' + r.id + '".');
+    } else if (ri === 0 && isFinite(posField)) {
+      if (posField < 1 || posField > prep.seq.length) throw new Error('Target position must be between 1 and ' + prep.seq.length + '.');
+      target = { idx: posField - 1, alt: altField || null, ref: G.seq.charAt(posField - 1) };
+    }
+    if (target) target.label = 'pos ' + (target.idx + 1) + ' (' + target.ref + ')';
+    out.push({ id: r.id, G: G, target: target, coding: coding, species: '', chr: '', assembly: '', geneId: '', txId: r.id });
+  });
+  return out;
+}
+
+// ---------- design run -----------------------------------------------------------------------
+async function runDesign() {
+  const btn = $('run-btn');
+  btn.disabled = true; hideResults();
+  try {
+    const eds = collectEditors();
+    let models = S.mode === 'ens' ? [await buildEnsemblModel()] : buildSeqModels();
+    const skipped = [];
+    if (models.some(function (m) { return !!m.target; })) {      // target mode: only sequences that have a target are designed
+      models.forEach(function (m) { if (!m.target) skipped.push(m.id); });
+      models = models.filter(function (m) { return !!m.target; });
+    }
+    const filterGc = $('filter-gc').checked;
+    const userBuf = parseInt($('intron-buf').value, 10); const intronBuffer = isFinite(userBuf) ? Math.max(0, userBuf) : 30;
+    const rows = []; const notes = []; const zero = []; let nErr = 0; let truncated = false;
+    const anyTarget = models.some(function (m) { return !!m.target; });
+    S.hasTarget = anyTarget; S.human = (S.mode === 'ens' && models[0].species === 'homo_sapiens'); S.clinvarDone = false;
+    models.forEach(function (m) {
+      (m.G.warnings || []).forEach(function (w) { notes.push(escHtml(m.id + ': ' + w)); });
+      if (m.G.noncoding) notes.push(escHtml(m.id + ': no coding annotation, so amino-acid consequences are reported as \u201cUnknown\u201d.'));
+    });
+    for (let mi = 0; mi < models.length && !truncated; mi++) {
+      const m = models[mi]; const G = m.G;
+      for (let ei = 0; ei < eds.length; ei++) {
+        const ed = eds[ei];
+        setStatus('<span class="spinner"></span>Designing for ' + escHtml(ed.name) + ' (' + editLabel(ed.edit) + ', PAM ' + escHtml(ed.pam) + ')\u2026', 'info');
+        await sleep(0);
+        const P = { pam: ed.pam, window: ed.window, sgLen: ed.sgLen, intronBuffer: intronBuffer, filterGc: filterGc };
+        const opts = {};
+        if (m.target) {
+          // keep the CDS-exon windows wide enough to reach the target (intronic / UTR targets), scan only guides that can touch it
+          const t = m.target.idx; let dist = 0;
+          if (G.exons.length) {
+            dist = Infinity;
+            G.exons.forEach(function (e) { dist = Math.min(dist, t < e[0] ? e[0] - t : (t > e[1] ? t - e[1] : 0)); });
+          }
+          P.intronBuffer = Math.max(intronBuffer, isFinite(dist) ? dist + 60 : 60);
+          const span = ed.sgLen + ed.pam.length;
+          opts.posMin = t - span - 8; opts.posMax = t + 4;
+        }
+        const res = BEEngine.designSgrnas(G, P, ed.edit, opts);
+        nErr += res.errors.length;
+        let kept = 0;
+        res.guides.forEach(function (g) {
+          if (rows.length >= MAX_ROWS_KEPT) { truncated = true; return; }
+          let sc = null;
+          if (m.target) { sc = BEEngine.scoreGuideForTarget(G, g, m.target); if (!sc) return; }
+          rows.push(makeRow(ed, m, g, sc)); kept++;
+        });
+        if (m.target && kept === 0) zero.push(ed.name + (ed.name === 'Custom' ? ' ' + editLabel(ed.edit) : ''));
+      }
+    }
+    S.rows = rows;
+    if (anyTarget) rankRows();
+    if (!rows.length) {
+      let msg = anyTarget ? 'No guide places the target base in the editing window of the selected editors.' : 'No sgRNAs found.';
+      if (anyTarget) {
+        const m0 = models.filter(function (m) { return m.target; })[0];
+        msg += ' The base at the target is <strong>' + escHtml(m0.target.ref) + '</strong> (transcript orientation)' +
+               (m0.target.alt ? ', requested change ' + escHtml(m0.target.ref + '\u2192' + m0.target.alt) : '') +
+               '. A\u2192G / T\u2192C needs an adenine editor; C\u2192T / G\u2192A needs a cytosine editor; other changes need other chemistries. Try more PAM variants (NG, NNGRRT\u2026).';
+      }
+      setStatus(msg, 'warn'); return;
+    }
+    const nEd = {}; rows.forEach(function (r) { nEd[r.editor] = 1; });
+    let head = 'Found <strong>' + rows.length.toLocaleString() + '</strong> ' + (anyTarget ? 'guide(s) that can edit the target' : 'sgRNA designs') + ' across ' + Object.keys(nEd).length + ' editor(s).';
+    if (anyTarget && zero.length) head += ' No compatible guide for: ' + escHtml(zero.join(', ')) + '.';
+    setStatus(head, 'ok');
+    notes.forEach(function (n) { addNote(n, 'warn'); });
+    if (skipped.length) addNote('Skipped (no target marked): ' + escHtml(skipped.join(', ')) + '.', 'warn');
+    if (truncated) addNote('Stopped at ' + MAX_ROWS_KEPT.toLocaleString() + ' guides; narrow the editor list or give a target.', 'warn');
+    if (nErr) addNote(nErr + ' candidate guide(s) skipped because their coding context could not be resolved (e.g. codon spanning the end of the CDS).', 'warn');
+    if (anyTarget) addNote('Score = placement (1 at window centre) \u2212 bystander penalties (missense/nonsense/splice/unknown 0.5, silent 0.05, non-coding 0.1, same codon as target 0.25) \u2212 0.25 per BsmBI/4T flag. A heuristic, not a measured efficiency.', 'info');
+    $('btn-clinvar').style.display = (anyTarget && S.human && models[0].chr) ? '' : 'none';
+    $('results-title-hint').textContent = anyTarget ? 'ranked by score' : '';
+    S.sortCol = -1; S.sortDir = 1;
+    S.models = models;
+    fillEditorFilter();
+    renderTable();
+  } catch (e) {
+    setStatus(escHtml(e.message || String(e)), 'err');
+  } finally { btn.disabled = false; }
+}
+
+function consText(en) {
+  const coding = en.cat === 'Silent' || en.cat === 'Missense' || en.cat === 'Nonsense';
+  if (coding) return en.aaEdit + ' (' + en.cat + ')';
+  if (en.cat === 'Unknown') return 'consequence unknown';
+  if (en.cat === 'UTR' || en.cat === 'Flanking') return en.cat;
+  return en.cat + ' ' + en.aaEdit;
+}
+
+function guideHtml(g, k) {
+  let h = '';
+  for (let i = 0; i < g.sgrna.length; i++) {
+    const pos = i + 1, ch = g.sgrna.charAt(i);
+    const inWin = pos >= g.ws && pos <= g.we;
+    const cls = (k === pos ? 'tgt' : '') + (inWin ? ' window-hi' : '');
+    h += cls ? '<span class="' + cls.trim() + '">' + ch + '</span>' : ch;
+  }
+  return h + '<span class="pam-s">' + escHtml(g.pam) + '</span>';
+}
+
+function makeRow(ed, m, g, sc) {
+  const G = m.G;
+  const posDisp = G.mode === 'nuc' ? (g.sgGenPos + 1) : (m.chr + ':' + g.sgGenPos);
+  const flags = [g.resFlag ? 'BsmBI' : '', g.t4Flag ? 'TTTT' : ''].filter(Boolean).join(', ');
+  const r = {
+    editor: ed.name, gene: m.id, strand: g.strand, pam: g.pam, edit: g.edit, editLabel: editLabel(g.edit),
+    sgrna: g.sgrna, sgrnaHtml: guideHtml(g, sc ? sc.k : 0), position: posDisp, flags: flags,
+    nEdits: g.nEdits, nSilent: g.nSilent, nucEdits: g.nucEdits, aaEdits: g.aaEdits, cat: g.cat,
+    g: g, m: m, sc: sc
+  };
+  if (sc) {
+    r.k = sc.k; r.place = sc.place; r.placeText = sc.place.toFixed(2); r.score = Math.round(sc.score * 100) / 100; r.nByst = sc.bystanders.length;
+    r.bystText = sc.bystanders.length ? sc.bystanders.map(function (b) {
+      const en = g.edits.filter(function (x) { return x.positions.indexOf(b.pos) >= 0; })[0];
+      return b.base + b.pos + ': ' + consText(en) + (b.sameCodon ? ' [same codon as target]' : '');
+    }).join('; ') : 'none';
+    let t = consText(sc.tEntry);
+    if (sc.targetOnly && sc.targetOnly.aaEdit !== sc.tEntry.aaEdit) t += ' \u2014 target alone: ' + sc.targetOnly.aaEdit + ' (' + sc.targetOnly.cat + ')';
+    r.targetText = t;
+    r.clinvar = '';
+    r.editedCoords = [];
+    g.edits.forEach(function (en) {
+      en.positions.forEach(function (p) { r.editedCoords.push({ k: p, coord: G.coord(BEEngine.guideIdxOfPos(g, p)), isTarget: p === sc.k }); });
+    });
+  }
+  return r;
+}
+
+function rankRows() {
+  S.rows.sort(function (a, b) { return b.score - a.score || a.nByst - b.nByst || (a.editor < b.editor ? -1 : a.editor > b.editor ? 1 : 0); });
+  S.rows.forEach(function (r, i) { r.rank = i + 1; });
+}
+
+// ---------- results table --------------------------------------------------------------------
+function cols() { return S.hasTarget ? COLS_TARGET : COLS_SCAN; }
+
+function fillEditorFilter() {
+  const seen = {}; S.rows.forEach(function (r) { seen[r.editor] = 1; });
+  $('filter-editor').innerHTML = '<option value="">All editors</option>' + Object.keys(seen).map(function (n) { return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('');
+  const catSel = $('filter-cat');
+  catSel.style.display = S.hasTarget ? 'none' : '';
+}
+
 function renderTable() {
+  const c = cols();
+  $('results-head').innerHTML = '<tr>' + c.map(function (col, i) { return '<th data-col="' + i + '">' + escHtml(col[1]) + '</th>'; }).join('') + '</tr>';
+  $('results-head').querySelectorAll('th').forEach(function (th) { th.addEventListener('click', function () { sortBy(parseInt(th.getAttribute('data-col'), 10)); }); });
   applyFilters();
+  $('results-toolbar').style.display = ''; $('table-wrap').style.display = ''; $('empty-state').style.display = 'none';
 }
 
 function applyFilters() {
-  const txt    = document.getElementById('filter-text').value.toLowerCase();
-  const cat    = document.getElementById('filter-cat').value;
-  const edit   = document.getElementById('filter-edit').value;
-  const strand = document.getElementById('filter-strand').value;
-
-  S.filtered = S.allResults.filter(r => {
-    const catStr = (r['Mutation category'] || '').toLowerCase();
-    if (cat && !catStr.includes(cat.toLowerCase())) return false;
-    if (edit && r['Edit'] !== edit) return false;
-    if (strand && r['sgRNA Strand'] !== strand) return false;
+  const txt = $('filter-text').value.toLowerCase(), ed = $('filter-editor').value, cat = $('filter-cat').value, strand = $('filter-strand').value;
+  S.filtered = S.rows.filter(function (r) {
+    if (ed && r.editor !== ed) return false;
+    if (strand && r.strand !== strand) return false;
+    if (cat && (r.cat || '').indexOf(cat) < 0) return false;
     if (txt) {
-      const hay = Object.values(r).join(' ').toLowerCase();
-      if (!hay.includes(txt)) return false;
+      const hay = [r.editor, r.sgrna, r.gene, r.bystText, r.targetText, r.aaEdits, r.cat, r.clinvar, r.position, r.flags].join(' ').toLowerCase();
+      if (hay.indexOf(txt) < 0) return false;
     }
     return true;
   });
-
   if (S.sortCol >= 0) applySort();
   drawRows();
-  document.getElementById('results-count').textContent = `${S.filtered.length} / ${S.allResults.length} guides`;
-  document.getElementById('results-toolbar').style.display = '';
-  document.getElementById('table-wrap').style.display = '';
-  document.getElementById('empty-state').style.display = 'none';
+  $('results-count').textContent = S.filtered.length.toLocaleString() + ' / ' + S.rows.length.toLocaleString() + ' guides';
+}
+
+function catBadge(c) {
+  const cls = { Silent: 'badge-silent', Missense: 'badge-missense', Nonsense: 'badge-nonsense', 'Splice-acceptor': 'badge-splice', 'Splice-donor': 'badge-splice',
+                Intron: 'badge-intron', UTR: 'badge-utr', Flanking: 'badge-flanking' }[c] || 'badge-other';
+  return '<span class="badge ' + cls + '">' + escHtml(c) + '</span>';
+}
+
+function cellHtml(r, col) {
+  const key = col[0];
+  if (key === 'sgrnaHtml') return '<td class="sgrna-seq">' + r.sgrnaHtml + '</td>';
+  if (key === 'cat') return '<td>' + (r.cat || '').split(';').filter(Boolean).map(catBadge).join(' ') + '</td>';
+  if (key === 'bystText' || key === 'targetText' || key === 'clinvar') return '<td class="text wrap" title="' + escHtml(r[key]) + '">' + escHtml(r[key]) + '</td>';
+  if (key === 'nucEdits' || key === 'aaEdits') return '<td title="' + escHtml(r[key]) + '">' + escHtml(r[key].length > 28 ? r[key].slice(0, 28) + '\u2026' : r[key]) + '</td>';
+  const v = r[key];
+  return '<td' + (col[2] ? ' style="text-align:center"' : '') + '>' + escHtml(v === undefined ? '' : v) + '</td>';
 }
 
 function drawRows() {
-  const tbody = document.getElementById('results-body');
-  if (S.filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:32px;color:#A8A29E">No results match the current filters</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = S.filtered.map(r => {
-    const cats = (r['Mutation category'] || '').split(';').filter(Boolean);
-    const catBadges = cats.map(c => categoryBadge(c.trim())).join(' ');
-    const clinvar = r['Clinical significance'] || '';
-    const clinClass = clinvar.toLowerCase().includes('pathogenic') ? 'color:#9F1239;font-weight:700' : 'color:#78716C';
-    const editRaw = r['Edit'] || '';
-    const editDisplay = (S.editLabel && editRaw === S.editLabel.from)
-      ? `<span title="Custom edit (backend: ${editRaw})">${S.editLabel.label}</span>`
-      : editRaw;
-    return `<tr>
-      <td class="sgrna-seq" title="${r['sgRNA sequence'] || ''}">${r['sgRNA sequence'] || ''}</td>
-      <td class="text">${r['Gene Symbol'] || ''}</td>
-      <td class="text">${r['sgRNA Strand'] || ''}</td>
-      <td>${r['PAM'] || ''}</td>
-      <td>${editDisplay}</td>
-      <td style="text-align:center">${r['# edits'] || '0'}</td>
-      <td style="text-align:center">${r['#silent edits'] || '0'}</td>
-      <td title="${r['Nucleotide edits'] || ''}">${truncate(r['Nucleotide edits'] || '', 24)}</td>
-      <td title="${r['Amino acid edits'] || ''}">${truncate(r['Amino acid edits'] || '', 24)}</td>
-      <td>${catBadges}</td>
-      <td style="${clinClass};font-size:10px">${truncate(clinvar, 30)}</td>
-      <td style="text-align:center">${r['BsmBI flag'] ? '⚠' : ''}</td>
-      <td style="text-align:center">${r['4T flag'] ? '⚠' : ''}</td>
-    </tr>`;
-  }).join('');
+  const c = cols(), tb = $('results-body');
+  if (!S.filtered.length) { tb.innerHTML = '<tr><td colspan="' + c.length + '" style="text-align:center;padding:32px;color:#8c9ba4">No results match the current filters</td></tr>'; return; }
+  const shown = S.filtered.slice(0, MAX_ROWS_DRAWN);
+  tb.innerHTML = shown.map(function (r) { return '<tr>' + c.map(function (col) { return cellHtml(r, col); }).join('') + '</tr>'; }).join('') +
+    (S.filtered.length > shown.length ? '<tr><td colspan="' + c.length + '" style="text-align:center;padding:12px;color:#8c9ba4">Showing the first ' + shown.length.toLocaleString() + ' rows \u2014 filter, sort, or download to see all ' + S.filtered.length.toLocaleString() + '.</td></tr>' : '');
 }
 
-function categoryBadge(cat) {
-  if (!cat) return '';
-  const cls = {
-    'Silent':         'badge-silent',
-    'Missense':       'badge-missense',
-    'Nonsense':       'badge-nonsense',
-    'Splice-acceptor':'badge-splice',
-    'Splice-donor':   'badge-splice',
-    'Intron':         'badge-intron',
-    'UTR':            'badge-utr',
-    'Flanking':       'badge-flanking',
-  }[cat] || 'badge-other';
-  return `<span class="badge ${cls}">${cat}</span>`;
-}
-
-function truncate(s, n) {
-  return s && s.length > n ? s.slice(0, n) + '…' : (s || '');
-}
-
-// ── Sort ───────────────────────────────────────────────────────
-const COL_KEYS = [
-  'sgRNA sequence','Gene Symbol','sgRNA Strand','PAM','Edit',
-  '# edits','#silent edits','Nucleotide edits','Amino acid edits',
-  'Mutation category','Clinical significance','BsmBI flag','4T flag'
-];
-function sortBy(col) {
-  const ths = document.querySelectorAll('thead th');
-  ths.forEach((th, i) => {
-    th.classList.remove('sorted-asc','sorted-desc');
-    if (i === col) th.classList.add(S.sortDir > 0 ? 'sorted-asc' : 'sorted-desc');
-  });
-  if (S.sortCol === col) S.sortDir *= -1;
-  else { S.sortCol = col; S.sortDir = 1; }
-  applySort();
-  drawRows();
+function sortBy(i) {
+  const c = cols()[i];
+  if (S.sortCol === i) S.sortDir *= -1; else { S.sortCol = i; S.sortDir = 1; }
+  $('results-head').querySelectorAll('th').forEach(function (th, j) { th.classList.remove('sorted-asc', 'sorted-desc'); if (j === i) th.classList.add(S.sortDir > 0 ? 'sorted-asc' : 'sorted-desc'); });
+  applySort(); drawRows();
 }
 function applySort() {
-  if (S.sortCol < 0) return;
-  const key = COL_KEYS[S.sortCol];
-  S.filtered.sort((a,b) => {
-    let av = a[key] || '', bv = b[key] || '';
-    const an = parseFloat(av), bn = parseFloat(bv);
-    if (!isNaN(an) && !isNaN(bn)) return (an - bn) * S.sortDir;
-    return av.localeCompare(bv) * S.sortDir;
+  const c = cols()[S.sortCol]; const key = c[3] === 'sgrna' ? 'sgrna' : (c[3] === 'place' ? 'place' : c[0]);
+  const dir = S.sortDir;
+  S.filtered.sort(function (a, b) {
+    const av = a[key], bv = b[key];
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av === undefined ? '' : av).localeCompare(String(bv === undefined ? '' : bv)) * dir;
   });
 }
 
-// ── Download ───────────────────────────────────────────────────
-function downloadTSV() {
+// ---------- export ---------------------------------------------------------------------------
+function exportColumns() {
+  // plain-text columns for copy / CSV (superset of what is on screen)
+  const t = S.hasTarget;
+  const base = [['Rank', 'rank'], ['Editor', 'editor'], ['sgRNA', 'sgrna'], ['PAM', 'pam'], ['Strand', 'strand'], ['Edit', 'editLabel']];
+  const tail = [['Flags', 'flags'], ['Position', 'position']];
+  return t ? base.concat([['Target position in sgRNA', 'k'], ['Placement', 'placeText'], ['Score', 'score'], ['# Bystanders', 'nByst'], ['Bystander edits', 'bystText'],
+                          ['Predicted edit at target', 'targetText'], ['ClinVar (exact change)', 'clinvar']], tail)
+           : base.slice(1).concat([['Sequence / gene', 'gene'], ['# Edits', 'nEdits'], ['# Silent', 'nSilent'], ['Nucleotide edits', 'nucEdits'], ['AA edits', 'aaEdits'], ['Category', 'cat']], tail);
+}
+function tableText(sep, quote) {
+  const ec = exportColumns();
+  const q = function (v) {
+    v = v === undefined || v === null ? '' : String(v);
+    if (quote) return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    return v.replace(/[\t\n]/g, ' ');
+  };
+  return [ec.map(function (c) { return q(c[0]); }).join(sep)].concat(S.filtered.map(function (r) { return ec.map(function (c) { return q(r[c[1]]); }).join(sep); })).join('\n');
+}
+function saveBlob(text, name, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function downloadCSV() { if (S.filtered.length) saveBlob(tableText(',', true), 'base_editor_designs.csv', 'text/csv'); }
+function downloadPyTSV() {
   if (!S.filtered.length) return;
-  const headers = Object.keys(S.filtered[0]);
-  const lines = [headers.join('\t'), ...S.filtered.map(r => headers.map(h => r[h] || '').join('\t'))];
-  const blob = new Blob([lines.join('\n')], {type: 'text/tab-separated-values'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'base_editor_designs.txt';
-  a.click();
+  const lines = [PY_HEADER.join('\t')];
+  S.filtered.forEach(function (r) {
+    const g = r.g, m = r.m;
+    lines.push([g.sgrna, g.sgrnaContext, m.id, m.geneId, m.txId, m.G.strand, m.assembly, g.tRef, g.tAlt, g.gRef, g.gAlt, m.chr, g.sgGenPos, g.strand, g.pam, g.edit,
+                g.nEdits, g.nSilent, g.nucEdits, g.aaEdits, g.cat, r.clinvar || '', g.resFlag, g.t4Flag].join('\t'));
+  });
+  saveBlob(lines.join('\n'), 'sgrna_designs_python_format.txt', 'text/tab-separated-values');
+}
+async function copyTable() {
+  if (!S.filtered.length) return;
+  const text = tableText('\t', false), btn = $('btn-copy');
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+  const old = btn.textContent; btn.textContent = 'Copied \u2713'; setTimeout(function () { btn.textContent = old; }, 1500);
 }
 
-// ── Gene Symbol → ENST Lookup ──────────────────────────────────
-const ENSEMBL_REST = 'https://rest.ensembl.org';
-
-async function lookupGeneForBE() {
-  const sym = document.getElementById('gene-sym-input').value.trim();
-  const sp  = document.getElementById('be-species-select').value;
-  if (!sym) return;
-  const btn = document.getElementById('btn-gene-lookup');
-  const browser = document.getElementById('gene-browser-be');
-  btn.textContent = '…'; btn.disabled = true;
-  browser.style.display = 'none';
+// ---------- optional ClinVar annotation (NCBI E-utilities, human GRCh38) ---------------------
+async function annotateClinvar() {
+  const btn = $('btn-clinvar');
+  if (!S.rows.length || !S.hasTarget || !S.human) return;
+  btn.disabled = true;
   try {
-    const url = `${ENSEMBL_REST}/lookup/symbol/${sp}/${encodeURIComponent(sym)}?expand=1&content-type=application/json`;
-    const resp = await fetch(url, {headers: {Accept: 'application/json'}});
-    if (!resp.ok) throw new Error(resp.status === 400 ? `Gene "${sym}" not found` : `Ensembl error ${resp.status}`);
-    const data = await resp.json();
-    if (!data.Transcript || !data.Transcript.length) throw new Error('No transcripts returned');
-
-    const transcripts = data.Transcript
-      .filter(t => t.id && t.id.startsWith('ENST'))
-      .sort((a, b) => {
-        if ((b.is_canonical||0) !== (a.is_canonical||0)) return (b.is_canonical||0)-(a.is_canonical||0);
-        const aPC = a.biotype === 'protein_coding' ? 1 : 0;
-        const bPC = b.biotype === 'protein_coding' ? 1 : 0;
-        if (bPC !== aPC) return bPC - aPC;
-        return (a.start||0) - (b.start||0);
+    const m = S.models[0]; const chr = m.chr;
+    let lo = Infinity, hi = -Infinity;
+    S.rows.forEach(function (r) { r.editedCoords.forEach(function (e) { lo = Math.min(lo, e.coord); hi = Math.max(hi, e.coord); }); });
+    if (hi - lo > 2000) throw new Error('Edited span is unexpectedly large (' + (hi - lo) + ' bp).');
+    setStatus('<span class="spinner"></span>Querying ClinVar (NCBI E-utilities) for ' + chr + ':' + lo + '-' + hi + ' (GRCh38)\u2026', 'info');
+    const q = encodeURIComponent(chr + '[chr] AND ' + lo + ':' + hi + '[chrpos38]');
+    const es = await ncbiJson('/esearch.fcgi?db=clinvar&retmode=json&retmax=300&tool=jeetayu_baseedit&term=' + q);
+    const ids = (es.esearchresult && es.esearchresult.idlist) || [];
+    const snvs = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      await sleep(400);
+      const sm = await ncbiJson('/esummary.fcgi?db=clinvar&retmode=json&tool=jeetayu_baseedit&id=' + ids.slice(i, i + 100).join(','));
+      (sm.result && sm.result.uids || []).forEach(function (u) {
+        const rec = sm.result[u]; if (!rec) return;
+        const cls = (rec.germline_classification && rec.germline_classification.description) || (rec.clinical_significance && rec.clinical_significance.description) || 'not given';
+        (rec.variation_set || []).forEach(function (v) {
+          const mm = /^NC_\d+\.\d+:(\d+):([ACGT]):([ACGT])$/.exec(v.canonical_spdi || '');
+          if (mm) snvs.push({ pos: parseInt(mm[1], 10) + 1, ref: mm[2], alt: mm[3], title: rec.title, cls: cls, acc: rec.accession });
+        });
       });
-
-    const nPC = transcripts.filter(t => t.biotype === 'protein_coding').length;
-    let html = `<div style="background:#F5F4F1;padding:7px 10px;font-size:10px;font-weight:700;color:#78716C;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #E2DDD8">
-      ${escHtml(data.display_name || sym)} &mdash; ${transcripts.length} transcripts (${nPC} protein-coding)
-    </div>`;
-    for (const t of transcripts) {
-      const canon  = t.is_canonical  ? '<span style="background:#D1FAE5;color:#065F46;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-right:4px">★ canonical</span>' : '';
-      const pc     = t.biotype === 'protein_coding'
-        ? '<span style="background:#EDE9FE;color:#5B21B6;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-right:4px">protein-coding</span>'
-        : `<span style="background:#F1F5F9;color:#475569;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-right:4px">${escHtml(t.biotype||'?')}</span>`;
-      const nExons = t.Exon ? t.Exon.length : (t.exon_count || '?');
-      const span   = (t.end && t.start) ? `${((t.end - t.start)/1000).toFixed(1)} kb` : '';
-      html += `<div onclick="addEnstId('${escHtml(t.id)}')"
-        style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #F5F4F1;transition:background .1s"
-        onmouseover="this.style.background='#FFF1F2'" onmouseout="this.style.background=''">
-        <div style="font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;color:#C2185B;margin-bottom:3px">${escHtml(t.id)}</div>
-        <div>${canon}${pc}</div>
-        <div style="font-size:10px;color:#A8A29E;margin-top:2px">${nExons} exons &middot; ${span}</div>
-      </div>`;
     }
-    browser.innerHTML = html;
-    browser.style.display = '';
-  } catch(e) {
-    setStatus(`Gene lookup failed: ${e.message}`, 'err');
-  }
-  btn.textContent = 'Search Ensembl'; btn.disabled = false;
-}
-
-function addEnstId(enst) {
-  const ta = document.getElementById('tid-input');
-  const existing = ta.value.trim();
-  const ids = existing ? existing.split('\n').map(s => s.trim()).filter(Boolean) : [];
-  if (!ids.includes(enst)) {
-    ids.push(enst);
-    ta.value = ids.join('\n');
-  }
-  // Switch to tid mode if not already there
-  if (S.mode !== 'tid') setMode('tid');
-}
-
-function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── Helpers ────────────────────────────────────────────────────
-function setStatus(msg, type) {
-  const cls = type === 'err' ? 'banner-err' : type === 'warn' ? 'banner-warn' : type === 'ok' ? 'banner-ok' : 'banner-info';
-  document.getElementById('status-bar').innerHTML = `<div class="banner ${cls}">${msg}</div>`;
+    let nHit = 0;
+    S.rows.forEach(function (r) {
+      const hits = [];
+      r.editedCoords.forEach(function (e) {
+        snvs.forEach(function (v) {
+          if (v.pos === e.coord && v.ref === r.g.gRef && v.alt === r.g.gAlt) hits.push((e.isTarget ? 'target' : 'bystander ' + r.g.edit.split('-')[0] + e.k) + ': ' + v.cls + ' \u2014 ' + v.title + ' [' + v.acc + ']');
+        });
+      });
+      r.clinvar = hits.length ? hits.join('; ') : 'no exact match'; if (hits.length) nHit++;
+    });
+    S.clinvarDone = true;
+    setStatus('ClinVar: ' + snvs.length + ' SNV record(s) in the edited span; ' + nHit + ' guide(s) create an exact ClinVar variant (see ClinVar column). ' +
+              'Matches are by genomic position + alleles only (the Python tool also compared codon-level amino-acid changes).', 'ok');
+    applyFilters();
+  } catch (e) { setStatus('ClinVar annotation failed: ' + escHtml(e.message), 'err'); }
+  btn.disabled = false;
 }
 
 function hideResults() {
-  document.getElementById('results-toolbar').style.display = 'none';
-  document.getElementById('table-wrap').style.display = 'none';
-  document.getElementById('empty-state').style.display = '';
+  $('results-toolbar').style.display = 'none'; $('table-wrap').style.display = 'none'; $('empty-state').style.display = '';
 }
+
+// ---------- init -----------------------------------------------------------------------------
+(function init() {
+  buildEditorList(); onFromBaseChange(); setMode('ens');
+  document.querySelectorAll('.mode-btn').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
+  $('gene-sym-input').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') lookupGene(); });
+})();
+// ==== APP END ====
 </script>
 <script src="/js/app-responsive.js"></script>
-<script src="/js/a11y.js" defer></script>
 </body>
 </html>
