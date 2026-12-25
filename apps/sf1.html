@@ -8,7 +8,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<link rel="preload" href="/apps/sf1-data.json" as="fetch" crossorigin>
+<script defer src="/js/vendor/plotly-cartesian-2.35.2.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
@@ -268,10 +269,11 @@ let currentGene = "SF1";
 let gtexLog2    = false; // true when cached data is log2(TPM+0.001) scale
 
 // ── Boot ─────────────────────────────────────────────────────────────────────
+// Start the default-gene download immediately (in parallel with Plotly) instead of after DOMContentLoaded.
+const sf1DataPromise = fetch("/apps/sf1-data.json").then(r => r.json());
 window.addEventListener("DOMContentLoaded", async () => {
   try {
-    const resp = await fetch("/apps/sf1-data.json");
-    sf1Data = await resp.json();
+    sf1Data = await sf1DataPromise;
   } catch(e) {
     sf1Data = null;
     console.warn("Could not load sf1-data.json:", e);
@@ -280,15 +282,11 @@ window.addEventListener("DOMContentLoaded", async () => {
 });
 
 // ── Try loading pre-computed server-side JSON for a gene ──────────────────────
+// Only SF1 ships pre-computed (sf1-data.json). The public site has no per-gene cache files and no
+// /api server, so probing for them only added two failed round-trips before every other gene's
+// live GTEx request. Other genes go straight to GTEx (and localStorage on repeat visits).
 async function fetchGeneCache(sym) {
-  try {
-    const resp = await fetch(`/apps/gene-cache/${encodeURIComponent(sym)}.json`);
-    if (resp.ok) return await resp.json();
-    // Cache miss — ask the API server to build it (parallel GTEx fetch, auto-cached)
-    const resp2 = await fetch(`/api/gene/${encodeURIComponent(sym)}`);
-    if (resp2.ok) return await resp2.json();
-    return null;
-  } catch(e) { return null; }
+  return null;
 }
 
 // ── Load gene ─────────────────────────────────────────────────────────────────
