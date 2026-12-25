@@ -6,9 +6,8 @@
 <title>CCLE Surface Marker Explorer — Jeet Biswas</title>
 <meta name="description" content="Query surface-marker and gene expression across CCLE cancer cell lines.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -114,7 +113,6 @@ html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;ba
 @media(max-width:680px){.sidebar{display:none}.body-split{flex-direction:column}}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -377,18 +375,41 @@ const TISSUE_COLORS = {
 };
 const DC = '#aaa';
 
+// Data is split into a small index + the flow-panel genes + ~50-gene shards fetched on demand.
+const GENE_SHARD = {};   // gene -> shard number
+const SHARDS = {};       // shard number -> Promise of {gene: record}
+let SEARCH_TOKEN = 0;
+
+async function fetchGz(url) {
+  if (typeof DecompressionStream === 'undefined')
+    throw new Error('This browser is too old to read the compressed data (needs Chrome/Edge 80+, Firefox 113+ or Safari 16.4+).');
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+}
+
 async function loadData() {
-  const url = 'ccle-expression-data.json.gz';
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error('HTTP ' + resp.status);
-  const buf = await resp.arrayBuffer();
-  return JSON.parse(pako.inflate(new Uint8Array(buf), {to:'string'}));
+  const [idx, panel] = await Promise.all([
+    fetchGz('ccle-data/expression/index.json.gz'),
+    fetchGz('ccle-data/expression_panel.json.gz')
+  ]);
+  idx.shards.forEach((grp, si) => grp.forEach(g => { GENE_SHARD[g] = si; }));
+  return { meta: idx.meta, shards: idx.shards, genes: panel };   // panel genes are ready; others load on demand
+}
+
+async function ensureGene(name) {
+  if (DB.genes[name]) return DB.genes[name];
+  const si = GENE_SHARD[name];
+  if (si === undefined) return null;
+  if (!SHARDS[si]) SHARDS[si] = fetchGz('ccle-data/expression/s' + si + '.json.gz').catch(e => { delete SHARDS[si]; throw e; });
+  Object.assign(DB.genes, await SHARDS[si]);
+  return DB.genes[name] || null;
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
   try {
     DB = await loadData();
-    allGenes = Object.keys(DB.genes).sort();
+    allGenes = DB.shards.flat();   // already sorted
     buildPanelRows();
     renderFlowList();
     setPill('ok', `${allGenes.length.toLocaleString()} genes loaded`);
@@ -434,20 +455,25 @@ function pick(g){document.getElementById('gene-input').value=g;document.getEleme
 document.addEventListener('click',e=>{if(!e.target.closest('.suggest-wrap'))document.getElementById('suggest-box').classList.add('hidden');});
 
 // ── Search ────────────────────────────────────────────────────────────────────
-function search() {
+async function search() {
   const raw = document.getElementById('gene-input').value;
   if (!raw.trim() || !DB) return;
+  const token = ++SEARCH_TOKEN;
   document.getElementById('suggest-box').classList.add('hidden');
   const { gene } = resolveQuery(raw);
   let q = gene;
-  if (!DB.genes[q]) {
+  if (!(q in GENE_SHARD)) {
     const m = allGenes.filter(g => g.includes(q));
     if (m.length) { q = m[0]; }
     else { setPill('error', `"${raw.trim()}" not found`); setTimeout(()=>setPill('ok',allGenes.length.toLocaleString()+' genes loaded'),2000); return; }
   }
   document.getElementById('gene-input').value = q;
+  let rec;
+  try { rec = await ensureGene(q); }
+  catch (e) { setPill('error', 'Could not load ' + q + ': ' + e.message); return; }
+  if (token !== SEARCH_TOKEN || !rec) return;   // superseded by a newer search
   activeGene = q;
-  renderGene(q, DB.genes[q]);
+  renderGene(q, rec);
   document.querySelectorAll('.flow-item').forEach(el => el.classList.toggle('active', el.dataset.gene === q));
 }
 
@@ -494,7 +520,7 @@ function renderChart(g) {
         tooltip: { callbacks: { label: c => ` ${c.parsed.y.toFixed(2)} log₂(TPM+1)` } }
       },
       scales: {
-        x: { ticks: { font: { size: 10, family: "'IBM Plex Sans'" }, maxRotation: 45 }, grid: { display: false } },
+        x: { ticks: { font: { size: 10, family: "'Source Sans 3'" }, maxRotation: 45 }, grid: { display: false } },
         y: { title: { display: true, text: 'log₂(TPM+1)', font: { size: 11 } }, beginAtZero: true, grid: { color: '#F0EDE8' } }
       },
       animation: { duration: 200 },
@@ -601,5 +627,6 @@ function renderPanelTable() {
 </script>
 <script src="/js/app-responsive.js"></script>
 <div style="padding:10px 16px;font-size:12.5px;color:#56676f;text-align:center">Data: Cancer Cell Line Encyclopedia (CCLE), Broad Institute, via the <a href="https://depmap.org/portal/" target="_blank" rel="noopener">DepMap portal</a>. Cite <a href="https://pubmed.ncbi.nlm.nih.gov/31068700/" target="_blank" rel="noopener">Ghandi et al., Nature 2019</a>.</div>
+<script src="/js/a11y.js" defer></script>
 </body>
 </html>

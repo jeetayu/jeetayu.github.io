@@ -6,10 +6,9 @@
 <title>CCLE HLA &times; Expression Explorer &mdash; Jeet Biswas</title>
 <meta name="description" content="Filter CCLE cell lines by HLA allele and tissue and compare gene expression.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;background:#f2f5f6;color:#16222b}
@@ -129,7 +128,6 @@ table.hla-tbl tr:hover td{background:#f9fafb}
 .expr-placeholder kbd{display:inline-block;background:#f2f5f6;border:1px solid #c6d0d6;border-radius:4px;padding:1px 7px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#44555f}
 </style>
 <link rel="stylesheet" href="/css/app-responsive.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="/css/tools.css">
 </head>
 <body>
@@ -290,6 +288,25 @@ let EXPR      = null; // { version, generated, n_lines, n_genes, lines:[], genes
 let GENE_LIST = [];   // sorted gene symbols (set after EXPR loads)
 let LAST_GENE = null; // last queried gene
 let SugFocus  = -1;   // keyboard nav index in suggestion list
+const GENE_SHARD = {};  // gene -> shard number
+const GENE_MAX   = {};  // gene -> max TPM across lines (for the suggestion hint)
+const SHARDS     = {};  // shard number -> Promise of {gene: [TPM per line]}
+let RENDER_TOKEN = 0;   // ignore results of superseded gene queries
+
+// gzip JSON via the browser's built-in DecompressionStream (no library needed)
+async function fetchGz(url){
+  if (typeof DecompressionStream === 'undefined')
+    throw new Error('This browser is too old to read the compressed data (needs Chrome/Edge 80+, Firefox 113+ or Safari 16.4+).');
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+}
+async function getGeneVec(gene){
+  const si = GENE_SHARD[gene];
+  if (si === undefined) return null;
+  if (!SHARDS[si]) SHARDS[si] = fetchGz('ccle-data/expr/s' + si + '.json.gz').catch(e => { delete SHARDS[si]; throw e; });
+  return (await SHARDS[si])[gene] || null;
+}
 
 // Tissue palette — grows automatically as new tissues appear
 const TPAL = ['#C2185B','#1565C0','#E65100','#2E7D32','#6A1B9A',
@@ -322,11 +339,12 @@ async function loadAll(){
 
     // Expression data loads in background — HLA + tissue filters are already live
     setBanner('info', 'Loading expression data…', true);
-    const r2 = await fetch('ccle-expr.json.gz');
-    if (!r2.ok) throw new Error('ccle-expr.json.gz: HTTP ' + r2.status);
-    const buf = await r2.arrayBuffer();
-    EXPR = JSON.parse(pako.inflate(new Uint8Array(buf), {to:'string'}));
-    GENE_LIST = Object.keys(EXPR.genes).sort();
+    EXPR = await fetchGz('ccle-data/expr/index.json.gz');   // small index; gene vectors load on demand
+    EXPR.genes = {};
+    GENE_LIST = [];
+    EXPR.shards.forEach((grp, si) => grp.forEach((g, gi) => {
+      GENE_LIST.push(g); GENE_SHARD[g] = si; GENE_MAX[g] = EXPR.max[si][gi];
+    }));
     enableGene();
     setBanner('ok',
       GENE_LIST.length.toLocaleString() + ' genes · ' +
@@ -600,11 +618,16 @@ function runQuery(){
   renderExpr(hit);
 }
 
-function renderExpr(gene){
+async function renderExpr(gene){
   LAST_GENE = gene;
+  const token = ++RENDER_TOKEN;
   const lines = filtered();
   if (!lines.length){ showExprEmpty('No cell lines pass the current HLA + tissue filter.'); return; }
-  if (!EXPR.genes[gene]){ showExprEmpty(`‘${gene}’ not in expression matrix.`); return; }
+  let vec;
+  try { vec = await getGeneVec(gene); }
+  catch(e){ showExprEmpty('Could not load expression for ' + gene + ': ' + e.message); return; }
+  if (token !== RENDER_TOKEN) return;   // a newer query replaced this one
+  if (!vec){ showExprEmpty(`‘${gene}’ not in expression matrix.`); return; }
 
   // Map EXPR line positions
   const lineIdx = {};
@@ -615,7 +638,7 @@ function renderExpr(gene){
     .map(r => ({
       name  : r.cell_line,
       tissue: r.tissue_type,
-      tpm   : EXPR.genes[gene][lineIdx[r.cell_line]]
+      tpm   : vec[lineIdx[r.cell_line]]
     }))
     .sort((a,b)=>b.tpm-a.tpm);
 
@@ -702,7 +725,7 @@ function onGeneInput(){
   if (!hits.length){ hideSugs(); return; }
   SugFocus = -1;
   gel('gene-sugs').innerHTML = hits.map(g=>{
-    const mx = EXPR&&EXPR.genes[g] ? 'max '+Math.max(...EXPR.genes[g]).toFixed(1)+' TPM' : '';
+    const mx = GENE_MAX[g] !== undefined ? 'max '+GENE_MAX[g].toFixed(1)+' TPM' : '';
     return `<div class="gene-sug-item" data-g="${escH(g)}">${escH(g)}<span class="sug-max">${mx}</span></div>`;
   }).join('');
   gel('gene-sugs').style.display='block';
