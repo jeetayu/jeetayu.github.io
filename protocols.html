@@ -96,6 +96,7 @@
 <a href="#sub-in-vitro-transcription" class="sub">In vitro Transcription</a>
 <a href="#sec-rna-biochemistry"><strong>RNA Biochemistry</strong></a>
 <a href="#sub-reverse-transcription" class="sub">Reverse transcription</a>
+<a href="#sub-qpcr-sybr-select" class="sub">qPCR (SYBR Select, 384-well)</a>
 <a href="#sub-rnase-protection-assay" class="sub">RNAse Protection Assay</a>
 <a href="#sub-phenol-chloroform-extraction" class="sub">Phenol chloroform extraction</a>
 <a href="#sub-rna-precipitation" class="sub">RNA Precipitation</a>
@@ -133,6 +134,7 @@ Caspase 3/7 assay by flow cytometry</a>
 <a href="#sub-viral-packaging-of-lentivirus" class="sub">Viral packaging of lentivirus</a>
 <a href="#sub-lenti-x-precipitation" class="sub">Lenti-X precipitation</a>
 <a href="#sub-lentiviral-spinfection-of-k562" class="sub">Lentiviral Spinfection of K562 Cells using fresh virus</a>
+<a href="#sub-lenti-spinfection-optimization" class="sub">Lentiviral spinfection - optimization matrix (density x polybrene)</a>
 <a href="#sec-mouse-work"><strong>Mouse Work</strong></a>
 <a href="#sub-patient-derived-xenograft-inje" class="sub">Patient Derived Xenograft injections</a>
 <a href="#sub-c1498-injections-into-bl6-mice" class="sub">C1498 injections into BL6 mice</a>
@@ -1525,6 +1527,34 @@ Then move onto PCR amplification
 LunaScript RT Master Mix
 Add 4uL of master mix to 16uL of RNA</div>
 </div>
+<div class="proto-sub collapsed" id="sub-qpcr-sybr-select">
+<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
+  <span>qPCR (SYBR Select, 384-well)</span>
+  <span class="chevron">&#9660;</span>
+</div>
+<div class="proto-sub-body">qPCR (SYBR Select, 384-well, relative quantification)
+Based on the Thermo SYBR Select Master Mix quick reference. Reagents: SYBR Select Master Mix 2X (Invitrogen 4472908; contains UDG and ROX passive reference), primers from IDT resuspended at 100 µM in molecular biology water, molecular biology grade water, cDNA at ~50 ng/µL after cDNA synthesis (see Reverse transcription), plus the matching no-RT controls from cDNA synthesis. Chemistry on the instrument: SYBR, passive reference ROX, reaction volume 10 µL.
+Plan the plate first. Triplicates of every sample for every primer pair, and controls for each primer pair:
+- No-RT control for every sample x primer pair (a no-RT sample amplifying means genomic DNA).
+- No-template control (NTC; water instead of cDNA) for every primer pair (primer dimers or contamination).
+Example layout: samples (e.g. naive, activated) x genes (housekeeping gene, target); each sample triplicate + no-RT replicates + 2 NTC per gene.
+Housekeeping gene: actin is common but can change with condition. Use RNA-seq data to pick a gene with minimal change, or what is established for your system; use at least one, ideally two.
+Primers: design with NCBI Primer-BLAST, take published primers, or check PrimerBank. Primers should span an exon-exon junction; confirm amplicon size and position in BLAT (or Benchling) so they are not in an intron. Order two pairs per gene and do a small pilot on pooled cDNA to see which works.
+Analysis: decide beforehand - delta-delta Ct needs a control condition and at least one housekeeping gene; for the standard-curve method (below), put a dilution series on the plate.
+
+Procedure
+1. Primer working stock (10 µM each): 10 µL forward (100 µM) + 10 µL reverse (100 µM) + 80 µL water.
+2. One master mix per primer pair, per reaction: 5 µL SYBR Select 2X + 0.4 µL primer working stock (400 nM each final; the kit allows 150-400 nM) + 3.6 µL water = 9 µL. Make a few extra reactions (e.g. 8 for 6 wells). Split each master mix into 3 PCR tubes (one per replicate) to dispense with a multichannel/repeater pipette: 9 µL per well in a 384-well plate. Practice dispensing water first to check the pipette aspirates the right volume and leaves no droplets or carryover.
+3. cDNA: add 1 µL per well (50 ng; the kit optimum is ~100 ng, 30-50 ng also works - to use 30 ng dilute to 30 ng/µL; to use 100 ng add 2 µL and make the master mix 8 µL). Dispense onto the side of the well so the tip does not touch the master mix. NTC wells get 1 µL water.
+4. Seal with film, spin the plate (with a balance), and check from underneath for bubbles.
+5. Run: 50 °C 2 min (UDG activation), 95 °C 2 min (polymerase activation), then 40 cycles of 95 °C 15 s and 60 °C 1 min. Add a melt-curve step at the end (default on many instruments) to check for a single product. Assign sample/target names to every used well in the software (placeholders like "Sample 1"/"Target 1" are enough if you analyze in a spreadsheet).
+
+Analysis - standard curve method
+1. Pool a bit of cDNA from every sample; make a 2-fold dilution series from a top concentration at or above your highest input (e.g. 100 ng/µL when running 50 ng/µL) down to 1:128, and run it with the same master mix for each primer pair.
+2. Plot log2(amount) against Ct for each primer pair; get the slope m and intercept b with LINEST (e.g. =LINEST(log2_values, Ct_values)).
+3. Average the Ct of each sample's triplicate and convert to relative amount: =2^((Ct - b)/m), using m and b for that primer pair.
+4. Divide the target by the housekeeping gene for each sample, then divide by the control-condition average to get fold change.</div>
+</div>
 <div class="proto-sub" id="sub-rnase-protection-assay">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>RNAse Protection Assay</span>
@@ -2347,6 +2377,39 @@ For the lenti-x precipitated supernatant - spin for 45min at 1500g, then remove 
 Usually I resuspend in 1mL of optimem and save 5x200uL aliquots
 Day X (depends on the selection marker)
 Count cells / test viability / other phenotyping</div>
+</div>
+<div class="proto-sub collapsed" id="sub-lenti-spinfection-optimization">
+<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
+  <span>Lentiviral spinfection - optimization matrix (density x polybrene)</span>
+  <span class="chevron">&#9660;</span>
+</div>
+<div class="proto-sub-body">Optimizing lentiviral spinfection for a new cell line (cell density x polybrene matrix)
+Calculator: <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a> (polybrene dilutions) · <a href="/calculators.html#cell-seeding-density-calculator">Cell Seeding Density</a>
+Use this once per cell line before committing to a large transduction (e.g. a screen). Adapted from the Broad Institute Genetic Perturbation Platform spinfection-optimization protocol (Feb 2019). Cell lines differ in infectability, polybrene sensitivity and tolerance of dense culture and of centrifugation, so test these together.
+You need: ~30 million cells, two 12-well plates, 15 mL conicals, cell counter (trypan blue for suspension cells), polybrene (Sigma H9268; 8 mg/mL stock in water), a GFP lentivirus as a control (the Broad pRosetta / pLKO_TRC060 vector, or any GFP vector of yours), growth medium, PBS, trypsin (adherent lines), and ideally a flow cytometer with a 96-well V-bottom plate and flow buffer (PBS + 2% FBS + EDTA).
+
+Day 1 - set up and spin
+1. Count cells and make two suspensions in 6 mL each: 1.5 million cells/mL (low density) and 3 million cells/mL (high density).
+2. Prepare five 3 mL virus/polybrene mixes: (c) medium only; (d) 2.7 mL medium + 0.3 mL virus; (e) d + 1.5 µL of 8 mg/mL polybrene; (f) d + 3 µL; (g) d + 6 µL. After the 1:1 mixing with cells these give 2, 4 and 8 µg/mL polybrene in the well.
+3. In each 12-well plate (one plate per density), add 1 mL cell suspension + 1 mL of a mix to each well: columns = no-polybrene/no-virus control (mix c), no polybrene + virus (d), 2, 4 and 8 µg/mL polybrene + virus (e-g), at both densities = 10 conditions. (The no-polybrene/no-infection well is your no-virus control and sets the GFP-negative gate.)
+4. Spin the plates 931 g for 2 h at 30 °C. Then gently add 2 mL medium without polybrene to each well and incubate overnight at 37 °C. (Our own K562 conditions are 2,300 rpm, 32 °C, 90 min - see the K562 protocol; compare against the matrix.)
+
+Day 2 - inspect and recover
+5. After 16-24 h look at each well: clumping or lifting off the plate, confluency, how adherent the cells are (suspension cells are loosely adherent), and shriveled floating dead cells. Clumping/lifting in all conditions suggests sensitivity to high confluency or centrifugation (break clumps up before counting); many dead cells suggests sensitivity to centrifugation.
+6. Collect cells from each condition (adherent: collect medium, 1 mL PBS wash, trypsinize and combine; suspension: pipette up and down, wash with 1 mL medium), spin 335-524 g for 5 min, resuspend low-density cells in 1 mL and high-density cells in 2 mL fresh medium.
+7. Count (trypan blue for suspension). Flag >25% loss or death in any condition. Compare yields: no-polybrene/no-virus vs no-polybrene/+virus (is the virus toxic?), no-polybrene vs +polybrene (is polybrene toxic?), low vs high density (is the line density-sensitive?).
+8. Seed each condition into its own flask, sized so the cells will not be confluent for 2-4 days.
+
+Day 4-6 - read out
+9. Check the flasks daily for death and debris. Before they become confluent, count each condition (keep some cells for flow) and record yields.
+10. Flow: put 200 µL of each suspension in a V-bottom 96-well plate, add 100 µL flow buffer, gate GFP-negative on the no-virus control, and record % GFP-positive.
+Choosing conditions: pick the density/polybrene combination with the best yield (and viability) and the highest % GFP-positive; use the highest polybrene concentration that does not reduce yield.
+
+Troubleshooting
+- Clumping/lifting plus >25% loss plus poor yield or low %GFP: the cells dislike confluency and/or centrifugation. Repeat with one or more of: collecting the cells 4-6 h after the spin, a no-spin transduction in flasks, or a lower density (8e5-1e6 cells per 12-well).
+- Fewer cells with virus than without: the virus is toxic; use less virus and a lower seeding density when titrating another virus, otherwise consider another delivery method.
+- Fewer cells at every polybrene concentration: polybrene itself is toxic - repeat with less, or without it.
+Once conditions are set, repeat with your real virus (titrate the volume) at those conditions.</div>
 </div>
 </div>
 <div class="proto-section" id="sec-mouse-work">
