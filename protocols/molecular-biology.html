@@ -35,7 +35,7 @@
 <div class="page-title"><h2>Molecular Biology Protocols</h2></div>
 <div id="main" class="container">
   <div class="breadcrumb"><a href="/protocols/">Protocols</a> / Molecular Biology</div>
-  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#cloning-buffers-and-stocks">Cloning Buffers &amp; Stocks</a></li><li><a href="#colony-pcr-platinum-taq-standard">Colony PCR — Platinum Taq (Standard)</a></li><li><a href="#pcr-platinum-taq-high-fidelity-cloning">PCR — Platinum Taq High Fidelity (Cloning)</a></li><li><a href="#agarose-gel-electrophoresis">Agarose Gel Electrophoresis</a></li><li><a href="#restriction-digest">Restriction Digest</a></li><li><a href="#t4-ligation">T4 Ligation</a></li><li><a href="#heat-shock-transformation">Heat Shock Transformation</a></li><li><a href="#reconstitute-plasmid-from-filter-paper">Reconstitute Plasmid from Filter Paper</a></li><li><a href="#in-vitro-transcription-ambion-t7-megashortscript">In Vitro Transcription (Ambion T7 MegaShortScript)</a></li><li><a href="#reverse-transcription">Reverse Transcription</a></li><li><a href="#western-blot-from-10-cm-dish">Western Blot from 10 cm Dish</a></li><li><a href="#protein-purification-rosetta-cell-expression">Protein Purification — Rosetta Cell Expression</a></li><li><a href="#talon-spin-column-purification-his-tag">TALON Spin Column Purification (His-tag)</a></li><li><a href="#amylose-column-purification-mbp-tag-large-scale-gravity">Amylose Column Purification (MBP-tag, Large-Scale Gravity)</a></li></ul></nav>
+  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#cloning-buffers-and-stocks">Cloning Buffers &amp; Stocks</a></li><li><a href="#colony-pcr-platinum-taq-standard">Colony PCR — Platinum Taq (Standard)</a></li><li><a href="#pcr-platinum-taq-high-fidelity-cloning">PCR — Platinum Taq High Fidelity (Cloning)</a></li><li><a href="#agarose-gel-electrophoresis">Agarose Gel Electrophoresis</a></li><li><a href="#restriction-digest">Restriction Digest</a></li><li><a href="#t4-ligation">T4 Ligation</a></li><li><a href="#heat-shock-transformation">Heat Shock Transformation</a></li><li><a href="#reconstitute-plasmid-from-filter-paper">Reconstitute Plasmid from Filter Paper</a></li><li><a href="#in-vitro-transcription-ambion-t7-megashortscript">In Vitro Transcription (Ambion T7 MegaShortScript)</a></li><li><a href="#reverse-transcription">Reverse Transcription</a></li><li><a href="#western-blot-from-10-cm-dish">Western Blot from 10 cm Dish</a></li><li><a href="#western-blot-licor-odyssey">Western Blot — LI-COR Odyssey Version</a></li><li><a href="#protein-purification-rosetta-cell-expression">Protein Purification — Rosetta Cell Expression</a></li><li><a href="#talon-spin-column-purification-his-tag">TALON Spin Column Purification (His-tag)</a></li><li><a href="#amylose-column-purification-mbp-tag-large-scale-gravity">Amylose Column Purification (MBP-tag, Large-Scale Gravity)</a></li></ul></nav>
 
   <!-- ══ Cloning Buffers ══ -->
   <div class="card">
@@ -277,6 +277,7 @@
       <li>Transfer: iBLOT system</li>
       <li>Block: 4% milk in TBST overnight (cold room)</li>
     </ul>
+    <p>For fluorescent detection on the LI-COR Odyssey, use the Intercept version below instead of the milk block.</p>
     <h3 id="tbs-recipe-10x-1l">TBS Recipe (10X, 1L) <a class="anchor" href="#tbs-recipe-10x-1l" aria-label="Link to this section">#</a></h3>
     <table>
       <tr><th>Component</th><th>Amount</th></tr>
@@ -286,6 +287,30 @@
     </table>
     <p>Dissolve in 900 mL water. TBST: add 1 mL Tween 20 per 1L 1X TBS.</p>
     <div class="info-box">For 6-well dish: use 150 µL RIPA per well; 900 µL RIPA + 100 µL 10X protease inhibitor total.</div>
+    <h3 id="western-blot-licor-odyssey">LI-COR Odyssey Version (Intercept + IRDye) <a class="anchor" href="#western-blot-licor-odyssey" aria-label="Link to this section">#</a></h3>
+    <p>Lysis, gel and transfer as above. Keep a TBS-based system throughout (blocking, diluent, washes); avoid PBS buffers for phospho-targets. No milk or BSA. Follows the LI-COR near-infrared Western blot detection protocol.</p>
+    <table>
+      <tr><th>Reagent</th><th>Catalog no.</th></tr>
+      <tr><td>Intercept (TBS) Blocking Buffer (LI-COR)</td><td>927-60001 (also 927-60003, 927-60010)</td></tr>
+      <tr><td>Intercept T20 (TBS) Antibody Diluent (LI-COR)</td><td>927-65001 (also 927-65010)</td></tr>
+      <tr><td>IRDye 800CW Donkey anti-Rabbit IgG</td><td>926-32213</td></tr>
+      <tr><td>IRDye 680RD Donkey anti-Mouse IgG</td><td>926-68072</td></tr>
+      <tr><td>IRDye 800CW Goat anti-Rabbit / 680RD Goat anti-Mouse / 800CW Donkey anti-Goat (Fisher)</td><td>NC9401842 / NC0252290 / NC9604570</td></tr>
+      <tr><td>Chameleon Duo Pre-stained Protein Ladder</td><td>928-60000</td></tr>
+      <tr><td>Immobilon-FL PVDF membrane (low fluorescence)</td><td>IPFL00010</td></tr>
+      <tr><td>Black Western Blot Incubation Boxes (LI-COR)</td><td>929-97310</td></tr>
+      <tr><td>NewBlot Nitro Stripping Buffer (nitrocellulose only)</td><td>928-40030</td></tr>
+    </table>
+    <ol>
+      <li>Optional: dry membrane ~1 h after transfer, then re-wet (nitrocellulose: 1X TBS 5 min; PVDF: methanol 30 s, then 1X TBS 5 min). Edges only; pencil only for marking</li>
+      <li>Block: Intercept (TBS) Blocking Buffer, 1 h RT, gentle shaking, &ge;0.4 mL/cm&sup2;; no detergent</li>
+      <li>Primary: in Intercept T20 Antibody Diluent at the vendor dilution (LI-COR range 1:200&ndash;1:5,000); 1&ndash;4 h RT or overnight 4&deg;C</li>
+      <li>Rinse, then 4 &times; 5 min wash in 1X TBS + 0.2% Tween 20 (2 mL per L; stronger than the 0.1% TBST above)</li>
+      <li>Secondary: IRDye at 1:20,000 in Intercept T20 Antibody Diluent; PVDF add SDS 0.01&ndash;0.02%, nitrocellulose no SDS; 1 h RT in the dark (not longer)</li>
+      <li>4 &times; 5 min wash in 1X TBS + 0.2% Tween 20, dark; final rinse in 1X TBS</li>
+      <li>Scan on the Odyssey (wet or dry); use the 800 nm channel for weak targets. Do not let the blot dry if you will strip and reprobe</li>
+    </ol>
+    <div class="info-box">Two-color: use primaries from different host species (or different mouse IgG subclasses) and combine the 800CW and 680RD secondaries in one diluent.</div>
   </div>
 
   <!-- ══ Protein Purification ══ -->

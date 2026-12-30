@@ -118,6 +118,7 @@
 
 Caspase 3/7 assay by flow cytometry</a>
 <a href="#sec-cell-culture---transfection"><strong>Cell Culture - Transfection</strong></a>
+<a href="#sub-jetoptimus-transfection" class="sub">jetOPTIMUS transfection (Polyplus)</a>
 <a href="#sub-nucleoporation-of-mefs--from-m" class="sub">Nucleoporation of MEFs (from Maria)</a>
 <a href="#sub-check-optimal-pei-transfection" class="sub">Check Optimal PEI transfection Ratio</a>
 <a href="#sub-pei-transfection-of-10cm-dish" class="sub">PEI transfection of 10cm dish</a>
@@ -213,7 +214,8 @@ Can make your own DNA gel box imaging system with a DSLR, UV lens and computer</
   <span>Antibiotic Stocks:</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Materials
+<div class="proto-sub-body">Calculators: <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a> · <a href="/calculators.html#molar-concentration-converter">Molar Concentration Converter</a>
+Materials
 - Chloramphenicol; stock 1000x 34 mg/ml (323.132 g/mol) in 99,9% pure EtOH
 - Kanamycin; stock 1000x 50 mg/ml (484.499 g/mol) in dH2O
 - Ampicillin; stock 1000x 100 mg/ml (349.41 g/mol) in dH2O
@@ -982,7 +984,7 @@ The chemiluminescence signal was recorded after developing in ECL western blotti
 Day 0
 Plate cells onto 10cm dish
 Day 1
-Transfect HEK Cells with JetPrime Optimus and plasmid of interest
+Transfect HEK Cells with jetOPTIMUS and plasmid of interest (see jetOPTIMUS transfection protocol)
 10ug of DNA per 10cm dish
 Day 2
 Materials: cold PBS, cell scrapers
@@ -1036,7 +1038,9 @@ Visualize on bio-rad (Daylight 550 &amp; Daylight 650 for ladder)</div>
 </div>
 <div class="proto-section" id="sec-western-blot-from-10cm-dish">
 <h2>Western Blot from 10cm Dish</h2>
-<div class="proto-top-box">Items to have before you start:
+<div class="proto-top-box">Two versions below: the standard version (milk block, chemiluminescence/other detection) and, after the catalog list, the LI-COR Odyssey fluorescent version (Intercept buffers + IRDye secondaries)
+
+Items to have before you start:
 Protease inhibitor stock solution, RIPA buffer and DPBS all on Ice
 1M PMSF in isopropanol (can be at -20, careful because this is toxic)
 1x20G needle and 1mL syringe for each dish
@@ -1092,7 +1096,45 @@ For a 6 well dish:
 Prepare 900uL of RIPA buffer and add 100uL of 10x protease inhibitor
 Same as above but after the PBS washes use 150uL of RIPA with protease inhibitors per well
 Then put on ice and then rotate for 5 mins to dislodge the cells
-Pipet up and down aggressively to lyse the cells</div>
+Pipet up and down aggressively to lyse the cells
+
+Catalog numbers - lysis, gel and transfer (as ordered by the lab)
+RIPA Buffer (10X), Cell Signaling 9806S
+Halt Protease Inhibitor Cocktail (100X), Thermo 78430 (EDTA-free 78425); with phosphatase inhibitors 78440 (EDTA-free 78441)
+cOmplete Mini protease inhibitor tablets, Roche 11836153001 (EDTA-free 11836170001)
+PMSF, Thermo 36978
+Pierce BCA Protein Assay Kit, Thermo 23225
+NuPAGE 4-12% Bis-Tris gels, 1.5 mm, 10-well NP0335BOX (1.0 mm 12-well NP0322BOX; 1.5 mm 15-well NP0336BOX)
+NuPAGE LDS Sample Buffer (4X) NP0007; NuPAGE Sample Reducing Agent (10X) NP0009; NuPAGE MOPS SDS Running Buffer (20X) NP0001
+Protein ladders: SeeBlue Plus2 LC5925; PageRuler Plus Prestained 26619
+iBlot 2 transfer stacks: nitrocellulose IB23001 (regular) / IB23002 (mini); PVDF IB24001
+
+LI-COR Odyssey (near-infrared fluorescence) version - Intercept (TBS) buffers and IRDye secondaries
+Calculator: <a href="/calculators.html#antibody-dilution">Antibody Dilution</a>
+Lysis, protein quantification, gel and transfer are exactly as above. Only blocking, antibodies and washes change. Follows the LI-COR near-infrared Western blot detection protocol.
+Keep the whole blot on a TBS-based system (blocking, antibody diluent and washes). Avoid PBS-based buffers, especially for phospho-targets, because phosphate can compete for phospho-specific antibodies. Do not use milk or BSA/TBST blocking in this version.
+Catalog numbers (as ordered by the lab):
+Intercept (TBS) Blocking Buffer, LI-COR 927-60001 (larger packs also ordered: 927-60003, 927-60010)
+Intercept T20 (TBS) Antibody Diluent, LI-COR 927-65001 (also 927-65010)
+IRDye 800CW Donkey anti-Rabbit IgG, LI-COR 926-32213; IRDye 680RD Donkey anti-Mouse IgG, LI-COR 926-68072
+Other IRDye secondaries ordered: IRDye 800CW Goat anti-Rabbit (Fisher NC9401842), IRDye 680RD Goat anti-Mouse (Fisher NC0252290), IRDye 800CW Donkey anti-Goat (Fisher NC9604570)
+Chameleon Duo Pre-stained Protein Ladder, LI-COR 928-60000
+Immobilon-FL PVDF membrane, Millipore IPFL00010 (low-fluorescence PVDF); nitrocellulose from the iBlot 2 stacks above
+Black Western Blot Incubation Boxes, LI-COR 929-97310 (light-tight; use only boxes that have never held Coomassie or other protein stains)
+Tween 20, Sigma P9416; 10X TBS recipe above; SDS (PVDF only); methanol (PVDF only)
+NewBlot Nitro Stripping Buffer, LI-COR 928-40030 (only if reprobing a nitrocellulose blot)
+Wash buffer: 1X TBS + 0.2% Tween 20 (2 mL Tween 20 per 1 L 1X TBS). This is stronger than the 0.1% TBST used in the standard version - use 0.2% here.
+Procedure
+1. After transfer, optionally let the membrane dry (about 1 hour on dry filter paper at room temperature) to maximize protein retention, then re-wet: nitrocellulose in 1X TBS for 5 minutes; PVDF in 100% methanol for 30 seconds, then 1X TBS for 5 minutes. Handle only by the edges with clean forceps. Mark only with pencil (no ink pens or markers - the ink fluoresces).
+2. Block in Intercept (TBS) Blocking Buffer for 1 hour at room temperature with gentle shaking, using at least 0.4 mL per cm² of membrane. No detergent in the blocking step.
+3. Primary antibody: dilute in Intercept T20 Antibody Diluent (or Intercept Blocking Buffer + 0.2% Tween 20) using the vendor dilution (LI-COR range 1:200 to 1:5,000). Use enough to cover the membrane. Incubate 1-4 hours at room temperature or overnight at 4 °C with gentle shaking.
+4. Rinse, then wash 4 times for 5 minutes in 1X TBS + 0.2% Tween 20 at room temperature with vigorous shaking.
+5. Secondary antibody: dilute the IRDye secondary 1:20,000 (LI-COR starting dilution) in Intercept T20 Antibody Diluent. For PVDF add SDS to 0.01-0.02%. For nitrocellulose do NOT add SDS. Incubate 1 hour at room temperature with gentle shaking, in the dark. Do not exceed 1 hour - background increases.
+6. Wash 4 times for 5 minutes in 1X TBS + 0.2% Tween 20, in the dark.
+7. Final rinse in 1X TBS to remove Tween 20. The blot can be scanned wet or dry (dry can add signal and background). Store in TBS at 4 °C in the dark, or dry at room temperature. Do not let the blot dry if you plan to strip and reprobe.
+8. Scan on the Odyssey. Use the 800 nm channel for weak or low-abundance targets (best sensitivity).
+Two-color detection: combine primary antibodies from different host species (or different mouse IgG subclasses) in one diluent, and combine the matching IRDye 800CW and 680RD secondaries in one diluent. Anti-goat secondaries cannot be multiplexed with goat-derived secondaries.
+Before using a box or forceps that might carry residual dye, rinse with water, then 70% ethanol or isopropanol.</div>
 </div>
 <div class="proto-section" id="sec-cloning-buffer-recipes">
 <h2>Cloning Buffer Recipes</h2>
@@ -1180,7 +1222,8 @@ Pipet up and down aggressively to lyse the cells</div>
   <span>Making primer stocks (100uM)</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Dilute the nmol of primer x 10
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#molar-concentration-converter">Molar Concentration Converter</a>
+Dilute the nmol of primer x 10
 For 15nmol dilute with 150uL of ultra pure water</div>
 </div>
 <div class="proto-sub" id="sub-making-synthetic-duplexes">
@@ -1210,7 +1253,8 @@ Check on a gel - compare individual fragments and the duplex</div>
   <span>Gene block resuspension and PCR</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Resuspend in TE buffer to get 25ng/uL
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a>
+Resuspend in TE buffer to get 25ng/uL
 Then use 1uL of resuspended DNA per 50uL PCR reaction</div>
 </div>
 <div class="proto-sub collapsed" id="sub-to-anneal-oligos-for-ligation">
@@ -1218,7 +1262,8 @@ Then use 1uL of resuspended DNA per 50uL PCR reaction</div>
   <span>To anneal oligos for ligation</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Took 2ug of each strand (currently 100uM concentration)
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#t4-ligation-master-mix">T4 Ligation Master Mix</a>
+Took 2ug of each strand (currently 100uM concentration)
 Put total volume of 4ug into a eppendorf
 The longer oligos are around 29kD use 0.7uL of each to get 2ug
 The shorter ones are around 24kD use 0.84uL of each to get 2ug
@@ -1262,7 +1307,8 @@ Plasmidsaurus - you can send a colony and they will sequence the plasmid inside 
   <span>Colony PCR</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Marked and screened 10 colonies with internal (red tubes, bottom PCR row, bottom of gel) and flanking (blue tubes, top PCR row, top of gel) primers using control plasmid and XIV ladder (same time, made 2x12 sample MMs)
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a>
+Marked and screened 10 colonies with internal (red tubes, bottom PCR row, bottom of gel) and flanking (blue tubes, top PCR row, top of gel) primers using control plasmid and XIV ladder (same time, made 2x12 sample MMs)
 Platinum® Taq DNA Polymerase
 Regular fidelity (invitrogen)               Volume/rxn          Volume/MM
 10x PCR buffer -Mg                              2uL                    24uL
@@ -1285,7 +1331,8 @@ Ran gel for another 30 minutes, Remember that in the top row only one primer mat
   <span>Colony PCR with a PreMade Master Mix</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Using the platinum green master mix (2x) hot start, used 20uL reactions
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a>
+Using the platinum green master mix (2x) hot start, used 20uL reactions
 10uL of master mix
 0.5uL of 10uM forward primer
 0.5uL of 10uM reverse primer
@@ -1326,7 +1373,8 @@ Use 10uL of that mix to transform E Coli and save the rest</div>
   <span>Platinum® Taq DNA Polymerase</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Regular fidelity (invitrogen)               Volume
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a>
+Regular fidelity (invitrogen)               Volume
 10x PCR buffer -Mg                              5uL
 10mM dNTPs                                        1uL
 50mM MgCl2                                       1.5uL
@@ -1351,7 +1399,8 @@ Loop steps 2-4 35x</div>
   <span>Platinum® Taq DNA Polymerase High Fidelity</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Hi-Fi PCR (invitrogen)                         Volume
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#pcr-master-mix">PCR Master Mix</a>
+Hi-Fi PCR (invitrogen)                         Volume
 10x HiFi PCR buffer                              5uL
 10mM dNTPs                                        1uL
 50mM MgSO4                                       2uL
@@ -1651,7 +1700,8 @@ Check after 1-2 hours to see if the cells have started to adhere</div>
   <span>Splitting MEFs from 10cm plate</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Things to have in the hood:
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#cell-seeding-density-calculator">Cell Seeding Density</a>
+Things to have in the hood:
 Plates with cells
 trypsin
 DMEM
@@ -1821,7 +1871,8 @@ Place directly at -80</div>
   <span>Seeding cells on Matek Dish</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">2mL total volume
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#cell-seeding-density-calculator">Cell Seeding Density</a>
+2mL total volume
 Preparing Poly-D-Lysine Coated Coverslips
 0.1mg/mL stock (can buy 100mL of this from Gibco at 0.1mg/mL)
 Wash the coverslips with 1x PBS in the hood
@@ -1850,7 +1901,8 @@ Then PBS can be added ontop and the cells can be left coated for up to a week</d
   <span>Tecan drug printer D300</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Will dispense drugs from using a cartirdge into very small volumes of a 96 or 384 well plate
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a>
+Will dispense drugs from using a cartirdge into very small volumes of a 96 or 384 well plate
 Open D3003 software
 Two major things needed for every assay - need to define the plate and define the fluids.
 To define a plate: top left - edit plate pencil
@@ -1967,6 +2019,31 @@ Then we will pellet tomorrow morning resuspend in PBS and bring to the flow core
 </div>
 <div class="proto-section" id="sec-cell-culture---transfection">
 <h2>Cell Culture - Transfection</h2>
+<div class="proto-sub" id="sub-jetoptimus-transfection">
+<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
+  <span>jetOPTIMUS transfection (Polyplus)</span>
+  <span class="chevron">&#9660;</span>
+</div>
+<div class="proto-sub-body">jetOPTIMUS transfection of adherent cells (Polyplus protocol, DNA)
+Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (choose JetOptimus and the dish format - it gives the buffer, DNA and reagent volumes below)
+Reagents: jetOPTIMUS DNA transfection reagent, 750 µL (VWR 76299-632; the 1,500 µL size is Polyplus 101000006). The jetOPTIMUS buffer is supplied with the reagent and must be used - other buffers do not work.
+Day before: seed cells to be 60-80% confluent at transfection. Complete medium with serum and antibiotics can be used throughout.
+Per vessel (Polyplus Tables 1 and 2):
+ 96-well - seed 7,500-25,000 cells in 0.125 mL - 12.5 µL buffer, 0.13 µg DNA, 0.13-0.19 µL reagent
+ 24-well - seed 40,000-100,000 cells in 0.5 mL - 50 µL buffer, 0.5 µg DNA, 0.5-0.75 µL reagent
+ 6-well / 35 mm - seed 150,000-400,000 cells in 2 mL - 200 µL buffer, 2 µg DNA, 2-3 µL reagent
+ 60 mm - seed 200,000-850,000 cells in 5 mL - 500 µL buffer, 4 µg DNA, 4-6 µL reagent
+ 100 mm (10 cm) - seed 1-4×10⁶ cells in 10 mL - 1,000 µL buffer, 10 µg DNA, 10-15 µL reagent (lab standard: 10 µg DNA + 10 µL reagent)
+ (12-well is not in the Polyplus table - the calculator interpolates it at 1 µg DNA in 100 µL buffer)
+Procedure (example 24-well, 0.5 µg DNA per well - scale from the table):
+1. Dilute the DNA in jetOPTIMUS buffer (0.5 µg in 50 µL). Vortex 1 second and spin down briefly.
+2. Vortex the jetOPTIMUS reagent 5 seconds and spin down before use.
+3. Add the reagent to the diluted DNA at 1 µL per µg DNA (up to 1.5 µL per µg), vortex 1 second and spin down briefly.
+4. Incubate 10 minutes at room temperature.
+5. Add the transfection mix dropwise to the cells in medium and distribute evenly. Rock the plate gently back and forth and side to side.
+6. Incubate at 37 °C. If needed, replace the medium with fresh growth medium after 4 hours.
+7. Analyze transgene expression after 24 hours or later (24-72 hours).</div>
+</div>
 <div class="proto-sub" id="sub-nucleoporation-of-mefs--from-m">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Nucleoporation of MEFs (from Maria)</span>
@@ -1993,7 +2070,8 @@ Filter sterilize</div>
   <span>Check Optimal PEI transfection Ratio</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Take out DMEM and bring to room temperature
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+Take out DMEM and bring to room temperature
 Titrate with 2ug of plasmid for each well of a 6 well dish to determine optimal PEI ratio
 Use the 6 well dish to test PEI transfection - use 200uL total volume for each well
 Use the MCP plasmid since this is high concentration - transfect with different concentrations of PEI to DNA
@@ -2018,7 +2096,8 @@ Assess GFP fluorescence the next day</div>
   <span>PEI transfection of 10cm dish</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Take out DMEM and bring to room temperature
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+Take out DMEM and bring to room temperature
 Take 10ug of plasmid DNA and place in 500uL of optimem
 Then prepare 1 tube per plasmid with 500uL of optimem and 40uL of PEI
 Add the DNA tube to the PEI tube, mix up and down a few times and let sit for 10 minutes
@@ -2032,7 +2111,8 @@ Assess GFP fluorescence the next day</div>
   <span>Calcium Phosphate Transfection of HEK cells in 6 well dish (1/5th the 10cm dish protocol)</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Prepare 2x HBS (50mL then S/F and stored at 4)
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+Prepare 2x HBS (50mL then S/F and stored at 4)
 2x HBS buffer:
 50 mM HEPES
 280 mM NaCl
@@ -2057,7 +2137,8 @@ Then replace media with fresh complete DMEM</div>
   <span>Calcium Phosphate Transfection of HEK cells in 10cm dish</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Prepare 2x HBS (50mL then S/F and stored at 4)
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+Prepare 2x HBS (50mL then S/F and stored at 4)
 2x HBS buffer:
 50 mM HEPES
 280 mM NaCl
@@ -2082,7 +2163,8 @@ Then replace media with fresh complete DMEM</div>
   <span>Transient Transfection with Lipofectamine 2000</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Prepared fibronectin coated coverslips on a 6 well plate (see protocol above)
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+Prepared fibronectin coated coverslips on a 6 well plate (see protocol above)
 Plated onto a 6 well plate for transfection, want them to be 50-70% confluent by tomorrow - these wells should be normal (with antibiotic and serum)
 Testing 2 different lipofectamine conditions in triplicate (6uL and 12uL of lipofectamine 2000 in each well) - will use the triplicates to test 3 different halo ligand concentrations
 500uL of serum free medium in each of these 2 tubes
@@ -2111,7 +2193,8 @@ Put back in incubator overnight, will add halo reagent, wash and then fix tomorr
   <span>Lipofectamine of matek dishes (2 dishes per plasmid, 3 plasmids)</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">3x(2x100uL) of optimem with 4 and 8uL of lipofectamine 2000
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+3x(2x100uL) of optimem with 4 and 8uL of lipofectamine 2000
 3x2.5ug of each DNA diluted in 250uL of optimem (add 100uL of this mix to each of the respective lipofectamine tubes)
 Add 150uL to each dish
 So each dish will get either 4 or 8uL treatments
@@ -2125,7 +2208,8 @@ Mix the two samples together and incubate for 15 minutes room temperature, use 1
   <span>FuGENE HD protocol:</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">http://www.promega.com/techserv/tools/FugeneHdTool/
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+http://www.promega.com/techserv/tools/FugeneHdTool/
 1.5 to 1 ratio of reagent to DNA
 Total volume of 500uL
 For 100uL would use 2ug of DNA and 3uL of reagent, this would be the ammount for a 3.5cm dish
@@ -2161,7 +2245,8 @@ Put back in incubator overnight, check transfection after 24 hours</div>
   <span>Viral packaging of lentivirus</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Used lipofectamine to transfect the following plasmids (third generation system)
+<div class="proto-sub-body">Calculator: <a href="/calculators.html#transfection-calculator">Transfection Calculator</a> (scales DNA and reagent volumes by dish size)
+Used lipofectamine to transfect the following plasmids (third generation system)
 backbone (20ug)
 tat (1ug) - not required for third generation system!
 rev (1ug)
@@ -2190,9 +2275,9 @@ Transfection of three lentivirus packaging vectors into 293T cells
 psPAX2 (10kb) - 1.3 pmol - 8ug of plasmid - 30uL of stock
 pMD2.G (5.8kb) - 0.72 pmol - 2.5ug of plasmid - 3uL of stock
 Transfer Plasmid (10kb) - 1.64 pmol - 10ug of plasmid (use the same number of ug of plasmid as kb of plasmid)
-For each guide - Put this in 1mL of jetprime optimus buffer
+For each guide - Put this in 1mL of jetOPTIMUS buffer
 Vortex and spin down
-Then add 20uL of JetOptimus reagent to each tube (1uL per ug of plasmid)
+Then add 20uL of jetOPTIMUS reagent to each tube (1uL per ug of plasmid)
 Vortex, spin down and then incubate for 10 minutes before adding to our HEK cells
 Day 2
 When using a 12-well plate for virus infection:
@@ -2554,7 +2639,10 @@ Spin down the plate (400-500g for 4-5 minutes) and flick to remove the supernata
 Add antibody (green or red directly conjugated) in FACS buffer + DAPI to a final volume of 50uL per well
 Label cells in the dark for 30 minutes
 Wash 2 times: add 200uL FACS buffer per well, spin down the plate 400-500g for 4-5 minutes, flick off the supernatant
-Resuspend in 100-150uL FACS buffer + DAPI without antibody - bring to FACS</div>
+Resuspend in 100-150uL FACS buffer + DAPI without antibody - bring to FACS
+
+Calculator: <a href="/calculators.html#antibody-dilution">Antibody Dilution</a> (antibody amounts per sample or per well)
+Catalog numbers (as ordered by the lab): BD Human Fc Block 564219; BD Mouse Fc Block (purified rat anti-mouse CD16/CD32) 553142 (553141 also ordered); DAPI solution (1 mg/mL) Thermo 62248; Fisherbrand sterile cell strainers, 40 µm 22-363-547</div>
 </div>
 <div class="proto-section" id="sec-facs">
 <h2>FACS</h2>
@@ -2593,7 +2681,8 @@ Use the 100 µm nozzle as standard
 
 Add live dead stain to FACS buffer
 Resuspend cells in FACS buffer.
-Add (final concentration) 1 µg/ml PI, 500-1000 ng/ml DAPI, 2.5 µM 7-AAD, or 5.0 µM CyTRAK Orange</div>
+Add (final concentration) 1 µg/ml PI, 500-1000 ng/ml DAPI, 2.5 µM 7-AAD, or 5.0 µM CyTRAK Orange
+Catalog numbers (as ordered by the lab): DAPI solution (1 mg/mL) Thermo 62248; Fisherbrand sterile cell strainers, 40 µm 22-363-547</div>
 </div>
 </div>
 <div class="proto-section" id="sec-microscopy">

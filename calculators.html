@@ -153,6 +153,7 @@
     <option value="fugene">FuGENE HD</option>
     <option value="lipo2000">Lipofectamine 2000</option>
     <option value="lipo3000">Lipofectamine 3000</option>
+    <option value="pei">PEI (1 mg/mL stock)</option>
     <option value="jetprime">JetPRIME</option>
     <option value="jetoptimus">JetOptimus</option>
     <option value="capo4">Calcium Phosphate</option>
@@ -496,11 +497,13 @@ function updateTxUI() {
     fugene:      [{v:'2',l:'2:1 (standard)'},{v:'3',l:'3:1 (hard-to-transfect)'},{v:'3.5',l:'3.5:1 (suspension cells)'}],
     lipo2000:    [{v:'2',l:'2:1 (standard)'},{v:'3',l:'3:1 (hard-to-transfect)'},{v:'5',l:'5:1 (optimization)'}],
     lipo3000:    [{v:'1.5',l:'1.5:1 (standard)'},{v:'2',l:'2:1'},{v:'3',l:'3:1'}],
+    pei:         [{v:'4',l:'4:1 (standard, HEK293T)'},{v:'1',l:'1:1'},{v:'2',l:'2:1'},{v:'6',l:'6:1'},{v:'8',l:'8:1'}],
     jetprime:    [],
     jetoptimus:  [],
     capo4:       []
   };
-  const cur = ratioSel.value;
+  const cur = (reagent === 'pei' && window._txPrev !== 'pei') ? '' : ratioSel.value;
+  window._txPrev = reagent;
   ratioSel.innerHTML = (opts[reagent]||[]).map(o=>`<option value="${o.v}"${o.v===cur?' selected':''}>${o.l}</option>`).join('');
   calcTx();
 }
@@ -562,6 +565,18 @@ function calcTx() {
       <tr><td>Protocol</td><td>Add DNA to JetPRIME buffer → add JetPRIME reagent → vortex 10 s → incubate 10–15 min RT → add dropwise to cells</td></tr>
     </table>`);
 
+  } else if (reagent === 'pei') {
+    // PEI (lab protocol): 1 mg/mL stock, so 1 µL = 1 µg; standard 4:1 PEI:DNA by mass (10 cm: 10 µg DNA + 40 µL PEI, 500 µL Opti-MEM per tube)
+    const peiVol = r(dna * ratio);
+    const om = txOptiMEM[dish];
+    show('tx-result', `<table>
+      <tr><td>Format</td><td>${label}</td></tr>
+      <tr><td>Tube A — DNA</td><td>${dna} µg DNA in ${om} µL Opti-MEM</td></tr>
+      <tr><td>Tube B — PEI</td><td>${peiVol} µL PEI (1 mg/mL) in ${om} µL Opti-MEM</td></tr>
+      <tr><td>Total complex</td><td>${r(om*2)} µL (after combining)</td></tr>
+      <tr><td>Protocol</td><td>Add tube A to tube B → mix by pipetting → 10 min RT → replace HEK cell medium with the mix → 2–4 h → add complete medium</td></tr>
+    </table>`);
+
   } else if (reagent === 'jetoptimus') {
     // JetOptimus: fixed 1 µL reagent per µg DNA; buffer is dish-specific
     const joVol = r(dna * 1);
@@ -572,7 +587,7 @@ function calcTx() {
       <tr><td>JetOptimus buffer</td><td>${buf} µL</td></tr>
       <tr><td>JetOptimus reagent</td><td>${joVol} µL (1 µL per µg DNA)</td></tr>
       <tr><td>Total complex</td><td>${r(buf + joVol)} µL</td></tr>
-      <tr><td>Protocol</td><td>Add DNA to JetOptimus buffer → add JetOptimus reagent → vortex 10 s → incubate 10–15 min RT → add dropwise to cells</td></tr>
+      <tr><td>Protocol</td><td>Dilute DNA in JetOptimus buffer (vortex 1 s, spin) → add reagent, 1 µL per µg DNA, up to 1.5 (vortex 1 s, spin) → incubate 10 min RT → add dropwise to cells</td></tr>${dish === '12well' ? '<tr><td>Note</td><td>12-well is not in the Polyplus table; these volumes are interpolated</td></tr>' : ''}
     </table>`);
 
   } else if (reagent === 'capo4') {
