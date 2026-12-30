@@ -66,6 +66,7 @@
 <a href="#sec-activity-based-protein-profili"><strong>Activity Based Protein Profiling</strong></a>
 <a href="#sub-compounds-used-for-abpp" class="sub">Compounds used for ABPP</a>
 <a href="#sub-chemicals" class="sub">Chemicals</a>
+<a href="#sub-gel-based-abpp-detailed" class="sub">Gel-based ABPP with in-gel fluorescence (detailed)</a>
 <a href="#sub-short-protocol---activity-base" class="sub">Short Protocol - Activity Based Protein Profiling (ABPP) followed by FLAG-IP and gel readout V1 - with sonication based lysis</a>
 <a href="#sub-activity-based-protein-profili" class="sub">Activity Based Protein Profiling (ABPP) followed by FLAG-IP and gel readout V2 - with sonication based lysis</a>
 <a href="#sub-ip-flag-followed-by-activity-b" class="sub">IP-FLAG followed by Activity Based Protein Profiling (ABPP) V1 - with IP buffer lysis</a>
@@ -777,6 +778,44 @@ To make 50mL of wash buffer
 5uL of NP-40 or IGPAL-630
 37.25mL of UP H2O</div>
 </div>
+<div class="proto-sub collapsed" id="sub-gel-based-abpp-detailed">
+<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
+  <span>Gel-based ABPP with in-gel fluorescence (detailed)</span>
+  <span class="chevron">&#9660;</span>
+</div>
+<div class="proto-sub-body">Gel-based ABPP with in-gel fluorescence (cell lysates and recombinant protein) - detailed
+Calculators: <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a> · <a href="/calculators.html#transfection-calculator">Transfection Calculator</a>
+Reagents: alkyne probe(s) and electrophile "scouts" (DMSO stocks), rhodamine-azide (Rh-N3), TBTA, CuSO4, TCEP, Bio-Rad DC assay reagents (5000113 / 5000114), 4X loading buffer, 10% SDS-PAGE gel, anti-FLAG antibody if the target is FLAG-tagged. Per condition you need three tubes: DMSO control, alkyne only, scout + alkyne.
+Click mix (per ~20 reactions, 60 µL total): 30 µL TBTA (1.7 mM; 0.9 mg/mL in 4:1 tBuOH:DMSO, pre-made) + 10 µL CuSO4 (50 mM in water, pre-made) + 10 µL Rh-N3 (1.25 mM) + 10 µL TCEP (50 mM in water, 13 mg/mL, made fresh). Add 3 µL per 25 µL reaction.
+
+Overexpressed target (FLAG-tagged)
+Day 1: seed HEK cells, 0.4 million per 6-well well. One well gives enough lysate for ~3 conditions (for IP-ABPP use 2 wells).
+Day 2: transfect with FuGENE HD (optimize the reagent:DNA ratio and cell density for each target first; see the FuGENE protocol).
+Day 3: pipette cells off, transfer to a 15 mL tube, rinse the dish with 1 mL cold PBS and combine; spin 520 g for 5 min, aspirate; resuspend in 1 mL cold PBS, move to a labeled 1.5 mL tube on ice; spin 600 g for 5 min, aspirate, flash-freeze in liquid nitrogen, store at -80 °C.
+
+Lysis and normalization
+1. Thaw pellets completely on ice. Resuspend in PBS and lyse by sonication (3 x 8 pulses at 60%, 10 s on ice between rounds). Spin 3 min at 1,400 g.
+2. DC assay: 3 µL standards in duplicate, 3 µL sample in triplicate (dilute if needed), 25 µL Reagent A + 200 µL Reagent B, 5 min in the dark, read on the plate reader.
+3. Normalize so the lysate is 1 mg/mL when the click reaction starts: with a 1 µL compound addition use 24 µL at ~1.04-1.09 mg/mL (23 µL if starting from compound treatment, 24 µL if starting from alkyne treatment, 25 µL at 1 mg/mL if starting from the click reaction). 25 µg protein per reaction; use low-bind tubes.
+
+Treatment
+4. Electrophile/scout first: 1 µL of a 25X stock, 1 h at room temperature (scout stock 12.5 mM -> 500 µM final; test compounds -> 20 µM final). DMSO to the controls.
+5. Alkyne probe second: 1 µL of a 25X stock, 1 h at room temperature (alkyne stock 2.5 mM -> 100 µM final for broad probes such as IA-alkyne; for a low-concentration probe a 50 µM stock gives 2 µM final). DMSO to the controls.
+   Competition experiment = scout (or compound) first, then the alkyne probe, each 1 h at room temperature.
+6. Click: add 3 µL click mix, 1 h at room temperature.
+7. Quench with loading buffer (10 µL of 4X to a ~28 µL reaction, final ~0.67 mg/mL), boil 95 °C for 5 min, spin before loading.
+
+Gel and imaging
+8. Run a 10% SDS-PAGE gel in fresh running buffer. Load ~9 µL per lane of a 15-well gel; dilute the ladder (1 µL in 200 µL loading buffer) and load 2 µL.
+9. Image rhodamine on the fluorescence imager (green/550 channel; ladder in the red/650 channel), then transfer and Western blot (e.g. anti-FLAG) to confirm the target and equal loading.
+
+Recombinant protein variant
+Optimize the protein concentration (150 nM worked). 13 µL protein + 1 µL scout (1 h) + 1 µL alkyne (1 h) + 1.8 µL click mix (1 h) + 5 µL loading buffer; run a 10% SDS-PAGE gel in fresh running buffer, then Western or Coomassie.
+
+IP-ABPP variant (read out only the immunopurified target)
+Use 200 µg lysate (200 µL at 1 mg/mL) per condition; treat with scout/compounds and alkyne as above but at 2 µL of 100X stocks (scouts 500 µM, alkynes 100 µM, compounds 20 µM final; for competition 2 µL of 50 mM scout, then 2 µL of 10 mM alkyne). Wash Sigma anti-FLAG M2 affinity gel (A2220) twice with IP wash buffer (25 mM Tris pH 7.4, 150 mM NaCl, 0.2% NP-40). Dilute lysate to 300 µL in 0.1% Triton X-100/PBS with 30 µL gel, rotate 2 h at 4 °C. Wash 2x with IP wash buffer and 3x with PBS (4,000 g, 1 min), resuspend in 50 µL PBS, add 6 µL click mix for 1 h, quench with 30 µL 4X loading buffer, boil 5 min at 95 °C, run the gel and image as above.
+Note: this IP-ABPP protocol is based on the published ACS Central Science method (doi 10.1021/acscentsci.0c01336).</div>
+</div>
 <div class="proto-sub collapsed" id="sub-short-protocol---activity-base">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Short Protocol - Activity Based Protein Profiling (ABPP) followed by FLAG-IP and gel readout V1 - with sonication based lysis</span>
@@ -1097,6 +1136,15 @@ Prepare 900uL of RIPA buffer and add 100uL of 10x protease inhibitor
 Same as above but after the PBS washes use 150uL of RIPA with protease inhibitors per well
 Then put on ice and then rotate for 5 mins to dislodge the cells
 Pipet up and down aggressively to lyse the cells
+
+Notes for phospho-protein westerns and general WB practice
+For phospho-specific antibodies: add phosphatase inhibitors to the lysis buffer (Halt Protease and Phosphatase Inhibitor Cocktail 78440 / 78442 as ordered by the lab, or one Roche PhosSTOP tablet per 10 mL of lysis buffer along with the protease inhibitor tablet). Keep lysates cold and use TBS-based buffers (phosphate in PBS can compete with phospho-antibodies).
+Block phospho-westerns in 5% BSA in TBST, not milk - milk contains phosphoproteins (casein) and raises background. Dilute the primary in 3-5% BSA/TBST as well. Milk is fine for non-phospho targets.
+Detergent limit for protein assays: the DC assay tolerates up to ~1% Triton X-100; for more detergent (e.g. RIPA with extra Triton) use the BCA assay instead.
+Loading: ~10-20 µg total protein per lane is a good starting point (up to ~40 µg for low-abundance targets). Normalizing every lysate to the same concentration (1-2 mg/mL) reduces loading variability from small pipetting differences. Heat samples in loading buffer at 95 °C for 10 min (extend if gooey; sonicate to shear DNA).
+Membrane choice: nitrocellulose has lower binding capacity and lower background (good for high-abundance proteins and small proteins under ~20 kDa; keep it wet - dried nitrocellulose gives more background). PVDF binds more protein and suits low-abundance or larger proteins; wet in methanol first. Drying PVDF for ~1 h to overnight after transfer improves protein retention - re-wet in methanol before blocking.
+Transfer check: briefly rinse the membrane in water; the ladder should be on the membrane at the expected height of your protein. Visible ladder left in the gel does not mean your protein failed to transfer, and high-MW standards often stay in the gel anyway.
+Antibody solutions in BSA/TBST can usually be saved at 4 °C and re-used for 3-5 blots.
 
 Catalog numbers - lysis, gel and transfer (as ordered by the lab)
 RIPA Buffer (10X), Cell Signaling 9806S
@@ -2911,16 +2959,46 @@ Blank 1:1
   <span>Whole Proteome - Sample Prep</span>
   <span class="chevron">&#9660;</span>
 </div>
-<div class="proto-sub-body">Need 200ug of proteome at 2mg/mL
-Day 1 - protein lysis, precipitation and tryptic digestion
-Day 2 - measurement of protein per condition and TMT labeling
-Day 3 - normalize the TMT channels and combine then measure on mass spec
-Day 4 -
-Micro BCA Assay
-For this protocol though lets just use the regular protein standards that we have
-Use 3uL of standard or sample per well
-Then add 150uL of working solution and incubate
-Read absorbance at 562nm</div>
+<div class="proto-sub-body">Unenriched (whole-proteome) TMT proteomics. Needs ~200 µg proteome per sample at 2 mg/mL; only ~25 µg of peptide per channel is used for labeling.
+Timeline: Day 1 lysis, reduction/alkylation, cleanup, digest. Day 2 peptide quantification + TMT labeling + ratio check. Day 3 recombine and desalt. Day 4 offline high-pH fractionation. Day 5 pool fractions. Day 5-6 MS.
+Catalog numbers (per source protocol unless noted): Roche cOmplete Mini EDTA-free tablets 11836170001 (ordered by the lab); Bio-Rad DC Protein Assay Reagent A 5000113 and B 5000114; Thermo Micro BCA Protein Assay Kit 23235; stage tips 84850; TMT tags, trypsin/LysC and Sep-Pak C18 cartridges per current lab stock.
+Buffers: lysis buffer = 10 mL PBS + 1 cOmplete Mini EDTA-free tablet (keeps 1 month at 4 °C). Buffer A = 95% water / 5% acetonitrile / 0.1% formic acid. Buffer B = 80% acetonitrile / 0.1% formic acid.
+
+Harvest
+Treat cells (10-15 million per channel, ~2 million/mL) with compound or DMSO (whole proteome: 8 h or 24 h).
+Collect into 15 mL tubes, spin 600 g for 5 min, wash once with 10 mL cold PBS (600 g, 5 min). Resuspend in 500 µL PBS, move to a 1.5 mL tube, rinse the tube with another 500 µL PBS and combine. Spin, remove the supernatant. Optional pause: freeze the pellet at -80 °C.
+
+Day 1 - lysis, reduction and alkylation, cleanup, digest
+1. Resuspend the pellet (thaw on ice if frozen) in 120-140 µL lysis buffer (aim for ~2 mg/mL). Sonicate in a cold water bath, 60% amplitude, 8 pulses (1 s on / 1 s off) x 3 rounds, resting on ice at least 30 s between rounds.
+2. Measure protein by DC assay: 3 µL sample or BSA standard (2, 1, 0.5, 0.25 mg/mL) in triplicate + 25 µL Reagent A + 200 µL Reagent B, 5 min in the dark, read on the plate reader. Adjust all samples to 2.0 mg/mL (or to the most dilute sample) with lysis buffer.
+3. Weigh 48 mg urea (±1 mg) into a 1.5 mL tube per sample and add 100 µL (200 µg) of proteome - final ~8 M urea. (The digest scale can be reduced; only ~25-50 µg peptide is needed at the end.)
+4. Reduce: add 5 µL freshly made 200 mM DTT (31 mg/mL in water; 10 mM final), 65 °C for 15 min, vortex, spin, cool to room temperature. Put methanol at -80 °C now for the next step.
+5. Alkylate: add 5 µL freshly made 400 mM iodoacetamide (74 mg/mL in water; 20 mM final), 37 °C for 30 min in the dark.
+6. Methanol/chloroform precipitation to remove urea: on ice add 600 µL -80 °C methanol, 150 µL chloroform and 500 µL water; vortex; spin 10 min at 10,000 g (place tubes in the bottom ring of the rotor - the pellet forms better). Remove the top layer with an aspirator, leaving a thin layer above the interface. Add 400 µL cold methanol, sonicate in a room-temperature water bath to suspend, spin again at max speed for 10 min, aspirate everything but the pellet.
+7. Digest: resuspend the pellet in 160 µL 200 mM EPPS pH 8.0 (adjust with NaOH; no urea), sonicate until dissolved. Make trypsin/LysC at 0.5 µg/µL (one 20 µg vial in 40 µL trypsin buffer) + 7.2 µL 100 mM CaCl2. Add 6 µL per sample (mix by pipetting, then flick), 37 °C overnight with shaking. The sample should be clear in the morning.
+
+Day 2 - peptide quantification and TMT labeling
+1. Micro BCA on the digest (linear range 0.3-6 µg, i.e. 0.1-2 µg/µL with 3 µL): working solution = reagents MA:MB:MC 50:48:2. In a 96-well plate add 3 µL standard (2 to 0.0625 mg/mL) or digest per well in triplicate + 150 µL working solution, cover, 37 °C for 30-60 min (45 min is typical), read 562 nm.
+2. Take 25 µg peptide per sample into a clean low-bind tube and bring to 35 µL with 200 mM EPPS pH 8. If your most dilute sample needs more volume, scale up the EPPS and the acetonitrile (25% final) but NOT the TMT tag. Acetonitrile and formic acid to add by total volume (µL): 35 -> 9 ACN, 2.5 FA; 40 -> 10.3, 3.3; 45 -> 12, 3.6; 50 -> 13.7, 3.9; 55 -> 15.3, 4.3; 60 -> 17, 4.6; 65 -> 18.7, 5.0; 70 -> 20.3, 5.3; 75 -> 22, 5.7; 80 -> 23.7, 6.0; 85 -> 25.3, 6.4; 90 -> 27, 6.7.
+3. Add the acetonitrile (9 µL for a 35 µL sample). Spin down the TMT tag vials, mix 5 µL of tag (20 µg/µL) slowly up and down, add one tag per channel, vortex, spin, incubate 1 h at room temperature. Do not leave tag tubes open - the acetonitrile evaporates or absorbs water.
+4. Quench with 6 µL 5% hydroxylamine, vortex, spin, 15 min at room temperature. Add the formic acid from the table (5% final), vortex, spin. Optional pause: -80 °C.
+5. Recommended ratio check: combine 2 µL of each channel (adjust to your actual volume) into a low-bind tube, speed-vac to dryness (a small jelly-like salt residue is fine), redissolve in 20 µL water + 0.1% formic acid, desalt on a stage tip: wash 2 x 20 µL acetonitrile, 2 x 20 µL Buffer A (1,000 g, 1 min, room temperature), load, wash 2 x 20 µL Buffer A, elute 2 x 25 µL Buffer B into a new low-bind tube, speed-vac, redissolve in 10 µL Buffer A, sonicate, spin. Run 2 µL on the mass spec (70 min gradient; use the 6-, 10- or 16-plex method) and use the quantified channel intensities to calculate normalization factors.
+
+Day 3 - recombine and desalt
+1. Combine equal amounts of each channel, or the ratios from the check: six-plex 25 µL of each (~12.5 µg labeled peptide); ten-plex 20 µL of each (~10 µg, adjust for the volume used in the ratio check). Speed-vac to dryness to remove acetonitrile. Tip: recombining in the morning lets you desalt the same day.
+2. Sep-Pak C18 desalt: resuspend in 500 µL Buffer A + 20 µL 20% formic acid (check pH is acidic). Condition with 1 mL 100% acetonitrile x3, equilibrate with 1 mL Buffer A x3, load slowly (~1 drop/s) and re-load the flow-through once, wash with 1 mL Buffer A x3, elute with 1 mL Buffer B, blow the cartridge dry, speed-vac. (A cut-off P1000 tip pushes liquid through the cartridge.)
+3. Resuspend in 500 µL Buffer A, sonicate 5 min, for offline fractionation.
+
+Day 4 - offline high-pH reversed-phase fractionation (Agilent HPLC with fraction collector)
+Mobile phase A: 10 mM ammonium bicarbonate. Mobile phase C: acetonitrile. 0.5 mL/min, detection 250 nm, ~125 min run. Gradient (% C): 0% 0-2 min, 13% at 3 min, 50% at 60 min, 80% at 70 min, 100% at 71-75 min, then re-equilibrate (a short 13% / 80% wash cycle between runs). Equilibrate at 100% A before injecting and watch the pressure plateau.
+Put 10 µL 20% formic acid in each collection well and clear any old fraction-collector assignments. Wash the loop and syringe with Buffer A, load the 500 µL sample in "Load", then switch to "Inject" to start the run (the switch itself triggers the run). Speed-vac the fractions to dryness.
+
+Day 5 - pool fractions
+Add 50 µL Buffer B per well, seal, sonicate 5 min, then pool the wells into 12 fractions (rows A-C into D, E-G into H of each column pattern). Rinse the wells twice with 100 µL Buffer B and add the washes to the matching tube. Speed-vac to dryness.
+
+Day 5-6 - MS
+Resuspend each fraction in 10 µL Buffer A (pipette, sonicate, hard spin). Inject 2-3 µL per fraction with the appropriate 6-, 10- or 16-plex method.
+Micro BCA Assay (standalone): 3 µL standard or sample per well + 150 µL working solution, incubate, read absorbance at 562 nm. Regular BSA protein standards are fine for peptide estimates here.</div>
 </div>
 <div class="proto-sub collapsed" id="sub-cys-sol-protocol---sample-prep">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
