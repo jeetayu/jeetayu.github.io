@@ -30,3 +30,31 @@
 .mf-foot { color: var(--muted); font-size: .8rem; margin-top: 1rem; }
 .mf-labtable td, .mf-labtable th { vertical-align: top; }
 @media (max-width: 600px) { .mf-dl { grid-template-columns: 1fr; } .mf-dl dt { margin-top: .4rem; } }
+@media (max-width: 680px) {
+  .mf-search { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .mf-search input[type=text] { flex: 0 0 auto; width: 100%; min-width: 0; min-height: 46px; }
+  .mf-search select { width: 100%; min-height: 44px; }
+  .mf-suggest { max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .mf-suggest li { padding: .7rem .8rem; min-height: 44px; align-items: center; }
+  .mf-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: .3rem; margin-right: -.5rem; }
+  .mf-chip { flex: 0 0 auto; padding: .45rem .8rem; min-height: 38px; white-space: nowrap; }
+  .mf-result > header, .mf-src { padding: .7rem .8rem; }
+  .mf-result > header h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .mf-medium { font-size: 1rem; }
+  .mf-tag { padding: .2rem .6rem; margin: .1rem .1rem .1rem 0; }
+  .mf-actions { flex-wrap: wrap; gap: .5rem; }
+  .mf-actions button, .mf-actions a { min-height: 40px; padding: .4rem .8rem; }
+  .mf-dl dd { margin-bottom: .2rem; }
+  /* lab comparison table: stack each row as a card */
+  .table-scroll > table.mf-labtable { display: block !important; min-width: 0 !important; }
+  .table-scroll:has(> table.mf-labtable) { overflow: visible; }
+  .mf-labtable, .mf-labtable tbody, .mf-labtable tr, .mf-labtable td { display: block; width: 100%; min-width: 0 !important; }
+  .mf-labtable tr:has(> th) { display: none; }
+  .mf-labtable tr { border: 1px solid var(--border); border-radius: 6px; margin: 0 0 .6rem; padding: .3rem .6rem; background: #fff; }
+  .mf-labtable td { border: 0 !important; padding: .25rem 0 !important; overflow-wrap: anywhere; }
+  .mf-labtable td:nth-child(1) { font-weight: 600; }
+  .mf-labtable td:nth-child(2)::before { content: "Our protocol: "; color: var(--muted); font-size: .78rem; }
+  .mf-labtable td:nth-child(3)::before { content: "Public: "; color: var(--muted); font-size: .78rem; }
+  .mf-labtable td:nth-child(4)::before { content: "Notes: "; color: var(--muted); font-size: .78rem; }
+  .mf-labtable td:empty { display: none; }
+}

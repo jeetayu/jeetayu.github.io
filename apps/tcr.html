@@ -159,7 +159,7 @@ html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;ba
     <div class="vcard">
       <div class="vcard-title">TCR Repertoire Analysis</div>
       <div class="vcard-sub">Upload Adaptive ImmunoSEQ TCRB files (TSV format). Accepts the newer Adaptive column format. Optionally upload a sampleOverview.tsv to auto-populate metadata. <b>Cellecta DriverMap AIR</b> tables from our MiXCR pipeline (<code>*_clonotypes_all.tsv</code>, columns <code>library, chain, cdr3_aa, reads, n_vbc</code>) are detected automatically and split into one sample per library.</div>
-      <div class="cel-opts" style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0">Cellecta input: <label>chain <select id="cel-chain"><option>TRB</option><option>TRA</option><option>TRG</option><option>TRD</option></select></label> <label>keep clones seen in &ge; <select id="cel-vbc"><option value="1">1 barcode</option><option value="2">2 barcodes</option><option value="3">3 barcodes</option><option value="4">4 barcodes</option></select> (validator barcodes; 1 = weakest evidence)</label> <span style="color:#56676f">Set these before dropping the file. Cellecta has no UMIs, so &ldquo;templates&rdquo; are PCR read counts and clone sizes are only semi-quantitative.</span></div>
+      <div class="cel-opts" style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0">Cellecta input: <label>chain <select id="cel-chain"><option>TRB</option><option>TRA</option><option>TRG</option><option>TRD</option></select></label> <label>keep clones seen in &ge; <select id="cel-vbc"><option value="1">1 barcode</option><option value="2">2 barcodes</option><option value="3">3 barcodes</option><option value="4">4 barcodes</option></select> (validator barcodes; 1 = weakest evidence)</label> <label style="flex-basis:100%">Library &rarr; patient, timepoint (optional, one per line, e.g. <code>A,MF2,T1</code>; a <code>patient</code>/<code>timepoint</code> column in the file also works)<br><textarea id="cel-map" rows="3" style="width:100%;max-width:420px;font-family:monospace;font-size:13px" placeholder="A,MF2,T1&#10;B,MF2,T2&#10;FF_Lung,MF9,T1"></textarea></label> <span style="color:#56676f">Set these before dropping the file. Cellecta has no UMIs, so &ldquo;templates&rdquo; are PCR read counts and clone sizes are only semi-quantitative.</span></div>
 
       <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
         <div class="dz-icon">🧬</div>
@@ -395,13 +395,16 @@ function cellectaConvert(file) {
       const minV  = parseInt(document.getElementById('cel-vbc').value) || 1;
       const lines = txt.split(/\r?\n/), h = lines[0].split('\t'), ix = {};
       h.forEach((c,i) => ix[c] = i);
-      const libs = {};
+      const libs = {}, lmap = {}, fpt = {}, ftp = {};
+      (document.getElementById('cel-map').value || '').split(/\r?\n/).forEach(l => { const p = l.split(',').map(x => x.trim()); if (p[0]) lmap[p[0]] = { pt: p[1] || p[0], tp: (p[2] || 'T1').toUpperCase() }; });
       for (let i = 1; i < lines.length; i++) {
         if (!lines[i]) continue;
         const f = lines[i].split('\t');
         if (f[ix.chain] !== chain) continue;
         if (ix.n_vbc !== undefined && (parseInt(f[ix.n_vbc]) || 0) < minV) continue;
         const aa = f[ix.cdr3_aa] || '';
+        if (ix.patient !== undefined && f[ix.patient]) fpt[f[ix.library]] = f[ix.patient];
+        if (ix.timepoint !== undefined && f[ix.timepoint]) ftp[f[ix.library]] = f[ix.timepoint];
         (libs[f[ix.library]] = libs[f[ix.library]] || []).push({
           aa: aa, nt: ix.cdr3_nt !== undefined ? f[ix.cdr3_nt] : '', v: ix.v_gene !== undefined ? f[ix.v_gene] : '', j: ix.j_gene !== undefined ? f[ix.j_gene] : '',
           reads: parseInt(f[ix.reads]) || 0, inframe: aa && !/[_*]/.test(aa)
@@ -415,7 +418,7 @@ function cellectaConvert(file) {
         let t = 'frame_type\ttemplates\tproductive_template_frequency\tv_gene\tj_gene\tamino_acid\tnucleotide\tcdr3_length\tcdr3_amino_acid\n';
         rows.forEach(r => { t += ['In', r.reads, (r.reads / tot).toFixed(8), r.v, r.j, r.aa, r.nt, r.aa.length, r.aa].join('\t') + '\n'; });
         const f = new File([t], 'Cellecta_' + lib + '_' + chain + '.tsv', { type: 'text/tab-separated-values' });
-        f._cellecta = lib; out.push(f);
+        const m = lmap[lib] || {}; f._cellecta = { pt: m.pt || fpt[lib] || lib, tp: m.tp || (ftp[lib] || 'T1').toUpperCase() }; out.push(f);
       });
       return out;
     });
@@ -470,7 +473,7 @@ function parseDataFile(file) {
       const sname = file.name.replace(/\.(tsv|txt|csv)$/i,'');
       S.meta[file.name] = { sampleName: sname, patientId: '', timepoint: '', rowCount: 0, agg: null };
     }
-    if (file._cellecta && !S.meta[file.name].patientId) { S.meta[file.name].patientId = file._cellecta; S.meta[file.name].timepoint = 'T1'; }
+    if (file._cellecta && !S.meta[file.name].patientId) { S.meta[file.name].patientId = file._cellecta.pt; S.meta[file.name].timepoint = file._cellecta.tp; }
     const agg = { totalTemplates: 0, cloneMap: {}, vUsage: {}, jUsage: {}, cdr3Hist: {}, vjPairs: {}, aaSet: new Set(), rowCount: 0 };
 
     // Streaming step-by-step parse — never holds all rows in memory
