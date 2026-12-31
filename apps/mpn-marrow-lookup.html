@@ -62,6 +62,14 @@ svg text{font-family:"Source Sans 3",sans-serif}
 .tblbox{max-height:340px;overflow:auto;display:none}
 .foot{font-size:12.5px;color:#56676f;line-height:1.55}
 .foot li{margin-left:18px;margin-bottom:3px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d9e0e4;margin:8px 0 10px;flex-wrap:wrap}
+.tab{background:none;border:none;border-bottom:3px solid transparent;padding:7px 12px;font-size:14px;font-weight:600;color:#56676f;cursor:pointer;min-height:36px}
+.tab.on{color:#0b5c6b;border-bottom-color:#0b5c6b}
+.ctrls{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#56676f;margin-bottom:8px}
+.ctrls select{border:1px solid #c6d0d6;border-radius:5px;padding:4px 6px;background:#fff;color:#16222b;font-size:13px;max-width:200px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.dot:hover{opacity:.8}
+canvas{max-width:100%;display:block}
 @media (max-width:767px){
   .main{padding:12px}
   .card{padding:12px}
@@ -82,7 +90,7 @@ svg text{font-family:"Source Sans 3",sans-serif}
   </div>
 
   <div class="main"><div class="wrap">
-    <p class="intro">Type a gene symbol to see how it is expressed, by cell type and disease group, in public myelofibrosis / MPN bone-marrow single-cell RNA-seq datasets. Dot size is the <b>percentage of cells with the gene detected</b>; dot colour is the <b>mean expression</b> (log-normalised, zeros included). Cell-level summaries only &mdash; no patient-level data are shown or shipped. Descriptive lookup of published data; not a differential-expression test.</p>
+    <p class="intro">Type a gene symbol to see how it is expressed, by cell type and disease group, in public myelofibrosis / MPN bone-marrow single-cell RNA-seq datasets. <b>Bar plot</b>: expression per group within each cell type. <b>Fold change</b>: one group against a reference (e.g. normal marrow) for every cell type. <b>MA plot</b> and <b>Effect size</b>: your gene in context of all genes for one cell type and comparison (loads the genome-wide summaries on demand). <b>Dot plot</b>: the original size-and-colour view. All values are pooled-cell summaries with no patient-level data and no p-values: descriptive lookup of published data, not a formal differential-expression test.</p>
 
     <div class="card">
       <div class="search-row">
@@ -345,6 +353,322 @@ svg text{font-family:"Source Sans 3",sans-serif}
     return out.join('\n');
   }
 
+  // ---------- differential-expression style views ----------
+  var LN2 = Math.LN2;
+  var PALETTE = ['#d95f02', '#1b9e77', '#7570b3', '#e7298a'];
+  var REF_COL = '#8a99a3', UP_COL = '#d95f02', DN_COL = '#1b6ca8', NS_COL = '#b9c4cb';
+  var ST = {}, allPromise = null, progressCb = null;
+
+  function isRef(g) { return /normal|reactive|control/i.test(g); }
+  function groupColour(m, g) {
+    if (isRef(g)) return REF_COL;
+    var k = 0;
+    for (var i = 0; i < m.cols.length; i++) { if (m.cols[i] === g) break; if (!isRef(m.cols[i])) k++; }
+    return PALETTE[k % PALETTE.length];
+  }
+  function dsIndex(ds) {
+    if (ds._ix) return ds._ix;
+    var ix = {};
+    ds.groups.forEach(function (g, i) { ix[g.celltype + '||' + g.group] = i; });
+    ds._ix = ix; return ix;
+  }
+  function loadAllShards() {
+    if (allPromise) return allPromise;
+    var merged = {}, done = 0, ps = [];
+    for (var b = 0; b < manifest.nb; b++) {
+      ps.push(loadShard(b).then(function (sh) {
+        done++; if (progressCb) progressCb(done, manifest.nb);
+        for (var g in sh) merged[g] = sh[g];
+      }));
+    }
+    allPromise = Promise.all(ps).then(function () { return merged; });
+    allPromise.catch(function () { allPromise = null; });
+    return allPromise;
+  }
+  /* one gene: group A vs reference B in one cell type (null if either group is absent) */
+  function contrast(ds, vals, ct, A, B) {
+    var ix = dsIndex(ds), ia = ix[ct + '||' + A], ib = ix[ct + '||' + B];
+    if (ia === undefined || ib === undefined) return null;
+    var ga = ds.groups[ia], gb = ds.groups[ib];
+    if (ga.n < MIN_DRAW || gb.n < MIN_DRAW) return { thin: true, ga: ga, gb: gb };
+    var ua = unpack(vals[ia] || 0), ub = unpack(vals[ib] || 0);
+    return { ga: ga, gb: gb, ua: ua, ub: ub, M: (ua.mean - ub.mean) / LN2, ave: (ua.mean + ub.mean) / (2 * LN2), dp: ua.pct - ub.pct };
+  }
+  /* every gene: points for the MA / effect-size plots */
+  function genomePoints(ds, merged, ct, A, B, minPct) {
+    var ix = dsIndex(ds), ia = ix[ct + '||' + A], ib = ix[ct + '||' + B];
+    if (ia === undefined || ib === undefined) return { missing: true };
+    var ga = ds.groups[ia], gb = ds.groups[ib];
+    if (ga.n < MIN_DRAW || gb.n < MIN_DRAW) return { thin: true, ga: ga, gb: gb };
+    var pts = [];
+    for (var g in merged) {
+      var v = merged[g][ds.id]; if (!v) continue;
+      var ua = unpack(v[ia] || 0), ub = unpack(v[ib] || 0);
+      if (Math.max(ua.pct, ub.pct) < minPct) continue;
+      pts.push({ g: g, ave: (ua.mean + ub.mean) / (2 * LN2), M: (ua.mean - ub.mean) / LN2, dp: ua.pct - ub.pct, pa: ua.pct, pb: ub.pct, ma: ua.mean, mb: ub.mean });
+    }
+    return { pts: pts, ga: ga, gb: gb };
+  }
+  function fmt2(x) { return (x >= 0 ? '+' : '\u2212') + Math.abs(x).toFixed(2); }
+
+  /* ---- bar plot: expression by cell type, one bar per group ---- */
+  function barsSVG(m, rows, metric, up) {
+    var LW = 150, PW = 430, BH = 10, GAP = 2, PADY = 8, TOP = 6, RT = 60;
+    var rowH = m.cols.length * (BH + GAP) + PADY, max = 0.1;
+    rows.forEach(function (ct) { m.cols.forEach(function (g) { var c = m.cells[ct + '||' + g]; if (c && c.n >= MIN_DRAW) max = Math.max(max, metric === 'pct' ? c.pct : c.mean); }); });
+    max = metric === 'pct' ? Math.min(100, Math.ceil(max / 10) * 10) : Math.ceil(max * 2) / 2;
+    var W = LW + PW + RT, H = TOP + rows.length * rowH + 28;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto;min-width:420px" role="img" aria-label="Bar plot of ' + esc(up) + ' by cell type and group">';
+    for (var t = 0; t <= 4; t++) {
+      var x = LW + PW * t / 4;
+      s += '<line x1="' + x + '" x2="' + x + '" y1="' + TOP + '" y2="' + (H - 24) + '" stroke="#e6ebee"/>';
+      s += '<text x="' + x + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10.5" fill="#56676f">' + (max * t / 4).toFixed(metric === 'pct' ? 0 : 1) + '</text>';
+    }
+    s += '<text x="' + (LW + PW / 2) + '" y="' + (H) + '" text-anchor="middle" font-size="11" fill="#56676f">' + (metric === 'pct' ? '% of cells with gene detected' : 'mean log-normalized expression (log1p CP10K)') + '</text>';
+    rows.forEach(function (ct, i) {
+      var y0 = TOP + i * rowH;
+      s += '<text x="' + (LW - 8) + '" y="' + (y0 + rowH / 2 + 3) + '" text-anchor="end" font-size="12" fill="#16222b">' + esc(trunc(ct, 22)) + '<title>' + esc(ct) + '</title></text>';
+      m.cols.forEach(function (g, j) {
+        var c = m.cells[ct + '||' + g], y = y0 + j * (BH + GAP) + PADY / 2;
+        if (!c) return;
+        if (c.n < MIN_DRAW) { s += '<text class="dot" tabindex="0" data-k="' + esc(ct + '||' + g) + '" x="' + (LW + 4) + '" y="' + (y + BH - 1) + '" font-size="9" fill="#8c9ba4">n&lt;' + MIN_DRAW + '</text>'; return; }
+        var v = metric === 'pct' ? c.pct : c.mean, w = Math.max(v > 0 ? 1 : 0, PW * Math.min(v, max) / max), thin = c.n < THIN;
+        s += '<rect class="dot" tabindex="0" data-k="' + esc(ct + '||' + g) + '" x="' + LW + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + BH + '" fill="' + groupColour(m, g) + '"' + (thin ? ' fill-opacity="0.45" stroke="#16222b" stroke-dasharray="2.5 2" stroke-width="1"' : '') + '/>';
+        s += '<text x="' + (LW + w + 4) + '" y="' + (y + BH - 1) + '" font-size="9.5" fill="#56676f">' + v.toFixed(metric === 'pct' ? 0 : 2) + '</text>';
+      });
+    });
+    return s + '</svg>';
+  }
+  function barsLegend(m) {
+    var h = '<div class="legend">';
+    m.cols.forEach(function (g) { h += '<span><span class="sw" style="background:' + groupColour(m, g) + '"></span>' + esc(g) + ' (' + m.colN[g] + ' donors)</span>'; });
+    return h + '<span>Dashed, pale bar: &lt;' + THIN + ' cells</span></div>';
+  }
+
+  /* ---- fold-change plot: group A vs reference B, per cell type ---- */
+  function fcSVG(ds, vals, m, A, B, up) {
+    var list = [], skipped = [];
+    m.rows.forEach(function (ct) {
+      var c = contrast(ds, vals, ct, A, B);
+      if (!c) return;
+      if (c.thin) skipped.push({ ct: ct, c: c }); else list.push({ ct: ct, c: c });
+    });
+    if (!list.length) return { svg: '<div class="msg">No cell type has &ge;' + MIN_DRAW + ' cells in both groups.</div>', list: list };
+    list.sort(function (a, b) { return b.c.M - a.c.M; });
+    var lim = 1; list.forEach(function (r) { lim = Math.max(lim, Math.abs(r.c.M)); });
+    lim = Math.ceil(lim);
+    var LW = 150, PW = 380, RH = 24, TOP = 22, RT = 150, W = LW + PW + RT, H = TOP + list.length * RH + 30;
+    var cx = LW + PW / 2, sc = (PW / 2) / lim;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto;min-width:480px" role="img" aria-label="Fold change of ' + esc(up) + ', ' + esc(A) + ' versus ' + esc(B) + ', by cell type">';
+    for (var t = -lim; t <= lim; t++) {
+      var x = cx + t * sc;
+      s += '<line x1="' + x + '" x2="' + x + '" y1="' + (TOP - 4) + '" y2="' + (H - 26) + '" stroke="' + (t === 0 ? '#16222b' : '#e6ebee') + '"/>';
+      s += '<text x="' + x + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="#56676f">' + t + '</text>';
+    }
+    s += '<text x="' + cx + '" y="' + (H) + '" text-anchor="middle" font-size="11" fill="#56676f">approx. log2 fold change, ' + esc(A) + ' vs ' + esc(B) + '</text>';
+    s += '<text x="' + (RT ? LW + PW + 8 : 0) + '" y="12" font-size="10.5" font-weight="600" fill="#56676f">% detected (A / B)</text>';
+    list.forEach(function (r, i) {
+      var y = TOP + i * RH, c = r.c, w = Math.abs(c.M) * sc, low = Math.max(c.ua.pct, c.ub.pct) < 5, thin = Math.min(c.ga.n, c.gb.n) < THIN;
+      if (i % 2 === 0) s += '<rect x="0" y="' + y + '" width="' + W + '" height="' + RH + '" fill="#f6f8f9"/>';
+      s += '<text x="' + (LW - 8) + '" y="' + (y + RH / 2 + 4) + '" text-anchor="end" font-size="12" fill="#16222b">' + esc(trunc(r.ct, 22)) + '<title>' + esc(r.ct) + '</title></text>';
+      s += '<rect class="dot" tabindex="0" data-fc="' + i + '" x="' + (c.M >= 0 ? cx : cx - w) + '" y="' + (y + 5) + '" width="' + Math.max(w, 1).toFixed(1) + '" height="' + (RH - 10) + '" fill="' + (c.M >= 0 ? UP_COL : DN_COL) + '"' + ((low || thin) ? ' fill-opacity="0.4"' : '') + (thin ? ' stroke="#16222b" stroke-dasharray="2.5 2"' : '') + '/>';
+      s += '<text x="' + (c.M >= 0 ? cx + w + 4 : cx - w - 4) + '" y="' + (y + RH / 2 + 4) + '" text-anchor="' + (c.M >= 0 ? 'start' : 'end') + '" font-size="10.5" fill="#16222b">' + fmt2(c.M) + '</text>';
+      s += '<text x="' + (LW + PW + 8) + '" y="' + (y + RH / 2 + 4) + '" font-size="10.5" fill="#56676f">' + c.ua.pct.toFixed(0) + '% / ' + c.ub.pct.toFixed(0) + '%</text>';
+    });
+    s += '</svg>';
+    var note = skipped.length ? '<div class="msg">Not compared (fewer than ' + MIN_DRAW + ' cells in a group): ' + skipped.map(function (r) { return esc(r.ct); }).join(', ') + '.</div>' : '';
+    return { svg: s + note, list: list };
+  }
+
+  /* ---- canvas scatter for MA / effect-size plots ---- */
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log(span / n) / Math.LN10)), err = span / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+    var out = [], v = Math.ceil(lo / step) * step;
+    for (; v <= hi + 1e-9; v += step) out.push(Math.abs(v) < 1e-9 ? 0 : +v.toFixed(6));
+    return out;
+  }
+  function drawScatter(host, pts, o, onHover, onPick) {
+    host.innerHTML = '';
+    var cv = document.createElement('canvas');
+    var cssW = Math.max(300, Math.min(host.clientWidth || 700, 760)), cssH = Math.round(Math.min(440, cssW * 0.62));
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = cssW * dpr; cv.height = cssH * dpr; cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px'; cv.style.touchAction = 'manipulation'; cv.style.cursor = 'crosshair';
+    host.appendChild(cv);
+    var ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    var L = 46, Rr = 12, T = 10, B = 40, pw = cssW - L - Rr, ph = cssH - T - B;
+    var xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    pts.forEach(function (p) { var x = o.xv(p), y = o.yv(p); if (x < xmin) xmin = x; if (x > xmax) xmax = x; if (y < ymin) ymin = y; if (y > ymax) ymax = y; });
+    if (!isFinite(xmin)) { host.innerHTML = '<div class="msg">No genes pass the filters for this comparison.</div>'; return null; }
+    if (o.ySym) { var ym = Math.max(Math.abs(ymin), Math.abs(ymax), 1); ymin = -ym; ymax = ym; }
+    if (o.xSym) { var xm = Math.max(Math.abs(xmin), Math.abs(xmax), 1); xmin = -xm; xmax = xm; }
+    if (o.yZero) ymin = 0;
+    var xpad = (xmax - xmin) * 0.03 || 1, ypad = (ymax - ymin) * 0.04 || 1;
+    xmin -= xpad; xmax += xpad; ymax += ypad; if (!o.yZero) ymin -= ypad;
+    var sx = function (x) { return L + (x - xmin) / (xmax - xmin) * pw; };
+    var sy = function (y) { return T + ph - (y - ymin) / (ymax - ymin) * ph; };
+    var sxs = new Float32Array(pts.length), sys = new Float32Array(pts.length);
+    pts.forEach(function (p, i) { sxs[i] = sx(o.xv(p)); sys[i] = sy(o.yv(p)); });
+    var hover = -1;
+    function draw() {
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cssW, cssH);
+      ctx.font = '11px "Source Sans 3",sans-serif'; ctx.fillStyle = '#56676f'; ctx.strokeStyle = '#e6ebee'; ctx.lineWidth = 1;
+      niceTicks(xmin, xmax, 6).forEach(function (t) { var x = sx(t); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(t, x, T + ph + 14); });
+      niceTicks(ymin, ymax, 5).forEach(function (t) { var y = sy(t); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(t, L - 5, y + 3); });
+      ctx.strokeStyle = '#16222b'; ctx.strokeRect(L, T, pw, ph);
+      (o.hlines || []).forEach(function (h) { var y = sy(h.v); ctx.save(); ctx.strokeStyle = h.c || '#16222b'; ctx.setLineDash(h.dash || []); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.restore(); });
+      (o.vlines || []).forEach(function (h) { var x = sx(h.v); ctx.save(); ctx.strokeStyle = h.c || '#16222b'; ctx.setLineDash(h.dash || []); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke(); ctx.restore(); });
+      ctx.textAlign = 'center'; ctx.fillStyle = '#34444f'; ctx.font = '12px "Source Sans 3",sans-serif';
+      ctx.fillText(o.xl, L + pw / 2, cssH - 6);
+      ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(o.yl, 0, 0); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+      [NS_COL, DN_COL, UP_COL].forEach(function (col, k) {
+        ctx.fillStyle = col; ctx.globalAlpha = k === 0 ? 0.55 : 0.8;
+        pts.forEach(function (p, i) { if (o.cls(p) !== k) return; ctx.beginPath(); ctx.arc(sxs[i], sys[i], 2, 0, 6.2832); ctx.fill(); });
+      });
+      ctx.globalAlpha = 1; ctx.restore();
+      var labelled = [];
+      function label(i, strong) {
+        var x = sxs[i], y = sys[i], t = pts[i].g;
+        ctx.save(); ctx.strokeStyle = '#16222b'; ctx.lineWidth = strong ? 2 : 1.2; ctx.beginPath(); ctx.arc(x, y, strong ? 5 : 3.5, 0, 6.2832); ctx.stroke(); ctx.restore();
+        ctx.font = (strong ? '600 12.5px' : '11px') + ' "Source Sans 3",sans-serif'; ctx.textAlign = x > L + pw - 70 ? 'right' : 'left'; ctx.fillStyle = '#16222b';
+        ctx.fillText(t, x + (ctx.textAlign === 'left' ? 7 : -7), y - 6);
+        labelled.push([x, y]);
+      }
+      var hl = o.highlight ? o.index[o.highlight] : undefined;
+      (o.top || []).forEach(function (i) {
+        for (var k = 0; k < labelled.length; k++) if (Math.abs(labelled[k][0] - sxs[i]) < 40 && Math.abs(labelled[k][1] - sys[i]) < 12) return;
+        if (i === hl) return; label(i, false);
+      });
+      if (hl !== undefined) label(hl, true);
+      if (hover >= 0 && hover !== hl) label(hover, true);
+    }
+    function nearest(ev) {
+      var r = cv.getBoundingClientRect(), mx = (ev.clientX - r.left) * (cssW / r.width), my = (ev.clientY - r.top) * (cssH / r.height), best = -1, bd = 100;
+      for (var i = 0; i < sxs.length; i++) { var dx = sxs[i] - mx, dy = sys[i] - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+      return best;
+    }
+    cv.addEventListener('mousemove', function (ev) { var i = nearest(ev); if (i !== hover) { hover = i; draw(); onHover(i >= 0 ? pts[i] : null); } });
+    cv.addEventListener('click', function (ev) { var i = nearest(ev); if (i >= 0) { hover = i; draw(); onHover(pts[i]); if (onPick) onPick(pts[i]); } });
+    draw();
+    return { pts: pts };
+  }
+
+  function buildCard(card, head, ds, di, vals, up) {
+    var m = build(ds, vals), rows = sortRows(m);
+    var st = ST[ds.id];
+    if (!st) {
+      var ref = m.cols.filter(isRef)[0] || m.cols[m.cols.length - 1];
+      var a = m.cols.filter(function (g) { return g !== ref; })[0] || m.cols[0];
+      st = ST[ds.id] = { tab: 'bars', ct: null, A: a, B: ref, minpct: 10, metric: 'mean' };
+    }
+    if (m.rows.indexOf(st.ct) < 0) st.ct = rows[0];
+    var minDonors = Math.min.apply(null, m.cols.map(function (g) { return m.colN[g]; }));
+    var warn = minDonors < 3 ? '<div class="warn">At least one group in this panel has fewer than 3 donors; treat comparisons involving it as anecdotal.</div>' : '';
+    var opt = function (arr, sel) { return arr.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); };
+    var TABS = [['bars', 'Bar plot'], ['fc', 'Fold change'], ['ma', 'MA plot'], ['vol', 'Effect size'], ['dot', 'Dot plot']];
+    card.innerHTML = head + warn +
+      '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" class="tab' + (t[0] === st.tab ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="ctrls">' +
+        '<label data-for="bars">Show <select data-s="metric"><option value="mean"' + (st.metric === 'mean' ? ' selected' : '') + '>mean expression</option><option value="pct"' + (st.metric === 'pct' ? ' selected' : '') + '>% cells detected</option></select></label>' +
+        '<label data-for="ma vol">Cell type <select data-s="ct">' + opt(rows, st.ct) + '</select></label>' +
+        '<label data-for="fc ma vol">Group <select data-s="A">' + opt(m.cols, st.A) + '</select></label>' +
+        '<label data-for="fc ma vol">vs reference <select data-s="B">' + opt(m.cols, st.B) + '</select></label>' +
+        '<label data-for="ma vol">Genes detected in &ge; <select data-s="minpct">' + [5, 10, 20, 30].map(function (v) { return '<option value="' + v + '"' + (v === st.minpct ? ' selected' : '') + '>' + v + '%</option>'; }).join('') + '</select> of cells in A or B</label>' +
+      '</div>' +
+      '<div class="plotwrap" id="pw' + di + '"></div><div id="lg' + di + '"></div>' +
+      '<div class="detail" id="detail' + di + '">Tap or hover a bar, dot or point for details.</div>' +
+      '<button class="tbtn" type="button" data-t="' + di + '">Show table</button><button class="tbtn" type="button" data-c="' + di + '">Download CSV</button><button class="tbtn" type="button" data-g="' + di + '" hidden>Download contrast (all genes)</button>' +
+      '<div class="tblbox" id="tbl' + di + '"></div>';
+    var pw = card.querySelector('#pw' + di), lg = card.querySelector('#lg' + di), det = card.querySelector('#detail' + di);
+    var tblBox = card.querySelector('#tbl' + di), gBtn = card.querySelector('[data-g]');
+    var dotP = panel(ds, vals, up), lastGenome = null, token = 0;
+    tblBox.innerHTML = tableHTML(dotP);
+
+    function hookDots() {
+      card.querySelectorAll('.dot').forEach(function (el) {
+        var f = function () {
+          var k = el.getAttribute('data-k');
+          if (k) { var c = m.cells[k]; if (c) det.innerHTML = detailText(c, up); return; }
+          var fi = el.getAttribute('data-fc');
+          if (fi !== null && lastFC && lastFC[+fi]) { var r = lastFC[+fi], c2 = r.c; det.innerHTML = '<b>' + esc(r.ct) + '</b>: ' + esc(up) + ' in ' + esc(st.A) + ' vs ' + esc(st.B) + ' \u2014 approx. log2 fold change <b>' + fmt2(c2.M) + '</b> (mean log-norm ' + c2.ua.mean.toFixed(2) + ' vs ' + c2.ub.mean.toFixed(2) + '); detected in ' + c2.ua.pct.toFixed(1) + '% of ' + fmtInt(c2.ga.n) + ' cells (' + c2.ga.ns + ' donors) vs ' + c2.ub.pct.toFixed(1) + '% of ' + fmtInt(c2.gb.n) + ' cells (' + c2.gb.ns + ' donors).'; }
+        };
+        el.addEventListener('mouseover', f); el.addEventListener('click', f); el.addEventListener('focus', f);
+      });
+    }
+    var lastFC = null;
+    function showFor() {
+      card.querySelectorAll('.ctrls label').forEach(function (l) { l.style.display = l.getAttribute('data-for').split(' ').indexOf(st.tab) >= 0 ? '' : 'none'; });
+      card.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === st.tab); });
+      gBtn.hidden = !(st.tab === 'ma' || st.tab === 'vol');
+    }
+    function genomeNote() {
+      return '<div class="legend"><span>Orange: higher in <b>' + esc(st.A) + '</b> (M &ge; 1) &middot; blue: higher in <b>' + esc(st.B) + '</b> (M &le; &minus;1) &middot; grey: |M| &lt; 1. M is the difference in mean log-normalized expression expressed in log2 units.</span></div>' +
+        '<div class="warn">These are exploratory views from pooled-cell summaries: there are no per-donor values in this dataset, so no p-values are shown and a large effect can come from a single donor. Genes are limited to those detected in &ge;' + manifest.min_pct + '% of cells in some group, so rarely expressed genes are missing.</div>';
+    }
+    function draw() {
+      showFor(); lg.innerHTML = ''; lastFC = null; var my = ++token;
+      if (st.tab === 'dot') { pw.innerHTML = dotP.svg; lg.innerHTML = legend(dotP.maxMean); hookDots(); return; }
+      if (st.tab === 'bars') { pw.innerHTML = barsSVG(m, rows, st.metric, up); lg.innerHTML = barsLegend(m); hookDots(); return; }
+      if (st.A === st.B) { pw.innerHTML = '<div class="msg">Pick two different groups.</div>'; return; }
+      if (st.tab === 'fc') {
+        var f = fcSVG(ds, vals, m, st.A, st.B, up); pw.innerHTML = f.svg; lastFC = f.list;
+        lg.innerHTML = '<div class="legend"><span><span class="sw" style="background:' + UP_COL + '"></span>higher in ' + esc(st.A) + '</span><span><span class="sw" style="background:' + DN_COL + '"></span>higher in ' + esc(st.B) + '</span><span>Pale bar: gene detected in &lt;5% of cells in both groups, or &lt;' + THIN + ' cells; dashed outline: &lt;' + THIN + ' cells. Fold change = difference of mean log1p(CP10K) / ln 2 (approximate).</span></div>';
+        hookDots(); return;
+      }
+      pw.innerHTML = '<div class="msg" id="prog' + di + '">Loading genome-wide data (' + manifest.nb + ' files, about 12 MB, cached after the first load)&hellip;</div>';
+      progressCb = function (d, n) { var e = card.querySelector('#prog' + di); if (e) e.textContent = 'Loading genome-wide data: ' + d + ' / ' + n + ' files\u2026'; };
+      loadAllShards().then(function (merged) {
+        if (my !== token) return;
+        var g = genomePoints(ds, merged, st.ct, st.A, st.B, st.minpct);
+        lastGenome = g;
+        if (g.missing) { pw.innerHTML = '<div class="msg">' + esc(st.ct) + ' is not present in both groups.</div>'; return; }
+        if (g.thin) { pw.innerHTML = '<div class="msg">Fewer than ' + MIN_DRAW + ' cells in ' + esc(g.ga.n < MIN_DRAW ? st.A : st.B) + ' for ' + esc(st.ct) + '.</div>'; return; }
+        var pts = g.pts, index = {}; pts.forEach(function (p, i) { index[p.g] = i; });
+        var isMA = st.tab === 'ma';
+        var order = pts.map(function (p, i) { return i; }).sort(function (a, b) { return Math.abs(pts[b].M) - Math.abs(pts[a].M); });
+        var o = isMA ? {
+          xv: function (p) { return p.ave; }, yv: function (p) { return p.M; }, ySym: true, xl: 'average expression, log2 (A)', yl: 'M: log2 fold change (' + trunc(st.A, 16) + ' vs ' + trunc(st.B, 16) + ')',
+          hlines: [{ v: 0 }, { v: 1, c: '#8c9ba4', dash: [4, 3] }, { v: -1, c: '#8c9ba4', dash: [4, 3] }]
+        } : {
+          xv: function (p) { return p.M; }, yv: function (p) { return Math.abs(p.dp); }, xSym: true, yZero: true, xl: 'M: log2 fold change (' + trunc(st.A, 16) + ' vs ' + trunc(st.B, 16) + ')', yl: 'shift in % cells detected (points)',
+          vlines: [{ v: 0 }, { v: 1, c: '#8c9ba4', dash: [4, 3] }, { v: -1, c: '#8c9ba4', dash: [4, 3] }]
+        };
+        o.cls = function (p) { return p.M >= 1 ? 2 : p.M <= -1 ? 1 : 0; };
+        o.highlight = up; o.index = index; o.top = order.slice(0, 14);
+        var info = '<div class="msg">' + esc(st.ct) + ' \u00b7 ' + esc(st.A) + ' (' + fmtInt(g.ga.n) + ' cells, ' + g.ga.ns + ' donors) vs ' + esc(st.B) + ' (' + fmtInt(g.gb.n) + ' cells, ' + g.gb.ns + ' donors) \u00b7 ' + fmtInt(pts.length) + ' genes' + (index[up] === undefined ? ' \u00b7 <b>' + esc(up) + '</b> is below the detection filter here' : '') + '</div>';
+        pw.innerHTML = '';
+        var host = document.createElement('div'); pw.appendChild(host);
+        var infoDiv = document.createElement('div'); infoDiv.innerHTML = info; pw.insertBefore(infoDiv, host);
+        drawScatter(host, pts, o, function (p) {
+          det.innerHTML = p ? '<b>' + esc(p.g) + '</b> \u2014 M ' + fmt2(p.M) + ' (' + p.ma.toFixed(2) + ' vs ' + p.mb.toFixed(2) + ' mean log-norm); detected in ' + p.pa.toFixed(1) + '% vs ' + p.pb.toFixed(1) + '% of cells; average expression ' + p.ave.toFixed(2) + ' (log2). <a href="#gene=' + encodeURIComponent(p.g) + '" data-jump="' + esc(p.g) + '">Look up ' + esc(p.g) + '</a>' : '';
+          var a = det.querySelector('[data-jump]'); if (a) a.addEventListener('click', function (e) { e.preventDefault(); $('gene').value = p.g; lookup(p.g); });
+        });
+        lg.innerHTML = genomeNote();
+      }).catch(function (e) { pw.innerHTML = '<div class="msg err">Could not load genome-wide data (' + esc(e.message) + ').</div>'; });
+    }
+    card.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { st.tab = b.getAttribute('data-tab'); draw(); }); });
+    card.querySelectorAll('select[data-s]').forEach(function (sel) {
+      sel.addEventListener('change', function () { var k = sel.getAttribute('data-s'); st[k] = k === 'minpct' ? +sel.value : sel.value; draw(); });
+    });
+    card.querySelector('[data-t]').addEventListener('click', function (e) {
+      var on = tblBox.style.display === 'block'; tblBox.style.display = on ? 'none' : 'block'; e.target.textContent = on ? 'Show table' : 'Hide table';
+    });
+    function download(name, text) {
+      var blob = new Blob([text], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+    card.querySelector('[data-c]').addEventListener('click', function () { download(up + '_' + ds.id + '.csv', csvText(dotP, ds, up)); });
+    gBtn.addEventListener('click', function () {
+      if (!lastGenome || !lastGenome.pts) return;
+      var out = ['gene,cell_type,group_A,group_B,pct_detected_A,pct_detected_B,mean_log1p_cp10k_A,mean_log1p_cp10k_B,approx_log2FC,avg_expr_log2'];
+      lastGenome.pts.forEach(function (p) { out.push([p.g, '"' + st.ct + '"', '"' + st.A + '"', '"' + st.B + '"', p.pa.toFixed(1), p.pb.toFixed(1), p.ma.toFixed(2), p.mb.toFixed(2), p.M.toFixed(3), p.ave.toFixed(3)].join(',')); });
+      download(ds.id + '_' + st.ct.replace(/\W+/g, '_') + '_' + st.A.replace(/\W+/g, '_') + '_vs_' + st.B.replace(/\W+/g, '_') + '.csv', out.join('\n'));
+    });
+    draw();
+  }
+
   function render(up, entry) {
     var res = $('results');
     res.innerHTML = '';
@@ -366,32 +690,8 @@ svg text{font-family:"Source Sans 3",sans-serif}
         card.innerHTML = head + '<div class="msg">' + esc(up) + ' is not in this panel&rsquo;s shipped gene set (not detected in &ge;' + manifest.min_pct + '% of cells in any group with &ge;20 cells).</div>';
         res.appendChild(card); return;
       }
-      var p = panel(ds, vals, up);
-      var warn = '';
-      var minDonors = Math.min.apply(null, p.m.cols.map(function (g) { return p.m.colN[g]; }));
-      if (minDonors < 3) warn = '<div class="warn">At least one group in this panel has fewer than 3 donors; treat comparisons involving it as anecdotal.</div>';
-      card.innerHTML = head + warn + '<div class="plotwrap">' + p.svg + '</div>' + legend(p.maxMean) +
-        '<div class="detail" id="detail' + di + '">Tap or hover a dot for details.</div>' +
-        '<button class="tbtn" type="button" data-t="' + di + '">Show table</button><button class="tbtn" type="button" data-c="' + di + '">Download CSV</button>' +
-        '<div class="tblbox" id="tbl' + di + '">' + tableHTML(p) + '</div>';
+      buildCard(card, head, ds, di, vals, up);
       res.appendChild(card);
-      var det = card.querySelector('#detail' + di);
-      var show = function (el) { var c = p.m.cells[el.getAttribute('data-k')]; if (c) det.innerHTML = detailText(c, up); };
-      card.querySelectorAll('.dot').forEach(function (el) {
-        el.addEventListener('mouseover', function () { show(el); });
-        el.addEventListener('click', function () { show(el); });
-        el.addEventListener('focus', function () { show(el); });
-      });
-      card.querySelector('[data-t]').addEventListener('click', function (e) {
-        var box = card.querySelector('#tbl' + di), on = box.style.display === 'block';
-        box.style.display = on ? 'none' : 'block'; e.target.textContent = on ? 'Show table' : 'Hide table';
-      });
-      card.querySelector('[data-c]').addEventListener('click', function () {
-        var blob = new Blob([csvText(p, ds, up)], { type: 'text/csv' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = up + '_' + ds.id + '.csv'; document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-      });
     });
   }
 
