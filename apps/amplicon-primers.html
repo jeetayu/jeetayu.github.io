@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amplicon primer helper (guide to PCR primers) — Jeet Biswas</title>
+<meta name="description" content="Pick PCR primer pairs that flank a CRISPR guide cut site or any target for Sanger or amplicon sequencing. Looks up the gene in Ensembl or takes pasted sequence; runs in your browser.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:"Source Sans 3",sans-serif;font-size:15px;background:#f2f5f6;color:#16222b;margin:0}
+.topbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #d9e0e4;padding:0 24px;height:56px;position:sticky;top:0;z-index:50}
+.topbar-back{font-size:13.5px;color:#0b5c6b;text-decoration:none;font-weight:600;white-space:nowrap}
+.topbar-logo{font-size:18px;font-weight:700;letter-spacing:-.4px;color:#16222b}
+.topbar-logo em{color:#0b5c6b;font-style:normal}
+.topbar-sub{font-size:12.5px;color:#56676f}
+.page{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.intro{font-size:13.5px;color:#56676f;margin:0 0 14px;line-height:1.5}
+.card{background:#fff;border:1px solid #d9e0e4;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-family:"Source Serif 4",Georgia,serif;font-size:18px;font-weight:600;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#34444f;min-width:130px}
+.f.wide{flex:1 1 320px}
+.f input,.f select,.f textarea{border:1px solid #c6d0d6;border-radius:6px;padding:7px 9px;font-size:15px;font-family:inherit;background:#fff}
+.f textarea{font-family:"IBM Plex Mono",monospace;font-size:13px;min-height:90px}
+.f small{color:#8c9ba4;font-size:12px}
+.btn{display:inline-block;font-size:14px;font-weight:600;color:#0b5c6b;background:#fff;border:1px solid #b5d8dd;border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none}
+.btn:hover{background:#eaf4f6}
+.btn.pri{background:#0b5c6b;color:#fff;border-color:#0b5c6b}
+.btn.pri:hover{background:#094a57}
+.btn:disabled{opacity:.5;cursor:default}
+details{margin:6px 0 10px}
+summary{cursor:pointer;font-size:13.5px;font-weight:600;color:#0b5c6b}
+.msg{font-size:13.5px;margin:8px 0;line-height:1.45}
+.msg.err{color:#a03030}
+.msg.ok{color:#2f6b3c}
+.msg.warn{color:#9a6200}
+table.res{border-collapse:collapse;width:100%;font-size:13.5px}
+table.res th,table.res td{border-bottom:1px solid #e6ebee;padding:6px 8px;text-align:left;vertical-align:top}
+table.res th{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:#56676f}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12.5px;word-break:break-all}
+tr.sel td{background:#eaf4f6}
+.amp{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;background:#fafbfc;border:1px solid #e6ebee;border-radius:6px;padding:10px}
+.amp .pf{background:#cfe9ee;color:#094a57;font-weight:700}
+.amp .pr{background:#fbe2c4;color:#7a4300;font-weight:700}
+.amp .cut{background:#c0392b;color:#fff;font-weight:700;padding:0 2px}
+.legend{font-size:12.5px;color:#56676f;margin:6px 0}
+</style>
+<link rel="stylesheet" href="/css/app-responsive.css">
+<script async src="/js/analytics.js"></script>
+<link rel="stylesheet" href="/css/mobile.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="topbar-back" href="/calculators.html">&#8592; Lab calculators</a>
+  <div>
+    <div class="topbar-logo"><em>Amplicon</em> primer helper</div>
+    <div class="topbar-sub">guide or target &rarr; flanking PCR primers for Sanger / amplicon seq &middot; runs in your browser</div>
+  </div>
+</div>
+
+<div class="page">
+<p class="intro">Give it a CRISPR guide (and its gene), a genomic position, or pasted sequence. It finds the cut site or target, then picks primer pairs that sit at least the flank distance away on each side and amplify the size you set. Tm is a SantaLucia nearest-neighbour estimate (50 mM Na<sup>+</sup>, 250 nM primer); confirm it with your polymerase vendor&rsquo;s calculator and check specificity with UCSC In-Silico PCR (link per pair) before ordering.</p>
+
+<div class="card">
+  <h2>1 &middot; Where is the target?</h2>
+  <div class="row">
+    <label class="f">Input type
+      <select id="mode">
+        <option value="gene">Gene symbol + guide sequence</option>
+        <option value="coord">Genomic position or range</option>
+        <option value="paste">Pasted sequence</option>
+      </select>
+    </label>
+    <label class="f" id="fAsm">Species / assembly
+      <select id="asm">
+        <option value="human38">Human GRCh38 (hg38)</option>
+        <option value="human37">Human GRCh37 (hg19)</option>
+        <option value="mouse39">Mouse GRCm39 (mm39)</option>
+      </select>
+    </label>
+    <label class="f" id="fLabel">Name for the order sheet
+      <input id="label" value="target" maxlength="24">
+    </label>
+  </div>
+
+  <div class="row" id="gene">
+    <label class="f">Gene symbol<input id="sym" placeholder="e.g. VAT1" autocomplete="off"></label>
+    <label class="f wide">Guide (20 nt, with or without PAM)<input id="guide" placeholder="CCATGTGTACCAAGACGCTG" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="row" id="coord" hidden>
+    <label class="f">Chromosome<input id="chr" placeholder="17 or chr17"></label>
+    <label class="f">Position or range (1-based)<input id="pos" placeholder="43018598 or 43018500-43018700"></label>
+  </div>
+  <div class="row" id="paste" hidden>
+    <label class="f wide">Sequence (FASTA ok). Mark the target with [ ] brackets, or give a guide below, or a position/range
+      <textarea id="seq" spellcheck="false" placeholder="ACGT...[TARGET]...ACGT"></textarea>
+    </label>
+    <label class="f wide">Guide (optional)<input id="guide2" spellcheck="false"></label>
+    <label class="f">Position or range in the sequence<input id="pos2" placeholder="e.g. 800 or 780-820"></label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2 &middot; Primer settings</h2>
+  <div class="row">
+    <label class="f">Amplicon min (bp)<input id="ampMin" type="number" value="400"></label>
+    <label class="f">Amplicon max (bp)<input id="ampMax" type="number" value="800"></label>
+    <label class="f">Min distance from cut to primer<small>so edits stay readable in Sanger</small><input id="flank" type="number" value="150"></label>
+  </div>
+  <details><summary>More settings</summary>
+    <div class="row" style="margin-top:8px">
+      <label class="f">Primer length min<input id="lenMin" type="number" value="18"></label>
+      <label class="f">Primer length max<input id="lenMax" type="number" value="26"></label>
+      <label class="f">Tm min (&deg;C)<input id="tmMin" type="number" value="57"></label>
+      <label class="f">Tm optimum<input id="tmOpt" type="number" value="60"></label>
+      <label class="f">Tm max<input id="tmMax" type="number" value="63"></label>
+      <label class="f">GC min (%)<input id="gcMin" type="number" value="40"></label>
+      <label class="f">GC max (%)<input id="gcMax" type="number" value="60"></label>
+      <label class="f">Max Tm difference<input id="maxTmDiff" type="number" step="0.5" value="2.5"></label>
+    </div>
+  </details>
+  <button class="btn pri" id="go">Find primers</button>
+  <div class="msg" id="status" role="status"></div>
+</div>
+
+<div class="card" id="outCard" hidden>
+  <h2>3 &middot; Primer pairs</h2>
+  <div class="msg" id="info"></div>
+  <div style="overflow-x:auto"><table class="res" id="res"></table></div>
+  <div style="margin:10px 0"><button class="btn" id="copy">Copy order table (name &middot; sequence)</button> <a class="btn" id="pcr" target="_blank" rel="noopener">UCSC In-Silico PCR for selected pair</a></div>
+  <div class="legend"><span class="amp" style="padding:1px 4px;display:inline"><span class="pf">forward primer</span></span> <span class="amp" style="padding:1px 4px;display:inline"><span class="pr">reverse primer</span></span> <span class="amp" style="padding:1px 4px;display:inline"><span class="cut">|</span></span> cut / target</div>
+  <div class="amp" id="ampview"></div>
+</div>
+</div>
+
+<script src="/js/primer-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ASM = {
+    human38: { base: 'https://rest.ensembl.org', sp: 'human', db: 'hg38', label: 'GRCh38' },
+    human37: { base: 'https://grch37.rest.ensembl.org', sp: 'human', db: 'hg19', label: 'GRCh37' },
+    mouse39: { base: 'https://rest.ensembl.org', sp: 'mouse', db: 'mm39', label: 'GRCm39' }
+  };
+  var MAXGENE = 400000;
+  var state = null;
+
+  function say(msg, cls) { var s = $('status'); s.textContent = msg; s.className = 'msg ' + (cls || ''); }
+  function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+
+  $('mode').addEventListener('change', function () {
+    var m = $('mode').value;
+    $('gene').hidden = m !== 'gene';
+    $('coord').hidden = m !== 'coord';
+    $('paste').hidden = m !== 'paste';
+    $('fAsm').hidden = m === 'paste';
+  });
+
+  function getJSON(url) {
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error('Ensembl returned ' + r.status + ' for ' + url.split('?')[0]);
+      return r.json();
+    });
+  }
+  function getSeq(a, chr, start, end) {
+    var url = a.base + '/sequence/region/' + a.sp + '/' + chr + ':' + start + '..' + end + ':1?mask=soft;content-type=text/plain';
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('Ensembl sequence request failed (' + r.status + ')');
+      return r.text();
+    }).then(function (t) { return t.replace(/\s+/g, ''); });
+  }
+  function parseRange(t) {
+    var m = String(t || '').replace(/[, ]/g, '').match(/^(\d+)(?:[-:.]+(\d+))?$/);
+    if (!m) return null;
+    var a = +m[1], b = m[2] ? +m[2] : a;
+    return a <= b ? [a, b] : [b, a];
+  }
+  function cleanChr(c) { return String(c || '').trim().replace(/^chr/i, ''); }
+
+  /* each resolver returns {seq, offset (1-based genomic of seq[0], or null), chr, tStart, tEnd, note} */
+  function resolveGene(a, ampMax) {
+    var sym = $('sym').value.trim(), guide = $('guide').value.trim();
+    if (!sym || !guide) return Promise.reject(new Error('Enter a gene symbol and a guide sequence.'));
+    say('Looking up ' + sym + ' in Ensembl...');
+    return getJSON(a.base + '/lookup/symbol/' + a.sp + '/' + encodeURIComponent(sym) + '?content-type=application/json').then(function (g) {
+      var len = g.end - g.start + 1;
+      if (len > MAXGENE) throw new Error(sym + ' spans ' + len.toLocaleString() + ' bp; use the genomic-position input with a window around the guide instead.');
+      say('Fetching ' + sym + ' (' + g.seq_region_name + ':' + g.start + '-' + g.end + ')...');
+      return getSeq(a, g.seq_region_name, g.start, g.end).then(function (seq) {
+        var hits = PrimerCore.findGuide(seq, guide);
+        if (!hits.length) throw new Error('Guide not found in ' + sym + ' (checked both strands). Check the symbol, assembly and sequence; a guide in a different gene needs that gene.');
+        var h = hits[0], note = '';
+        if (hits.length > 1) note = hits.length + ' matches in the gene (' + hits.map(function (x) { return (g.start + x.pos) + x.strand; }).join(', ') + '); using the first. Add the PAM to the guide to narrow it.';
+        var win0 = Math.max(0, h.cut - ampMax - 50), win1 = Math.min(seq.length, h.cut + ampMax + 50);
+        return { seq: seq.slice(win0, win1), offset: g.start + win0, chr: g.seq_region_name, tStart: h.cut - win0, tEnd: h.cut - win0,
+                 note: note, desc: 'Guide on the ' + h.strand + ' strand; cut site at ' + g.seq_region_name + ':' + (g.start + h.cut) };
+      });
+    });
+  }
+  function resolveCoord(a, ampMax) {
+    var chr = cleanChr($('chr').value), r = parseRange($('pos').value);
+    if (!chr || !r) return Promise.reject(new Error('Enter a chromosome and a position (e.g. 43018598) or range (43018500-43018700).'));
+    var s = Math.max(1, r[0] - ampMax - 50), e = r[1] + ampMax + 50;
+    say('Fetching ' + chr + ':' + s + '-' + e + ' from Ensembl...');
+    return getSeq(a, chr, s, e).then(function (seq) {
+      var isPoint = r[0] === r[1];
+      return { seq: seq, offset: s, chr: chr, tStart: r[0] - s, tEnd: isPoint ? r[0] - s : r[1] - s + 1, note: '',
+               desc: 'Target ' + chr + ':' + r[0] + (isPoint ? '' : '-' + r[1]) };
+    });
+  }
+  function resolvePaste() {
+    var raw = $('seq').value.replace(/^>.*$/gm, '').replace(/[\s\d]/g, '');
+    if (!raw) return Promise.reject(new Error('Paste a sequence first.'));
+    var b0 = raw.indexOf('['), b1 = raw.indexOf(']');
+    var seq, tS, tE, desc;
+    if (b0 >= 0 && b1 > b0) {
+      seq = raw.slice(0, b0) + raw.slice(b0 + 1, b1) + raw.slice(b1 + 1);
+      tS = b0; tE = b1 - 1; desc = 'Target marked by brackets (positions ' + (tS + 1) + '-' + tE + ')';
+      if (tE <= tS) tE = tS;
+    } else {
+      seq = raw.replace(/[\[\]]/g, '');
+      var g = $('guide2').value.trim();
+      if (g) {
+        var hits = PrimerCore.findGuide(seq, g);
+        if (!hits.length) return Promise.reject(new Error('Guide not found in the pasted sequence (both strands checked).'));
+        tS = tE = hits[0].cut; desc = 'Guide on the ' + hits[0].strand + ' strand; cut after position ' + hits[0].cut;
+        if (hits.length > 1) desc += ' (' + hits.length + ' matches; using the first)';
+      } else {
+        var r = parseRange($('pos2').value);
+        if (!r) return Promise.reject(new Error('Mark the target with [ ] brackets, give a guide, or enter a position/range.'));
+        tS = r[0] - 1; tE = r[0] === r[1] ? tS : r[1]; desc = 'Target at position ' + r[0] + (r[0] === r[1] ? '' : '-' + r[1]);
+      }
+    }
+    if (!/^[ACGTacgt]+$/.test(seq)) return Promise.reject(new Error('The sequence has characters other than A, C, G, T.'));
+    return Promise.resolve({ seq: seq, offset: null, chr: null, tStart: tS, tEnd: tE, note: '', desc: desc });
+  }
+
+  function opts() {
+    var o = {};
+    ['ampMin', 'ampMax', 'flank', 'lenMin', 'lenMax', 'tmMin', 'tmOpt', 'tmMax', 'gcMin', 'gcMax', 'maxTmDiff'].forEach(function (k) { o[k] = num(k); });
+    return o;
+  }
+
+  $('go').addEventListener('click', function () {
+    var o = opts(), mode = $('mode').value, a = ASM[$('asm').value];
+    if (o.ampMin >= o.ampMax) { say('Amplicon min must be smaller than max.', 'err'); return; }
+    $('go').disabled = true; $('outCard').hidden = true;
+    var p = mode === 'gene' ? resolveGene(a, o.ampMax) : mode === 'coord' ? resolveCoord(a, o.ampMax) : resolvePaste();
+    p.then(function (t) {
+      if (t.seq.length < o.ampMin) throw new Error('Not enough sequence around the target for the amplicon size you asked for.');
+      o.tStart = t.tStart; o.tEnd = t.tEnd; o.nPairs = 8;
+      var res = PrimerCore.pick(t.seq, o);
+      state = { t: t, res: res, o: o, asm: mode === 'paste' ? null : a, sel: 0 };
+      render();
+      say(t.note || (res.pairs.length ? 'Done.' : 'No pairs found.'), res.pairs.length ? (t.note ? 'warn' : 'ok') : 'err');
+    }).catch(function (e) {
+      var m = e.message || String(e);
+      if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = 'Could not reach Ensembl from your browser. Use the "Pasted sequence" input instead (it runs fully offline).';
+      say(m, 'err');
+    }).then(function () { $('go').disabled = false; });
+  });
+
+  function pos(t, i) { return t.offset ? t.chr + ':' + (t.offset + i) : 'pos ' + (i + 1); }
+
+  function render() {
+    var t = state.t, res = state.res, o = state.o;
+    $('outCard').hidden = false;
+    $('info').textContent = t.desc + '. Candidates passing filters: ' + res.nF + ' forward, ' + res.nR + ' reverse; ' + res.pairs.length + ' pair(s) shown.' +
+      (res.pairs.length ? '' : ' Try a smaller flank, a wider amplicon range, or a wider Tm / GC window.');
+    var h = '<tr><th>#</th><th>Forward 5&prime;&rarr;3&prime;</th><th>Tm</th><th>GC</th><th>Reverse 5&prime;&rarr;3&prime;</th><th>Tm</th><th>GC</th><th>Amplicon</th><th>Cut to primers</th></tr>';
+    res.pairs.forEach(function (p, i) {
+      var cut = (o.tStart + o.tEnd) / 2;
+      h += '<tr data-i="' + i + '" class="' + (i === state.sel ? 'sel' : '') + '" style="cursor:pointer">' +
+        '<td>' + (i + 1) + '</td><td class="mono">' + p.f.seq + '</td><td>' + p.f.tm.toFixed(1) + '</td><td>' + p.f.gc.toFixed(0) + '%</td>' +
+        '<td class="mono">' + p.r.seq + '</td><td>' + p.r.tm.toFixed(1) + '</td><td>' + p.r.gc.toFixed(0) + '%</td>' +
+        '<td>' + p.size + ' bp</td><td>' + Math.round(cut - p.f.e) + ' / ' + Math.round(p.r.s - cut) + ' bp</td></tr>';
+    });
+    $('res').innerHTML = h;
+    Array.prototype.forEach.call($('res').querySelectorAll('tr[data-i]'), function (tr) {
+      tr.addEventListener('click', function () { state.sel = +tr.getAttribute('data-i'); render(); });
+    });
+    $('copy').disabled = !res.pairs.length;
+    var p = res.pairs[state.sel];
+    if (!p) { $('ampview').textContent = ''; $('pcr').hidden = true; return; }
+    var seq = t.seq.toUpperCase(), a = p.f.s, b = p.r.e, out = '', i;
+    var cutIdx = o.tStart === o.tEnd ? o.tStart : -1;
+    for (i = a; i < b; i++) {
+      var ch = seq[i], cls = '';
+      if (i < p.f.e) cls = 'pf'; else if (i >= p.r.s) cls = 'pr';
+      if (i === cutIdx) out += '<span class="cut">|</span>';
+      else if (o.tStart !== o.tEnd && i === o.tStart) out += '<span class="cut">[</span>';
+      if (o.tStart !== o.tEnd && i === o.tEnd) out += '<span class="cut">]</span>';
+      out += cls ? '<span class="' + cls + '">' + ch + '</span>' : ch;
+    }
+    $('ampview').innerHTML = out;
+    var a2 = state.asm;
+    $('pcr').hidden = !a2;
+    if (a2) $('pcr').href = 'https://genome.ucsc.edu/cgi-bin/hgPcr?db=' + a2.db + '&wp_target=genome&wp_f=' + p.f.seq + '&wp_r=' + p.r.seq + '&wp_size=4000&wp_perfect=15&wp_good=15';
+  }
+
+  $('copy').addEventListener('click', function () {
+    if (!state) return;
+    var lab = ($('label').value || 'target').replace(/\s+/g, '_'), lines = [];
+    state.res.pairs.forEach(function (p, i) {
+      lines.push(lab + '_F' + (i + 1) + '\t' + p.f.seq);
+      lines.push(lab + '_R' + (i + 1) + '\t' + p.r.seq);
+    });
+    var text = lines.join('\n');
+    function done() { say('Copied ' + lines.length + ' primers.', 'ok'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    else fallback(text, done);
+  });
+  function fallback(text, done) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { say('Copy failed; select the sequences in the table instead.', 'err'); }
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+<script src="/js/site.js"></script>
+<script src="/js/app-responsive.js"></script>
+<script defer src="/js/mobile.js"></script>
+</body>
+</html>
