@@ -95,6 +95,7 @@ mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
 <link rel="preload" href="/fonts/SourceSans3-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <script async src="/js/analytics.js"></script>
+<link rel="stylesheet" href="/css/mobile.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -177,7 +178,7 @@ mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
 
       <!-- Flow table -->
       <div id="flow-table-wrap" style="overflow-x:auto">
-        <table class="ab-table" id="flow-table">
+        <table class="ab-table stack-mobile" id="flow-table">
           <thead><tr>
             <th onclick="sortBy('target')" id="th-target">Target <span class="sort-arrow">&#9660;</span></th>
             <th onclick="sortBy('dye')"    id="th-dye">Dye / Conjugate <span class="sort-arrow">&#9660;</span></th>
@@ -193,7 +194,7 @@ mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
 
       <!-- WB table -->
       <div id="wb-table-wrap" style="display:none;overflow-x:auto">
-        <table class="ab-table" id="wb-table">
+        <table class="ab-table stack-mobile" id="wb-table">
           <thead><tr>
             <th onclick="sortBy('target')" id="wth-target">Target <span class="sort-arrow">&#9660;</span></th>
             <th id="wth-mw">MW (kDa)</th>
@@ -210,7 +211,7 @@ mark{background:#FFF3CD;border-radius:2px;padding:0 1px}
 
       <!-- TotalSeq table -->
       <div id="totalseq-table-wrap" style="display:none;overflow-x:auto">
-        <table class="ab-table" id="totalseq-table">
+        <table class="ab-table stack-mobile" id="totalseq-table">
           <thead><tr>
             <th onclick="sortBy('target')" id="tth-target">Hashtag / Target <span class="sort-arrow">&#9660;</span></th>
             <th onclick="sortBy('dye')"    id="tth-dye">Series <span class="sort-arrow">&#9660;</span></th>
@@ -1596,5 +1597,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="/js/a11y.js" defer></script>
+<script defer src="/js/mobile.js"></script>
 </body>
 </html>
