@@ -37,7 +37,7 @@
 <div class="page-title"><h2>Cell Biology Protocols</h2></div>
 <div id="main" class="container">
   <div class="breadcrumb"><a href="/protocols/">Protocols</a> / Cell Biology</div>
-  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#cell-culture-media-reference">Cell Culture Media Reference</a></li><li><a href="#cell-freezing">Cell Freezing</a></li><li><a href="#cell-thawing">Cell Thawing</a></li><li><a href="#transfection-jetoptimus">Transfection — jetOPTIMUS (Polyplus)</a></li><li><a href="#transfection-fugene-hd">Transfection — FuGENE HD</a></li><li><a href="#transfection-pei-hek293t-10-cm-dish">Transfection — PEI (HEK293T, 10 cm Dish)</a></li><li><a href="#transfection-calcium-phosphate-hek293t">Transfection — Calcium Phosphate (HEK293T)</a></li><li><a href="#transfection-nucleoporation-mefs">Transfection — Nucleoporation (MEFs)</a></li><li><a href="#lentiviral-packaging-and-k562-spinfection">Lentiviral Packaging &amp; K562 Spinfection</a></li><li><a href="#rna-isolation-trizol-mattek-dish-or-10-cm-dish">RNA Isolation — TRIzol (MatTek Dish or 10 cm Dish)</a></li><li><a href="#cd34-isolation-macs-miltenyi">CD34+ Isolation — MACS (Miltenyi)</a></li><li><a href="#pdx-bone-marrow-harvest-and-engraftment">PDX — Bone Marrow Harvest &amp; Engraftment</a></li><li><a href="#flow-cytometry-surface-staining-and-sorting">Flow Cytometry — Surface Staining &amp; Sorting</a></li><li><a href="#viability-assays">Viability Assays</a></li><li><a href="#immunofluorescence-staining">Immunofluorescence Staining</a></li><li><a href="#organelle-and-fusion-tag-dye-labeling">Organelle &amp; Fusion-Tag Dye Labeling</a></li><li><a href="#abpp-activity-based-protein-profiling">ABPP — Activity Based Protein Profiling</a></li></ul></nav>
+  <nav class="card toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li><a href="#cell-culture-media-reference">Cell Culture Media Reference</a></li><li><a href="#cell-freezing">Cell Freezing</a></li><li><a href="#cell-thawing">Cell Thawing</a></li><li><a href="#transfection-jetoptimus">Transfection — jetOPTIMUS (Polyplus)</a></li><li><a href="#transfection-fugene-hd">Transfection — FuGENE HD</a></li><li><a href="#transfection-pei-hek293t-10-cm-dish">Transfection — PEI (HEK293T, 10 cm Dish)</a></li><li><a href="#transfection-calcium-phosphate-hek293t">Transfection — Calcium Phosphate (HEK293T)</a></li><li><a href="#transfection-nucleoporation-mefs">Transfection — Nucleoporation (MEFs)</a></li><li><a href="#lentiviral-packaging-and-k562-spinfection">Lentiviral Packaging &amp; K562 Spinfection</a></li><li><a href="#rna-isolation-trizol-mattek-dish-or-10-cm-dish">RNA Isolation — TRIzol (MatTek Dish or 10 cm Dish)</a></li><li><a href="#cd34-isolation-macs-miltenyi">CD34+ Isolation — MACS (Miltenyi)</a></li><li><a href="#pdx-bone-marrow-harvest-and-engraftment">PDX — Bone Marrow Harvest &amp; Engraftment</a></li><li><a href="#flow-cytometry-surface-staining-and-sorting">Flow Cytometry — Surface Staining &amp; Sorting</a></li><li><a href="#viability-assays">Viability Assays</a></li><li><a href="#immunofluorescence-staining">Immunofluorescence Staining</a></li><li><a href="#organelle-and-fusion-tag-dye-labeling">Organelle &amp; Fusion-Tag Dye Labeling</a></li><li><a href="#smifish-smfish">smiFISH / smFISH</a></li><li><a href="#abpp-activity-based-protein-profiling">ABPP — Activity Based Protein Profiling</a></li></ul></nav>
 
   <!-- ══ Cell Culture Media (searchable; data in /data/cell-media.json) ══ -->
   <div class="card" id="media-reference">
@@ -370,21 +370,70 @@
     </table>
   </div>
 
+  <!-- ══ smFISH / smiFISH ══ -->
+  <div class="card">
+    <h2 id="smifish-smfish">smiFISH / smFISH <a class="anchor" href="#smifish-smfish" aria-label="Link to this section">#</a></h2>
+    <p>Design probes in the <a href="/apps/smiFISH-probe-designer.html">smiFISH probe designer</a>; volumes and FLAP ratios in the <a href="/apps/fish-calculators.html">smFISH calculators</a>. Full text, including dual-colour, IF and the smFISH variant, is in the <a href="/protocols.html#sub-smifish-probe-prep">Full Protocol Book</a>. Method: Tsanov et al. 2016 (<a href="https://doi.org/10.1093/nar/gkw784" target="_blank" rel="noopener">doi:10.1093/nar/gkw784</a>).</p>
+    <h3 id="smifish-reagents">Reagents <a class="anchor" href="#smifish-reagents" aria-label="Link to this section">#</a></h3>
+    <table>
+      <tr><th>Reagent</th><th>Source / catalog #</th><th>Note</th></tr>
+      <tr><td>Primary probes (double flap)</td><td>Thermo Fisher, 96-well plate</td><td>handle + 20-40 nt + handle; limit about 100 nt</td></tr>
+      <tr><td>Cy3 / Cy5 FLAP oligos</td><td>HPLC-purified oligo order</td><td>100 &micro;M in TE, &minus;20 &deg;C, dark</td></tr>
+      <tr><td>TE buffer pH 8.0</td><td>Thermo 12090015</td><td></td></tr>
+      <tr><td>10X NEBuffer 3</td><td>NEB (catalog # not on order sheet)</td><td>FLAP annealing</td></tr>
+      <tr><td>16% PFA, EM grade</td><td>EMS / Fisher 50-980-487, 50-980-488</td><td>4% fresh in PBS</td></tr>
+      <tr><td>20X SSC</td><td>Sigma 11666681001</td><td></td></tr>
+      <tr><td>Formamide, 100%</td><td>Acros 205821000</td><td>hood</td></tr>
+      <tr><td>Dextran sulfate</td><td>Sigma D6001-50G</td><td>40% w/v stock</td></tr>
+      <tr><td>E. coli tRNA</td><td>NEB N6845S</td><td>20 &micro;g/&micro;L</td></tr>
+      <tr><td>Ribonucleoside vanadyl complex</td><td>NEB S1402S</td><td>200 mM</td></tr>
+      <tr><td>RNase-free BSA</td><td>Roche in original protocol</td><td>20 mg/mL; not on order sheet</td></tr>
+      <tr><td>Ethanol, 200 proof</td><td>Fisher 04-355-451</td><td>70% for permeabilization</td></tr>
+      <tr><td>Mountant with DAPI</td><td>ProLong Gold + DAPI, Thermo P36941</td><td></td></tr>
+    </table>
+    <h3 id="smifish-steps">Steps <a class="anchor" href="#smifish-steps" aria-label="Link to this section">#</a></h3>
+    <ol>
+      <li><strong>Pool probes</strong> equimolar from 100 &micro;M stocks, dilute 5&times; in TE (about 0.83 &micro;M each for 24 probes).</li>
+      <li><strong>Anneal FLAP</strong> (10 &micro;L): 2 &micro;L pool + 0.5 &micro;L 100 &micro;M FLAP + 1 &micro;L 10X NEBuffer 3 + 6.5 &micro;L water; 85 &deg;C 3 min, 65 &deg;C 3 min, 25 &deg;C 5 min. For double-flap probes add the second FLAP in the same tube.</li>
+      <li><strong>Day 1:</strong> seed cells on coverslips to 60&ndash;70% confluence next day.</li>
+      <li><strong>Day 2:</strong> rinse PBS, fix 4% PFA 10&ndash;20 min RT, rinse 2&times; PBS, permeabilize in 70% ethanol overnight at 4 &deg;C (no DAPI at this stage).</li>
+      <li><strong>Day 3:</strong> PBS rinse, 15% formamide/1X SSC 15 min RT. Mix 1 (per 100 &micro;L, two 22 mm coverslips): 5 &micro;L 20X SSC + 1.7 &micro;L tRNA + 15 &micro;L formamide + 2 &micro;L duplexes + 26.3 &micro;L water. Mix 2: 1 &micro;L BSA + 1 &micro;L VRC + 26.5 &micro;L 40% dextran sulfate + 21.5 &micro;L water. Combine, 50 &micro;L drop per coverslip, cells down, humid chamber, 37 &deg;C overnight. About 200 ng pool per coverslip is the working amount.</li>
+      <li><strong>Day 4:</strong> 2 &times; 30 min in 15% formamide/1X SSC at 37 &deg;C, 2 &times; PBS, mount in ProLong Gold + DAPI. Image with z-steps of 0.2&ndash;0.3 &micro;m; include a no-probe control.</li>
+    </ol>
+    <div class="info-box">Handles: RO1 ATACTGGAGCGACGCGTGAT, RO2 GTTTGAAGATTCGACCTGGA. Use double flap (handle on both ends). Keep gene-specific regions at 20 nt for paralog-limited targets, 26&ndash;40 nt for AT-rich introns. RO3 matches a common MS2-reporter linker, so avoid it with MS2 reporters.</div>
+  </div>
+
   <!-- ══ ABPP ══ -->
   <div class="card">
     <h2 id="abpp-activity-based-protein-profiling">ABPP — Activity Based Protein Profiling <a class="anchor" href="#abpp-activity-based-protein-profiling" aria-label="Link to this section">#</a></h2>
-    <p>See <a href="/protocols.html">Full Protocol Book</a> for complete V1 (short, IP then gel) and V2 (5-day, overexpression) workflows. Key steps below.</p>
-    <h3 id="general-abpp-workflow">General ABPP Workflow <a class="anchor" href="#general-abpp-workflow" aria-label="Link to this section">#</a></h3>
+    <p>Gel-based ABPP with in-gel fluorescence (cell lysate, recombinant protein, or IP-ABPP). Full text with every variant is in the <a href="/protocols.html#sub-gel-based-abpp-detailed">Full Protocol Book</a>. Calculators: <a href="/calculators.html#compound-reagent-dilution">Compound / Reagent Dilution</a>, <a href="/calculators.html#transfection-calculator">Transfection</a>.</p>
+    <h3 id="abpp-reagents">Reagents <a class="anchor" href="#abpp-reagents" aria-label="Link to this section">#</a></h3>
+    <table>
+      <tr><th>Reagent</th><th>Source / catalog #</th><th>Stock</th></tr>
+      <tr><td>KB05 (scout)</td><td>Sigma 911798-100MG</td><td>12.5 mM in DMSO, &minus;80 &deg;C</td></tr>
+      <tr><td>KB05-yne</td><td>Sigma 925144-10MG</td><td>2.5 mM in DMSO</td></tr>
+      <tr><td>KB02-yne</td><td>Sigma 925225-10MG</td><td>DMSO</td></tr>
+      <tr><td>Iodoacetamide alkyne (IA)</td><td>MedChemExpress HY-136205</td><td>2.5 mM in DMSO</td></tr>
+      <tr><td>Rhodamine-azide</td><td>MedChemExpress HY-D1269</td><td>1.25 mM in DMSO</td></tr>
+      <tr><td>TBTA</td><td>Sigma 678937-50MG</td><td>1.7 mM, 0.9 mg/mL in 4:1 tBuOH:DMSO</td></tr>
+      <tr><td>CuSO<sub>4</sub></td><td>Sigma 12852-250G-R</td><td>50 mM in water (12.5 mg/mL)</td></tr>
+      <tr><td>TCEP</td><td>Sigma C4706-2G</td><td>50 mM in water (13 mg/mL), <strong>fresh each time</strong></td></tr>
+      <tr><td>Anti-FLAG M2 affinity gel (IP-ABPP)</td><td>Sigma A2220-1ML</td><td></td></tr>
+      <tr><td>Protease inhibitor mini tablets</td><td>Pierce / Thermo A32955</td><td>1 tablet per 10 mL PBS</td></tr>
+      <tr><td>Bio-Rad DC assay</td><td>5000113 / 5000114</td><td>Reagents A, B</td></tr>
+      <tr><td>1 M Tris pH 7.5</td><td>Thermo 15567027</td><td>IP lysis/wash buffers</td></tr>
+    </table>
+    <h3 id="abpp-steps">Steps <a class="anchor" href="#abpp-steps" aria-label="Link to this section">#</a></h3>
     <ol>
-      <li><strong>Lysis:</strong> Sonication in PBS + protease inhibitors (3 min, 1400 × g spin)</li>
-      <li><strong>Normalize:</strong> DC assay → dilute to 1 mg/mL; use 200 µg (200 µL) per sample</li>
-      <li><strong>Scout compound:</strong> 2 µL of 100× stock; 1h RT (e.g. KB05 at 500 µM final)</li>
-      <li><strong>Alkyne probe:</strong> 2 µL of 100× stock; 1h RT (e.g. KB05-yne at 100 µM final)</li>
-      <li><strong>FLAG-IP:</strong> dilute 1:1.5 with 0.1% Triton-X/PBS; add 30 µL anti-FLAG M2 beads; rotate 2h 4°C; wash 2× IP buffer + 3× PBS</li>
-      <li><strong>Click reaction (fresh TCEP each time):</strong> 1 µL CuSO₄ [50 mM] + 3 µL TBTA [1.7 mM] + 1 µL TCEP [50 mM] + 1 µL Rh-azide; incubate 1h RT</li>
-      <li><strong>Gel:</strong> quench 30 µL LDS; boil 95°C 7 min; SDS-PAGE; image on Bio-Rad ChemiDoc (DyLight 550 for Rh-N₃)</li>
+      <li><strong>Lysis:</strong> thaw pellets on ice, sonicate in PBS + protease inhibitors (3 &times; 8 pulses at 60%), spin 1,400 g 3 min.</li>
+      <li><strong>Normalize:</strong> DC assay (3 &micro;L samples in triplicate, 25 &micro;L Reagent A + 200 &micro;L Reagent B). Aim for 1 mg/mL when the click reaction starts; 25 &micro;g protein per reaction (24 &micro;L at about 1.04&ndash;1.09 mg/mL if adding 1 &micro;L compound).</li>
+      <li><strong>Scout first:</strong> 1 &micro;L of a 25X stock (12.5 mM &rarr; 500 &micro;M; test compounds 20 &micro;M final), 1 h RT. DMSO to controls.</li>
+      <li><strong>Alkyne probe second:</strong> 1 &micro;L of a 25X stock (2.5 mM &rarr; 100 &micro;M final for IA-alkyne), 1 h RT. Three tubes per condition: DMSO, alkyne only, scout + alkyne.</li>
+      <li><strong>Click:</strong> 3 &micro;L mix per 25 &micro;L reaction, 1 h RT. Mix (about 20 reactions): 30 &micro;L TBTA + 10 &micro;L CuSO<sub>4</sub> + 10 &micro;L Rh-N<sub>3</sub> + 10 &micro;L fresh TCEP.</li>
+      <li><strong>Quench and run:</strong> 10 &micro;L 4X loading buffer, boil 95 &deg;C 5 min, 10% SDS-PAGE in fresh running buffer. Image rhodamine on the 550 channel, then Western (anti-FLAG) for target and loading.</li>
+      <li><strong>IP-ABPP:</strong> 200 &micro;g lysate (1 mg/mL), 2 &micro;L of 100X stocks, dilute to 300 &micro;L in 0.1% Triton X-100/PBS, 30 &micro;L anti-FLAG M2 gel, rotate 2 h at 4 &deg;C; wash 2&times; IP wash buffer (25 mM Tris pH 7.4, 150 mM NaCl, 0.2% NP-40) and 3&times; PBS (4,000 g, 1 min); 50 &micro;L PBS + 6 &micro;L click mix 1 h; quench with 30 &micro;L 4X loading buffer.</li>
     </ol>
-    <div class="info-box">Compounds stock: KB02, KB05, KB02-yne, KB05-yne in DMSO. TCEP: make fresh each time (50 mM in PBS). TBTA: 1.7 mM in 4:1 tBuOH:DMSO.</div>
+    <div class="info-box">Recombinant protein variant: 150 nM protein, 13 &micro;L protein + 1 &micro;L scout (1 h) + 1 &micro;L alkyne (1 h) + 1.8 &micro;L click mix (1 h) + 5 &micro;L loading buffer. IP-ABPP follows the published method (doi:10.1021/acscentsci.0c01336).</div>
   </div>
 
 </div>
