@@ -122,6 +122,7 @@
 Caspase 3/7 assay by flow cytometry</a>
 <a href="#sec-cell-culture---transfection"><strong>Cell Culture - Transfection</strong></a>
 <a href="#sub-jetoptimus-transfection" class="sub">jetOPTIMUS transfection (Polyplus)</a>
+<a href="#sub-sirna-transfection" class="sub">siRNA resuspension and transfection (Lipofectamine 3000)</a>
 <a href="#sub-nucleoporation-of-mefs--from-m" class="sub">Nucleoporation of MEFs (from Maria)</a>
 <a href="#sub-check-optimal-pei-transfection" class="sub">Check Optimal PEI transfection Ratio</a>
 <a href="#sub-pei-transfection-of-10cm-dish" class="sub">PEI transfection of 10cm dish</a>
@@ -332,7 +333,9 @@ While spinning, grab a container of dry ice + EtOH or liquid N2 (preferred)
 - TALON Metal Affinity Resin - Takara/Clontech 635502 (25 mL; 635501 is 10 mL, 635503 is 100 mL); catalog number taken from the vendor listing, not the order sheet, so confirm against your bottle
 - Rosetta 2(DE3) competent cells - Novagen/Sigma 71397, if Rosetta 2(DE3) is the strain used (vendor listing; confirm)
 - TEV protease - NEB P8112S (vendor listing; confirm)
-- Imidazole, lysozyme, xTractor buffer, HiTrap Q FF: not on the order sheet</div>
+- xTractor Buffer - Takara 635671 (250 mL; 100 mL is 635656) (vendor listing, not the order sheet; confirm)
+- HiTrap Q FF anion exchange, 5 mL - Cytiva 17515601 (pack of 5; 1 mL size is 17505301) (vendor listing, not the order sheet; confirm)
+- Imidazole - Sigma I5513 (molecular biology grade); lysozyme, chicken egg white - Sigma L6876 (vendor listing, not the order sheet; confirm)</div>
 <div class="proto-sub" id="sub-transformation-of-rosetta-cell">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Transformation of Rosetta cells</span>
@@ -2166,7 +2169,8 @@ Then we will pellet tomorrow morning resuspend in PBS and bring to the flow core
 - HEPES free acid, molecular biology grade - MP ICN19482725
 - Lipofectamine 2000 - Invitrogen 11668019
 - Opti-MEM I reduced serum medium - Gibco 31985062 (no phenol red: 11058021; with GlutaMAX: 51985034)
-- Lipofectamine 3000 (L3000008) is also stocked but these protocols use 2000
+- Lipofectamine 3000 - Invitrogen L3000008 (used for siRNA; the DNA protocols here use 2000)
+- siRNA (Dharmacon SMARTpool) and Horizon 5X siRNA buffer: catalog numbers not recorded
 - Neuro-Mag: not on the order sheet
 - Calculators: <a href="/calculators.html#transfection-calculator">Transfection calculator</a></div>
 <div class="proto-sub" id="sub-jetoptimus-transfection">
@@ -2193,6 +2197,29 @@ Procedure (example 24-well, 0.5 µg DNA per well - scale from the table):
 5. Add the transfection mix dropwise to the cells in medium and distribute evenly. Rock the plate gently back and forth and side to side.
 6. Incubate at 37 °C. If needed, replace the medium with fresh growth medium after 4 hours.
 7. Analyze transgene expression after 24 hours or later (24-72 hours).</div>
+</div>
+<div class="proto-sub collapsed" id="sub-sirna-transfection">
+<div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
+  <span>siRNA resuspension and transfection (Lipofectamine 3000)</span>
+  <span class="chevron">&#9660;</span>
+</div>
+<div class="proto-sub-body">siRNA knockdown in adherent cells, 10 cm dish (worked example: TP53 SMARTpool in U2OS, 24 h before the experiment)
+Reagents: siRNA (Dharmacon/Horizon SMARTpool), Horizon 5X siRNA buffer, Lipofectamine 3000 (Invitrogen L3000008; no P3000 reagent is needed for siRNA-only transfection), Opti-MEM I (Gibco 31985062), antibiotic-free complete medium.
+A. Resuspend the siRNA (do once, then store aliquots at -20 °C)
+1. Dilute the 5X siRNA buffer to 1X with RNase-free water. 1X = 60 mM KCl, 6 mM HEPES pH 7.5, 0.2 mM MgCl2.
+2. Spin the tube down. Resuspend 50 nmol of siRNA in 500 µL of 1X buffer to give a 100 µM stock (volume in µL = nmol x 10 for 100 µM). Mix by pipetting and let it sit 30 minutes at room temperature, then mix again.
+3. Optional check: measure A260. For siRNA, 1 µM = 13.3 ng/µL (microRNA mimic 14.1 ng/µL; hairpin inhibitor 18.5 ng/µL).
+B. Transfect (master mix for 3 x 10 cm dishes, including about 10% overage; divide by 3 for one dish)
+1. Seed cells so they are subconfluent at transfection and use antibiotic-free complete medium (9.0 mL per 10 cm dish).
+2. Tube A (siRNA): 1.65 mL Opti-MEM + 13.2 µL of 100 µM siRNA. Mix gently by pipetting.
+3. Tube B (lipid): 1.65 mL Opti-MEM + 142 µL Lipofectamine 3000. Mix gently.
+4. Add Tube B to Tube A. Mix gently 3-5 times; do not vortex. Incubate 10-15 minutes at room temperature.
+5. Add 1.0 mL of the complex to each 10 cm dish (9.0 mL medium). Rock gently to distribute and incubate at 37 °C, 5% CO2.
+6. Use the cells 24 hours later (confirm knockdown by western or qPCR).
+Notes:
+- Final siRNA is about 40 nM per dish (1 mL of the mix carries about 0.39 nmol into 10 mL). The notebook records this as "40 nmol per dish"; that is the final concentration in nM, not an amount.
+- The Lipofectamine 3000 amount (about 43 µL per dish) is what was recorded for this experiment; check it against Thermo's Lipofectamine 3000 table for your cell line and dish before reusing it.
+- Include a non-targeting siRNA control dish.</div>
 </div>
 <div class="proto-sub" id="sub-nucleoporation-of-mefs--from-m">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
@@ -2902,7 +2929,10 @@ Catalog numbers (as ordered by the lab): DAPI solution (1 mg/mL) Thermo 62248; F
 - LysoTracker Deep Red - Invitrogen L12492
 - CellTracker Green CMFDA - Invitrogen C7025
 - JF549 HaloTag ligand - Promega GA1110 (5 ug; vendor listing, not the order sheet; confirm)
-- Hoechst, EU click kits, L-15 imaging medium: not on the order sheet
+- Hoechst 33342 - Invitrogen H3570 (10 mg/mL solution) or H1399 (100 mg powder); NucBlue Live ReadyProbes (Hoechst 33342) R37605
+- Click-iT RNA Alexa Fluor 488 Imaging Kit (EU labeling) - Invitrogen C10329 (25 coverslips); extra EU is E10345
+- Leibovitz's L-15, no phenol red - Gibco 21083027
+- These three: vendor listings, not the order sheet; confirm
 - smFISH reagents: see the smiFISH / smFISH protocols below</div>
 <div class="proto-sub" id="sub-calculating-pixel-size">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
@@ -3199,8 +3229,10 @@ Also got the MBP-IMP2-HIS construct from her Box 1 in the -80 used that to start
 - Methanol, LC-MS grade - Fisher 047192.K2
 - Chloroform for HPLC - Fisher 50-188-4224
 - SILAC Protein Quantitation Kits (Trypsin): DMEM A33972, RPMI 1640 A33973
-- Trypsin/Lys-C mix, mass spec grade - Promega (used for overnight digests; catalog number not recorded)
-- TMT / TMTpro labels, EPPS, iodoacetamide, IA-desthiobiotin, hydroxylamine, Sep-Pak C18: not on the order sheet</div>
+- Trypsin/Lys-C mix, mass spec grade - Promega V5071/V5072/V5073 (pack sizes differ; check which you stock; used for overnight digests)
+- TMTpro 16plex Label Reagent Set - Thermo A44520 (1 x 5 mg per tag; A44522 is 6 x 0.5 mg) (vendor listing, not the order sheet; confirm)
+- Desthiobiotin-iodoacetamide (DBIA / IA-DTB) - Sigma SML4170 (Tocris 8142) (vendor listing, not the order sheet; confirm)
+- EPPS, iodoacetamide, hydroxylamine, Sep-Pak C18: not on the order sheet</div>
 <div class="proto-sub" id="sub-kappor-lab-lc-ms">
 <div class="proto-sub-header" onclick="this.parentElement.classList.toggle('collapsed')">
   <span>Kappor Lab LC/MS</span>
