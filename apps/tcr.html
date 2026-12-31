@@ -158,7 +158,8 @@ html,body{height:100%;font-family:"Source Sans 3",sans-serif;font-size:14.5px;ba
   <div class="pane active" id="pane-upload">
     <div class="vcard">
       <div class="vcard-title">TCR Repertoire Analysis</div>
-      <div class="vcard-sub">Upload Adaptive ImmunoSEQ TCRB files (TSV format). Accepts the newer Adaptive column format. Optionally upload a sampleOverview.tsv to auto-populate metadata.</div>
+      <div class="vcard-sub">Upload Adaptive ImmunoSEQ TCRB files (TSV format). Accepts the newer Adaptive column format. Optionally upload a sampleOverview.tsv to auto-populate metadata. <b>Cellecta DriverMap AIR</b> tables from our MiXCR pipeline (<code>*_clonotypes_all.tsv</code>, columns <code>library, chain, cdr3_aa, reads, n_vbc</code>) are detected automatically and split into one sample per library.</div>
+      <div class="cel-opts" style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0">Cellecta input: <label>chain <select id="cel-chain"><option>TRB</option><option>TRA</option><option>TRG</option><option>TRD</option></select></label> <label>keep clones seen in &ge; <select id="cel-vbc"><option value="1">1 barcode</option><option value="2">2 barcodes</option><option value="3">3 barcodes</option><option value="4">4 barcodes</option></select> (validator barcodes; 1 = weakest evidence)</label> <span style="color:#56676f">Set these before dropping the file. Cellecta has no UMIs, so &ldquo;templates&rdquo; are PCR read counts and clone sizes are only semi-quantitative.</span></div>
 
       <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
         <div class="dz-icon">🧬</div>
@@ -381,7 +382,59 @@ function dzOver(e){ e.preventDefault(); document.getElementById('drop-zone').cla
 function dzLeave(e){ document.getElementById('drop-zone').classList.remove('drag-over'); }
 function dzDrop(e){ e.preventDefault(); dzLeave(e); handleFiles(e.dataTransfer.files); }
 
+// ─── Cellecta / MiXCR table adapter ──────────────────────────────────────────
+// Converts library,chain,cdr3_nt,cdr3_aa,v_gene,j_gene,reads,n_vbc rows into one
+// Adaptive-style TSV per library so the rest of the tool works unchanged.
+function cellectaConvert(file) {
+  return file.slice(0, 2000).text().then(head => {
+    const cols = head.split(/\r?\n/)[0].split('\t');
+    const need = ['library','chain','cdr3_aa','reads'];
+    if (!need.every(c => cols.indexOf(c) >= 0)) return null;
+    return file.text().then(txt => {
+      const chain = document.getElementById('cel-chain').value;
+      const minV  = parseInt(document.getElementById('cel-vbc').value) || 1;
+      const lines = txt.split(/\r?\n/), h = lines[0].split('\t'), ix = {};
+      h.forEach((c,i) => ix[c] = i);
+      const libs = {};
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i]) continue;
+        const f = lines[i].split('\t');
+        if (f[ix.chain] !== chain) continue;
+        if (ix.n_vbc !== undefined && (parseInt(f[ix.n_vbc]) || 0) < minV) continue;
+        const aa = f[ix.cdr3_aa] || '';
+        (libs[f[ix.library]] = libs[f[ix.library]] || []).push({
+          aa: aa, nt: ix.cdr3_nt !== undefined ? f[ix.cdr3_nt] : '', v: ix.v_gene !== undefined ? f[ix.v_gene] : '', j: ix.j_gene !== undefined ? f[ix.j_gene] : '',
+          reads: parseInt(f[ix.reads]) || 0, inframe: aa && !/[_*]/.test(aa)
+        });
+      }
+      const out = [];
+      Object.keys(libs).sort().forEach(lib => {
+        const rows = libs[lib].filter(r => r.inframe && r.reads > 0);
+        if (!rows.length) return;
+        const tot = rows.reduce((a, r) => a + r.reads, 0);
+        let t = 'frame_type\ttemplates\tproductive_template_frequency\tv_gene\tj_gene\tamino_acid\tnucleotide\tcdr3_length\tcdr3_amino_acid\n';
+        rows.forEach(r => { t += ['In', r.reads, (r.reads / tot).toFixed(8), r.v, r.j, r.aa, r.nt, r.aa.length, r.aa].join('\t') + '\n'; });
+        const f = new File([t], 'Cellecta_' + lib + '_' + chain + '.tsv', { type: 'text/tab-separated-values' });
+        f._cellecta = lib; out.push(f);
+      });
+      return out;
+    });
+  });
+}
+
 function handleFiles(files) {
+  const raw = Array.from(files);
+  if (!raw.length) return;
+  Promise.all(raw.map(f => (/sampleoverview|sample_overview/i.test(f.name) ? Promise.resolve(null) : cellectaConvert(f).catch(() => null)))).then(conv => {
+    const arr = [];
+    let nCel = 0;
+    raw.forEach((f, i) => { if (conv[i]) { nCel += conv[i].length; conv[i].forEach(x => arr.push(x)); } else arr.push(f); });
+    if (nCel) setEl('upload-status', `<div class="banner banner-info">Cellecta table detected: ${nCel} library sample(s) created (${document.getElementById('cel-chain').value}, in-frame clones only, read counts used as clone size).</div>`);
+    handleFilesCore(arr);
+  });
+}
+
+function handleFilesCore(files) {
   const arr = Array.from(files);
   if (!arr.length) return;
 
@@ -417,6 +470,7 @@ function parseDataFile(file) {
       const sname = file.name.replace(/\.(tsv|txt|csv)$/i,'');
       S.meta[file.name] = { sampleName: sname, patientId: '', timepoint: '', rowCount: 0, agg: null };
     }
+    if (file._cellecta && !S.meta[file.name].patientId) { S.meta[file.name].patientId = file._cellecta; S.meta[file.name].timepoint = 'T1'; }
     const agg = { totalTemplates: 0, cloneMap: {}, vUsage: {}, jUsage: {}, cdr3Hist: {}, vjPairs: {}, aaSet: new Set(), rowCount: 0 };
 
     // Streaming step-by-step parse — never holds all rows in memory
